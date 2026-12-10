@@ -31,3 +31,4 @@ coverage.json
 experiments/data/
 __pycache__/
 *.pyc
+forkbench.egg-info/

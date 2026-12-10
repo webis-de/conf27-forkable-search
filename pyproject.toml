@@ -10,12 +10,11 @@ requires-python = ">=3.9"
 dependencies = [
     "click>=8.1",
     "pyyaml>=6",
-    "ir_datasets",
-    "pytrec_eval",
-    "playwright",
 ]
 
 [project.optional-dependencies]
+# needed to execute experiments; installed in the Docker image, not on the host
+engine = ["ir_datasets", "pytrec_eval", "playwright"]
 spacy = ["spacy"]
 tracking = ["tirex-tracker"]
 dev = ["pytest", "pytest-cov"]

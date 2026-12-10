@@ -28,16 +28,17 @@ Please next check that everything is available on your machine via:
 forkbench verify-installation
 ```
 
+This requires Docker: it builds the Docker image with Pagefind and a headless Chromium (once, takes a few minutes) and tests its components. All other commands run inside this image automatically, so there is no need to call Docker yourself.
+
 ## Usage
 
-Run a command through Docker (results land in `experiments/data/`):
+Run an experiment (results land in `experiments/data/`; paths are relative to the current directory):
 
 ```
-docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD:/work" -v forkbench-cache:/cache \
-    forkbench run experiments/cranfield.yaml
+forkbench run experiments/cranfield.yaml
 ```
 
-Inside the container, this is just `forkbench run experiments/cranfield.yaml`. The commands are:
+The commands are:
 
 | Command | Purpose |
 |---|---|
@@ -80,7 +81,7 @@ forkbench run -d cranfield -n cranfield-stop -s query.strategy=stopwords
 
 ## Development
 
-Tests run in Docker, like everything else:
+The tests need the dependencies of the Docker image, so they run inside it (as in CI):
 
 ```
 docker run --rm --entrypoint python3 -v "$PWD:/work" -w /work forkbench \

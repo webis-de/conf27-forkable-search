@@ -7,6 +7,7 @@ import click
 
 from . import __version__
 from . import config as C
+from . import docker
 
 
 def log(msg):
@@ -44,9 +45,13 @@ def experiment_options(fn):
 force_option = click.option("--force", is_flag=True, help="Ignore cached results and redo the stage.")
 
 
+DELEGATED = {"build", "query", "eval", "run", "report"}
+
+
 @click.group(context_settings={"help_option_names": ["-h", "--help"]})
 @click.version_option(__version__, prog_name="forkbench")
-def main():
+@click.pass_context
+def main(ctx):
     """Run and evaluate Pagefind retrieval experiments.
 
     Stages (each is cached under experiments/data/<name>/ and can be run alone):
@@ -57,15 +62,24 @@ def main():
       eval    score run files (MAP, nDCG, ...) -> metrics + summary.csv
       run     build + query + eval
       report  compare results across runs
+
+    Outside the Docker image, these commands transparently run inside it
+    (set up with `forkbench verify-installation`); paths are relative to the
+    current directory.
     """
+    argv = sys.argv[1:]
+    if ctx.invoked_subcommand in DELEGATED and not docker.inside_container() and not {"-h", "--help"} & set(argv):
+        try:
+            code = docker.run_forkbench(argv)
+        except docker.DockerError as e:
+            raise click.ClickException(str(e))
+        ctx.exit(code)
 
 
 @main.command("verify-installation")
 @click.option("--rebuild", is_flag=True, help="Rebuild the Docker image even if it already exists.")
 def verify_installation(rebuild):
     """Check Docker, build the forkbench image if needed, and test its components."""
-    from . import docker
-
     try:
         docker.require_docker()
         click.echo("ok  docker is available")

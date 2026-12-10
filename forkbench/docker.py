@@ -2,6 +2,7 @@
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 IMAGE = os.environ.get("FORKBENCH_IMAGE", "forkbench")
@@ -12,6 +13,10 @@ CHROMIUM_CHECK = (
     "with sync_playwright() as p:\n"
     "    p.chromium.launch().close()\n"
 )
+
+
+IN_CONTAINER_ENV = "FORKBENCH_IN_DOCKER"
+CACHE_VOLUME = "forkbench-cache"
 
 
 class DockerError(Exception):
@@ -36,15 +41,37 @@ def build_image():
         raise DockerError("Building the Docker image failed")
 
 
-def run_in_image(*args, entrypoint=None):
-    """Run a command in the image as the current user; returns (ok, output)."""
+def inside_container():
+    return os.environ.get(IN_CONTAINER_ENV) == "1"
+
+
+def _run_cmd(*, interactive=False, mounts=(), entrypoint=None):
     cmd = ["docker", "run", "--rm"]
+    if interactive:
+        cmd.append("-it")
     if hasattr(os, "getuid"):
         cmd += ["--user", f"{os.getuid()}:{os.getgid()}"]
+    for mount in mounts:
+        cmd += ["-v", mount]
     if entrypoint:
         cmd += ["--entrypoint", entrypoint]
-    r = subprocess.run(cmd + [IMAGE, *args], capture_output=True, text=True)
+    return cmd
+
+
+def run_in_image(*args, entrypoint=None):
+    """Run a command in the image as the current user; returns (ok, output)."""
+    r = subprocess.run(_run_cmd(entrypoint=entrypoint) + [IMAGE, *args], capture_output=True, text=True)
     return r.returncode == 0, (r.stdout + r.stderr).strip()
+
+
+def run_forkbench(args):
+    """Run `forkbench <args>` in the image with the working directory mounted at /work; returns the exit code."""
+    require_docker()
+    if not image_exists():
+        raise DockerError(f"Docker image '{IMAGE}' not found; run `forkbench verify-installation` first")
+    mounts = [f"{Path.cwd()}:/work", f"{CACHE_VOLUME}:/cache"]
+    cmd = _run_cmd(interactive=sys.stdin.isatty(), mounts=mounts)
+    return subprocess.run(cmd + [IMAGE, *args]).returncode
 
 
 def self_checks():

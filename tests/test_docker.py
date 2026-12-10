@@ -70,3 +70,37 @@ def test_failing_component_fails_verification(monkeypatch):
     r = verify()
     assert r.exit_code != 0
     assert "FAIL pagefind" in r.output and "ok  forkbench" in r.output
+
+
+def delegate(monkeypatch, argv, *, image=True):
+    calls = fake_docker(monkeypatch, image=image)
+    monkeypatch.delenv("FORKBENCH_IN_DOCKER")
+    monkeypatch.setattr("sys.argv", ["forkbench", *argv])
+    return calls, CliRunner().invoke(main, argv)
+
+
+def test_commands_are_delegated_to_the_image(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    calls, r = delegate(monkeypatch, ["run", "-d", "cranfield", "-s", "query.limit=5"])
+    assert r.exit_code == 0
+    cmd = [c for c in calls if c[:2] == ["docker", "run"]][-1]
+    assert f"{tmp_path}:/work" in cmd and "forkbench-cache:/cache" in cmd
+    assert cmd[cmd.index(docker.IMAGE) + 1:] == ["run", "-d", "cranfield", "-s", "query.limit=5"]
+
+
+def test_delegation_propagates_the_exit_code(monkeypatch):
+    calls = fake_docker(monkeypatch, failing=("report",))
+    monkeypatch.delenv("FORKBENCH_IN_DOCKER")
+    monkeypatch.setattr("sys.argv", ["forkbench", "report", "x"])
+    assert CliRunner().invoke(main, ["report", "x"]).exit_code == 1
+
+
+def test_delegation_without_image_points_to_verify_installation(monkeypatch):
+    _, r = delegate(monkeypatch, ["run", "-d", "cranfield"], image=False)
+    assert r.exit_code != 0 and "verify-installation" in r.output
+
+
+def test_help_and_verify_are_not_delegated(monkeypatch):
+    calls, r = delegate(monkeypatch, ["run", "--help"])
+    assert r.exit_code == 0 and "Build, query and evaluate" in r.output
+    assert not [c for c in calls if c[:2] == ["docker", "run"]]
