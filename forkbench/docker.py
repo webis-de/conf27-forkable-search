@@ -64,13 +64,17 @@ def run_in_image(*args, entrypoint=None):
     return r.returncode == 0, (r.stdout + r.stderr).strip()
 
 
-def run_forkbench(args):
-    """Run `forkbench <args>` in the image with the working directory mounted at /work; returns the exit code."""
+def run_forkbench(args, ports=()):
+    """Run `forkbench <args>` in the image with the working directory mounted at /work; returns the exit code.
+
+    Ports are published on the loopback interface of the host only."""
     require_docker()
     if not image_exists():
         raise DockerError(f"Docker image '{IMAGE}' not found; run `forkbench verify-installation` first")
     mounts = [f"{Path.cwd()}:/work", f"{CACHE_VOLUME}:/cache"]
     cmd = _run_cmd(interactive=sys.stdin.isatty(), mounts=mounts)
+    for port in ports:
+        cmd += ["-p", f"127.0.0.1:{port}:{port}"]
     return subprocess.run(cmd + [IMAGE, *args]).returncode
 
 

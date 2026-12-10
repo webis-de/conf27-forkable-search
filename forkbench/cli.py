@@ -62,6 +62,7 @@ def main(ctx):
       eval    score run files (MAP, nDCG, ...) -> metrics + summary.csv
       run     build + query + eval
       report  compare results across runs
+      serve   try the search engine of a run in your browser
 
     Outside the Docker image, these commands transparently run inside it
     (set up with `forkbench verify-installation`); paths are relative to the
@@ -159,6 +160,34 @@ def run(cfg, force, dry_run):
         return
     stages.run(cfg, force=force, log=log)
     click.echo(C.run_dir(cfg))
+
+
+@main.command()
+@click.argument("run_dir", type=click.Path(exists=True, file_okay=False))
+@click.option("-p", "--port", default=8000, show_default=True, help="Port on localhost.")
+@click.option("-r", "--ranking", multiple=True, metavar="KEY=NUMBER", help="Pagefind ranking option, e.g. -r pageLength=0.5.")
+def serve(run_dir, port, ranking):
+    """Serve the search engine of a built run, to try it in your browser."""
+    from . import serving
+
+    if not docker.inside_container():
+        try:
+            code = docker.run_forkbench(sys.argv[1:], ports=[port])
+        except docker.DockerError as e:
+            raise click.ClickException(str(e))
+        sys.exit(code)
+    site = Path(run_dir) / "site"
+    if not (site / "pagefind").is_dir():
+        raise click.ClickException(f"No built index in {run_dir}; run `forkbench build` first")
+    try:
+        server = serving.make_server(site, "0.0.0.0", port, serving.parse_ranking(ranking))
+    except (ValueError, OSError) as e:
+        raise click.ClickException(str(e))
+    click.echo(f"Search engine at http://localhost:{port}/ (Ctrl-C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
 
 
 @main.command()
