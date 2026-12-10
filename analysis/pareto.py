@@ -6,7 +6,8 @@ Reads <experiment>/<host>/rep-*/summary.csv (written by `forkbench eval`), avera
 pareto.png/pdf and pareto_frontier.csv (the runs on each frontier) to <experiment>/<host>/plots/.
 Every point is one (document representation, query representation, ranking config) run. The frontier (black
 line) connects the runs for which no other run is both at least as effective and at most as expensive; those runs
-are labelled "<document representation> | <query representation>", all other runs are grey.
+are numbered; the key at the right gives their "<document representation> | <query representation>". All other
+runs are grey.
 """
 
 import csv
@@ -17,7 +18,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
 
 # name -> (column template, label, scale); {mode} is replaced with --mode
 COSTS = {
@@ -82,63 +82,38 @@ def number(row, column):
         return None
 
 
-def draw(ax, rows, metric, cost, mode):
-    """Draw one panel; returns the frontier runs as (x, y, row) triples."""
-    column, xlabel, scale = COSTS[cost]
+def points(rows, metric, cost, mode):
+    """(cost, effectiveness, row) for every run that has both numbers."""
+    column, _, scale = COSTS[cost]
     column = column.format(mode=mode)
     pts = [(number(r, column), number(r, metric), r) for r in rows]
-    pts = [(x * scale, y, r) for x, y, r in pts if x is not None and y is not None]
-    if not pts:
-        ax.set_visible(False)
-        return []
-    xy = [(x, y) for x, y, _ in pts]
+    return [(x * scale, y, r) for x, y, r in pts if x is not None and y is not None]
 
+
+def draw(ax, pts, metric, cost, numbers):
+    """Draw one panel; frontier runs carry the number of their (document, query) representation pair."""
+    xy = [(x, y) for x, y, _ in pts]
     front = pareto_front(xy)
     on_front = set(front)
     others = [p for i, p in enumerate(xy) if i not in on_front]
-    ax.scatter([x for x, _ in others], [y for _, y in others], s=28, color="#bbbbbb", edgecolor="white",
-               linewidth=0.5, zorder=3)
-    fx = [xy[i][0] for i in front]
-    fy = [xy[i][1] for i in front]
-    xmax = max(x for x, _ in xy)
-    ax.step(fx + [xmax], fy + [fy[-1]], where="post", color="black", linewidth=1.2, zorder=2)
-    ax.scatter(fx, fy, s=55, color="#d62728", edgecolor="black", linewidth=0.8, zorder=5)
+    ax.scatter([x for x, _ in others], [y for _, y in others], s=30, color="#c9ced6", linewidth=0, zorder=3)
+    fx, fy = [xy[i][0] for i in front], [xy[i][1] for i in front]
+    ax.plot(fx, fy, color="#d62728", linewidth=1.4, zorder=4)
+    ax.scatter(fx, fy, s=210, color="#d62728", linewidth=0, zorder=5)
+    for i in front:
+        x, y, r = pts[i]
+        ax.annotate(str(numbers[(r["doc_rep"], r["query_rep"])]), (x, y), ha="center", va="center",
+                    color="white", fontsize=7, fontweight="bold", zorder=6)
 
-    ax.set_xlabel(xlabel)
+    ax.set_xlabel(COSTS[cost][1])
     ax.set_ylabel(METRICS.get(metric, metric))
-    ax.grid(True, alpha=0.3, linewidth=0.6)
-    ax.margins(x=0.25, y=0.12)
-    for side in ("top", "right"):
+    ax.set_axisbelow(True)
+    ax.grid(True, color="#e6e8ec", linewidth=0.8)
+    ax.margins(x=0.08, y=0.1)
+    for side in ("top", "right", "left", "bottom"):
         ax.spines[side].set_visible(False)
+    ax.tick_params(length=0, colors="#444444")
     return [pts[i] for i in front]
-
-
-OFFSETS = [(6, 5, "left"), (6, -11, "left"), (-6, 5, "right"), (-6, -11, "right"),
-           (6, 17, "left"), (6, -23, "left"), (-6, 17, "right"), (-6, -23, "right")]
-
-
-def place_labels(fig, ax, front):
-    """Label the frontier runs, trying several offsets per label so that labels do not overlap."""
-    renderer = fig.canvas.get_renderer()
-    taken = []
-    for x, y, r in front:
-        best = None
-        for dx, dy, ha in OFFSETS:
-            text = ax.annotate(f"{r['doc_rep']} | {r['query_rep']}", (x, y), textcoords="offset points",
-                               xytext=(dx, dy), ha=ha, fontsize=6.5, zorder=6,
-                               bbox={"boxstyle": "square,pad=0.1", "fc": "white", "ec": "none", "alpha": 0.75})
-            box = text.get_window_extent(renderer)
-            if not any(box.overlaps(t) for t in taken):
-                best = box
-                break
-            text.remove()
-            best = best or None
-        if best is None:  # no free spot: use the first offset anyway
-            dx, dy, ha = OFFSETS[0]
-            text = ax.annotate(f"{r['doc_rep']} | {r['query_rep']}", (x, y), textcoords="offset points",
-                               xytext=(dx, dy), ha=ha, fontsize=6.5, zorder=6)
-            best = text.get_window_extent(renderer)
-        taken.append(best)
 
 
 @click.command()
@@ -158,27 +133,38 @@ def main(experiment, metrics, costs, mode, host, output):
     metrics = metrics or ("ndcg_cut_10", "recip_rank")
     costs = costs or ("index-size", "transfer", "latency-p50")
 
-    plt.rcParams.update({"font.size": 10, "axes.titlesize": 11})
-    fig, axes = plt.subplots(len(metrics), len(costs), figsize=(5.6 * len(costs), 4.2 * len(metrics) + 0.6),
+    plt.rcParams.update({"font.size": 10, "font.family": "DejaVu Sans"})
+    panels = {(m, c): points(rows, m, c, mode) for m in metrics for c in costs}
+    fronts = {k: [pts[i] for i in pareto_front([(x, y) for x, y, _ in pts])] for k, pts in panels.items() if pts}
+    # number the (document, query) representation pairs on any frontier, best nDCG-like metric first
+    best = {}
+    for (metric, _), front in fronts.items():
+        for _, y, r in front:
+            key = (r["doc_rep"], r["query_rep"])
+            best[key] = max(best.get(key, 0), y if metric == metrics[0] else 0)
+    numbers = {key: n for n, key in enumerate(sorted(best, key=lambda k: (-best[k], k)), 1)}
+
+    fig, axes = plt.subplots(len(metrics), len(costs), figsize=(4.4 * len(costs) + 3.9, 3.6 * len(metrics) + 0.8),
                              squeeze=False)
-    frontier, panels = [], []
+    frontier = []
     for i, metric in enumerate(metrics):
         for j, cost in enumerate(costs):
-            panel = draw(axes[i][j], rows, metric, cost, mode)
-            panels.append((axes[i][j], panel))
-            for x, y, r in panel:
+            ax = axes[i][j]
+            if not panels[(metric, cost)]:
+                ax.set_visible(False)
+                continue
+            for x, y, r in draw(ax, panels[(metric, cost)], metric, cost, numbers):
                 frontier.append({"metric": metric, "cost": cost, "doc_rep": r["doc_rep"], "query_rep": r["query_rep"],
                                  "config": r["config"], "cost_value": x, "metric_value": y})
 
-    handles = [
-        Line2D([], [], marker="o", linestyle="-", color="black", markerfacecolor="#d62728", label="Pareto frontier"),
-        Line2D([], [], marker="o", linestyle="", color="#bbbbbb", label="other runs"),
-    ]
-    fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False)
-    fig.suptitle(f"{experiment.name} on {host}: effectiveness vs. cost ({mode} mode, {repetitions} repetition{'s' * (repetitions > 1)})", fontsize=13)
-    fig.tight_layout(rect=(0, 0.04, 1, 0.97))
-    for ax, panel in panels:
-        place_labels(fig, ax, panel)
+    key = "\n".join(f"{n:>2}  {d}  |  {q}" for (d, q), n in numbers.items())
+    fig.suptitle(f"{experiment.name} on {host}: effectiveness vs. cost ({mode} mode, {repetitions} repetition{'s' * (repetitions > 1)})",
+                 fontsize=12, x=0.02, ha="left")
+    fig.tight_layout(rect=(0, 0, 1 - 3.7 / fig.get_figwidth(), 0.95))
+    fig.text(1 - 3.6 / fig.get_figwidth(), 0.88, "Pareto frontier runs\ndocuments  |  queries", fontsize=9,
+             fontweight="bold", va="top")
+    fig.text(1 - 3.6 / fig.get_figwidth(), 0.82, key, fontsize=8, va="top", family="DejaVu Sans Mono", linespacing=1.5)
+    fig.text(1 - 3.6 / fig.get_figwidth(), 0.03, "grey: runs not on a frontier", fontsize=8, color="#888888")
 
     out = Path(output) if output else experiment / host / "plots"
     out.mkdir(parents=True, exist_ok=True)
