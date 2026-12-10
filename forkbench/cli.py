@@ -73,15 +73,26 @@ def _download_on_host(command, args):
     params = cmd.make_context(command, list(args), resilient_parsing=True).params
     if not params.get("dataset") and not params.get("experiments") and not params.get("overrides"):
         return
+    cfgs = []
     for experiment in params["experiments"] or [None]:
         try:
-            cfg = C.load_config(
+            cfgs.append((experiment, C.load_config(
                 experiment, params["overrides"], dataset=params["dataset"], name=params["name"], output=params["output"]
-            )
+            )))
         except (C.ConfigError, OSError):
             return  # the command reports the problem itself
-        if "--dry-run" not in args:
-            tira.materialize(cfg, log=log)
+    if "--dry-run" in args:
+        return
+    if len(cfgs) > 1:
+        log(f"Preparing the datasets of {len(cfgs)} experiments")
+    for i, (experiment, cfg) in enumerate(cfgs, 1):
+        if len(cfgs) > 1:
+            ds = tira.dataset_id(cfg)
+            state = "no download needed" if ds is None else "already downloaded" if tira.is_materialized(cfg) else "downloading from TIRA"
+            log(f"  [{i}/{len(cfgs)}] {cfg['dataset']} ({experiment}): {state}")
+        tira.materialize(cfg, log=log)
+    if len(cfgs) > 1:
+        log("All datasets are ready\n")
 
 
 @click.group(context_settings={"help_option_names": ["-h", "--help"]})
