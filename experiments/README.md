@@ -6,6 +6,7 @@ The commands are:
 
 | Command | Purpose |
 |---|---|
+| `forkbench sample` | write the document ids and qrels of a sampled corpus (`docs.sample`) |
 | `forkbench build` | dataset → static HTML → Pagefind index |
 | `forkbench query` | run the queries in headless Chromium → TREC run files and efficiency metrics |
 | `forkbench eval` | score the run files → metrics and `summary.csv` |
@@ -34,6 +35,19 @@ Any [ir_datasets](https://ir-datasets.com) id works, e.g. `-d cranfield`. Datase
 ```
 forkbench run -d lsr-benchmark/trec-28-deep-learning-passages-20250926-training
 ```
+
+### Corpus size (`experiments/scaling/`)
+
+The lsr-benchmark corpora are already pools (judged documents plus the top-100 of the TREC system runs, 150 for robust and 200 for TREC 33 RAG), so unjudged documents are realistic distractors. `docs.sample` indexes a seeded subset of the corpus:
+
+```yaml
+docs:
+  sample: {size: 10000, seed: 42, judged_share: 0.75, min_relevant: 10}   # all but size are optional
+eval:
+  restrict_qrels: true
+```
+
+Every query first gets `min_relevant` of its relevant documents (all it has, if fewer). `judged_share` of the documents are judged ones, drawn per query in round-robin order so that every query keeps judgements at every size; the rest are random unjudged documents. The subsets are nested: a larger size contains every smaller one. If there are fewer judged documents than requested, all of them are used. The ids and the qrels of every sample are persisted in `<output>/<name>/sample/` (`doc_ids.txt`, `qrels.txt`, `sample.json`) the first time they are needed, e.g. by `forkbench sample experiments/scaling/*.yaml`; they are reused while the sample parameters are unchanged, and `qrels.txt` is what is evaluated against. `restrict_qrels` ignores the judgements of documents that are not indexed and drops queries with fewer than `min_relevant` relevant documents (at least one), so every size is scored on the same queries and the scores are comparable. With `min_relevant: 10` that leaves 46 of 50 queries for trec-18, 47 of 50 for trec-22 and robust, 42 of 43 for trec-28 and 84 of 89 for trec-33. `experiments/scaling/<experiment>-<size>.yaml` has sizes 5000 to 30000 (step 5000) for the five TREC experiments, with the same representations as the full ones; run them with `forkbench run experiments/scaling/*.yaml`.
 
 ## Document and query representations
 

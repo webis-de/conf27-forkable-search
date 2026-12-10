@@ -22,6 +22,8 @@ DEFAULTS = {
     "sites": "experiments/sites",  # generated sites + Pagefind indexes, shared by experiments
     "docs": {
         "max_docs": None,
+        # nested, seeded subset of the corpus: {size, seed, judged_share, min_relevant}; see datasets.sample_doc_ids
+        "sample": None,
         "title_weight": 2.0,
         "body_weight": 1.0,
         # name -> list of transform steps (see forkbench/transforms.py); each one gets its own index
@@ -38,7 +40,8 @@ DEFAULTS = {
         # name -> list of transform steps applied to the query text before searching
         "representations": {"raw": []},
     },
-    "eval": {"metrics": ["map", "ndcg"]},
+    # restrict_qrels: score only against judged documents that are part of the (sampled) index
+    "eval": {"metrics": ["map", "ndcg"], "restrict_qrels": False},
 }
 
 MODES = {"isolated", "cached"}
@@ -173,6 +176,7 @@ def _validate(cfg):
     modes = cfg["query"]["modes"]
     if not modes or not set(modes) <= MODES:
         raise ConfigError(f"query.modes must be a non-empty subset of {sorted(MODES)}")
+    _validate_sample(cfg["docs"])
     for section in ("docs", "query"):
         _validate_representations(section, cfg[section])
     for key, values in cfg["ranking"].items():
@@ -183,6 +187,23 @@ def _validate(cfg):
     metrics = cfg["eval"]["metrics"]
     if not isinstance(metrics, list) or not metrics:
         raise ConfigError("eval.metrics must be a non-empty list")
+
+
+def _validate_sample(docs):
+    sample = docs["sample"]
+    if sample is None:
+        return
+    if not isinstance(sample, dict) or not set(sample) <= {"size", "seed", "judged_share", "min_relevant"} or "size" not in sample:
+        raise ConfigError("docs.sample must be a mapping with size and optionally seed and judged_share")
+    sample.setdefault("seed", 42)
+    sample.setdefault("judged_share", 0.5)
+    sample.setdefault("min_relevant", 0)
+    if isinstance(sample["min_relevant"], bool) or not isinstance(sample["min_relevant"], int) or sample["min_relevant"] < 0:
+        raise ConfigError("docs.sample.min_relevant must be a non-negative integer")
+    if isinstance(sample["size"], bool) or not isinstance(sample["size"], int) or sample["size"] < 1:
+        raise ConfigError("docs.sample.size must be a positive integer")
+    if not isinstance(sample["judged_share"], (int, float)) or not 0 <= sample["judged_share"] <= 1:
+        raise ConfigError("docs.sample.judged_share must be between 0 and 1")
 
 
 def _validate_representations(section, node):
@@ -238,6 +259,11 @@ def query_hash(cfg, doc_rep, query_rep, ranking):
 
 def run_dir(cfg):
     return Path(cfg["output"]) / cfg["name"]
+
+
+def sample_dir(cfg):
+    """The persisted document ids and qrels of a sampled corpus: <output>/<name>/sample."""
+    return run_dir(cfg) / "sample"
 
 
 def rep_dir(cfg, repetition=1):

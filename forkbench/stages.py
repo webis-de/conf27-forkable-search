@@ -7,7 +7,7 @@ query representations and ranking configs.
 import asyncio
 
 from . import config as C
-from .datasets import load_qrels, load_queries, prepare
+from .datasets import ensure_sample, load_qrels, load_queries, prepare, restrict_qrels, site_doc_ids
 from .evaluation import evaluate_run_dir
 from .indexing import build_index
 from .querying import run_all, write_run
@@ -114,6 +114,11 @@ def _query_variant(cfg, store, queries, steps, force, log):
 def evaluate(cfg, log=print):
     """Score every existing repetition of this host; returns the evaluated (doc rep, query rep, config) triples."""
     qrels = load_qrels(cfg)
+    if cfg["eval"]["restrict_qrels"] and cfg["docs"]["sample"]:
+        qrels = ensure_sample(cfg, log)[1]
+    elif cfg["eval"]["restrict_qrels"]:
+        full = qrels
+        qrels = lambda store: restrict_qrels(full, site_doc_ids(store.site))  # noqa: E731
     rows = []
     for repetition in C.existing_reps(cfg):
         rows += evaluate_run_dir(open_store(cfg, repetition=repetition), qrels, cfg["eval"]["metrics"], log)

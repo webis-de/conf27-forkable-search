@@ -1,3 +1,4 @@
+import json
 import sys
 from types import SimpleNamespace
 from unittest import mock
@@ -101,3 +102,73 @@ def test_file_names_round_trip_to_doc_ids(tmp_path, doc_id):
     from urllib.parse import quote
 
     assert datasets.doc_id_from_url("/" + quote(doc_id, safe="") + ".html") == doc_id
+
+
+def sample_inputs():
+    corpus = [f"d{i}" for i in range(100)]
+    qrels = {f"q{q}": {f"d{q * 10 + j}": (1 if j % 3 == 0 else 0) for j in range(10)} for q in range(5)}  # d0..d49 judged
+    return corpus, qrels
+
+
+def test_sample_is_nested_seeded_and_mixes_judged_and_unjudged():
+    corpus, qrels = sample_inputs()
+    small = datasets.sample_doc_ids(corpus, qrels, 20, seed=1, judged_share=0.5)
+    large = datasets.sample_doc_ids(corpus, qrels, 40, seed=1, judged_share=0.5)
+    judged = {d for docs in qrels.values() for d in docs}
+    assert len(small) == 20 and len(large) == 40 and small <= large
+    assert len(small & judged) == 10 and len(large & judged) == 20
+    assert datasets.sample_doc_ids(corpus, qrels, 20, seed=1, judged_share=0.5) == small
+    assert datasets.sample_doc_ids(corpus, qrels, 20, seed=2, judged_share=0.5) != small
+
+
+def test_sample_balances_judged_documents_over_queries_and_clamps_to_the_corpus():
+    corpus, qrels = sample_inputs()
+    sample = datasets.sample_doc_ids(corpus, qrels, 10, judged_share=1.0)
+    assert all(sample & set(docs) for docs in qrels.values())  # every query keeps a judged document
+    assert datasets.sample_doc_ids(corpus, qrels, 500) == set(corpus)
+    # more judged documents requested than exist: the remainder is filled with unjudged ones
+    assert len(datasets.sample_doc_ids(corpus, qrels, 80, judged_share=1.0)) == 80
+
+
+def test_restrict_qrels_drops_queries_without_relevant_documents():
+    qrels = {"1": {"a": 1, "b": 0}, "2": {"a": 0, "c": 2}, "3": {"c": 1}}
+    assert datasets.restrict_qrels(qrels, {"a", "b"}) == {"1": {"a": 1, "b": 0}}
+
+
+def test_prepare_writes_only_the_sampled_documents(tmp_path):
+    cfg, store = make(tmp_path, "cranfield", "docs.sample.size=2", "docs.sample.judged_share=1.0")
+    with mock.patch("ir_datasets.load", return_value=fake_dataset()):
+        datasets.prepare(cfg, store, [], log=lambda m: None)
+    assert len(datasets.site_doc_ids(store.site)) == 2
+
+
+def test_sample_reserves_min_relevant_documents_for_every_query():
+    corpus = [f"d{i}" for i in range(1000)]
+    qrels = {f"q{q}": {f"d{q * 100 + j}": int(j < 50) for j in range(100)} for q in range(5)}
+    qrels["few"] = {"d900": 1, "d901": 1, "d902": 0}
+    sample = datasets.sample_doc_ids(corpus, qrels, 60, judged_share=0.1, min_relevant=10)
+    relevant = {q: {d for d, r in docs.items() if r} for q, docs in qrels.items()}
+    assert all(len(rel & sample) >= min(10, len(rel)) for rel in relevant.values())
+    assert len(sample) == 60
+    assert sample <= datasets.sample_doc_ids(corpus, qrels, 120, judged_share=0.1, min_relevant=10)
+    assert set(datasets.restrict_qrels(qrels, sample, 10)) == {f"q{q}" for q in range(5)}
+
+
+def test_sample_ids_and_qrels_are_persisted_and_reused(tmp_path):
+    cfg, store = make(tmp_path, "cranfield", "docs.sample.size=2", "docs.sample.judged_share=1.0", "eval.restrict_qrels=true")
+    with mock.patch("ir_datasets.load", return_value=fake_dataset()) as load:
+        datasets.prepare(cfg, store, [], log=lambda m: None)
+        folder = C.sample_dir(cfg)
+        ids = (folder / "doc_ids.txt").read_text().splitlines()
+        assert ids == sorted(datasets.site_doc_ids(store.site)) and len(ids) == 2
+        kept = {tuple(line.split()[::2]) for line in (folder / "qrels.txt").read_text().splitlines()}
+        assert kept and all(doc in ids for _, doc in kept)
+        assert json.loads((folder / "sample.json").read_text())["documents"] == 2
+        assert [q for q, _ in datasets.load_queries(cfg)] == sorted({q for q, _ in kept})
+
+        load.reset_mock()
+        assert datasets.ensure_sample(cfg)[0] == set(ids)
+        load.assert_not_called()  # read from the files
+
+        changed = C.load_config(None, [f"output={tmp_path}", "docs.sample.size=1"], dataset="cranfield", name="t")
+        assert len(datasets.ensure_sample(changed)[0]) == 1  # other parameters: sampled again

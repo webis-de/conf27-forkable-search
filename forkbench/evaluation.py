@@ -32,13 +32,15 @@ def evaluate(qrels, run, metrics):
 
 
 def evaluate_run_dir(root, qrels, metrics, log=print):
-    """Evaluate every run file; merge into metrics/<cfg>.json and write summary.csv."""
+    """Evaluate every run file; merge into metrics/<cfg>.json and write summary.csv.
+
+    `qrels` is a dict or a function of the variant's store (for qrels restricted to the indexed documents)."""
     rows = []
     for doc_rep, query_rep in root.variants():
         store = root.variant(doc_rep, query_rep)
         for run_file in sorted(store.runs.glob("*.trec")):
             name = run_file.stem
-            eff = evaluate(qrels, load_run(run_file), metrics)
+            eff = evaluate(qrels(store) if callable(qrels) else qrels, load_run(run_file), metrics)
             mpath = store.metrics_path(name)
             store.metrics.mkdir(parents=True, exist_ok=True)
             data = store.read_json(mpath, {})

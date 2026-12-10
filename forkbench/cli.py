@@ -62,7 +62,7 @@ def experiment_options(fn):
 force_option = click.option("--force", is_flag=True, help="Ignore cached results and redo the stage.")
 
 
-DELEGATED = {"build", "query", "eval", "run", "report"}
+DELEGATED = {"sample", "build", "query", "eval", "run", "report"}
 
 
 def _download_on_host(command, args):
@@ -171,6 +171,18 @@ def verify_installation(rebuild):
     if failed:
         raise click.ClickException("Installation verification failed")
     click.echo("Everything is set up.")
+
+
+@main.command()
+@experiment_options
+def sample(cfg):
+    """Write the document ids and qrels of a sampled corpus (docs.sample) to <output>/<name>/sample/."""
+    from . import datasets
+
+    if not cfg["docs"]["sample"]:
+        raise click.ClickException(f"{cfg['name'] or cfg['dataset']} has no docs.sample")
+    datasets.ensure_sample(cfg, log=log)
+    click.echo(C.sample_dir(cfg))
 
 
 @main.command()

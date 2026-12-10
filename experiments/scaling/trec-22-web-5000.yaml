@@ -1,0 +1,36 @@
+name: trec-22-web-5000
+dataset: lsr-benchmark/trec-22-web-20251008-test
+
+# `matrix` expands to every combination of its values; the steps keep the order of the keys, so
+# `stopwords` before `first` keeps the first N content terms. null/false skips a step, true uses it as is.
+# 6 x 2 = 12 document representations (indexes): raw, first10, ..., nostop, nostop-first10, ...
+docs:
+  # 5000 documents: 75% judged (balanced over the queries, 10 relevant each first), the rest unjudged; nested over sizes
+  sample:
+    size: 5000
+    seed: 42
+    judged_share: 0.75
+    min_relevant: 10  # every query keeps 10 relevant documents (all it has, if fewer) at every size
+  matrix:
+    stopwords: [false, true]
+    first: [null, 10, 25, 50, 100, 200]
+
+# 4 query representations: strip, strip-min3, strip-nostop, strip-nostop-min3
+query:
+  matrix:
+    strip_punct: [true]
+    stopwords: [false, true]
+    min_length: [null, 3]
+  modes: [isolated, cached]
+  limit: null
+
+# 2 ranking configs -> 12 x 4 x 2 = 96 runs
+ranking:
+  termFrequency: [0.4]
+  pageLength: [0.5, 0.85]
+  termSimilarity: [2.0]
+  termSaturation: [0.8]
+
+eval:
+  metrics: [map, ndcg, ndcg_cut_10, recall_100, recip_rank]
+  restrict_qrels: true  # judgements of documents outside the sample are ignored; queries with fewer than min_relevant relevant ones dropped

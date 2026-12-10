@@ -93,3 +93,13 @@ def test_matrix_rejects_bad_input():
         C.expand_matrix({})
     with pytest.raises(C.ConfigError):
         reps("docs.matrix.bogus=1,2")
+
+
+def test_docs_sample_defaults_and_validation():
+    assert C.load_config(None, ["docs.sample.size=10"], dataset="cranfield")["docs"]["sample"] == {
+        "size": 10, "seed": 42, "judged_share": 0.5, "min_relevant": 0}
+    for bad in ("docs.sample.judged_share=2", "docs.sample.size=0"):
+        with pytest.raises(C.ConfigError):
+            C.load_config(None, ["docs.sample.size=5", bad], dataset="cranfield")
+    with pytest.raises(C.ConfigError):
+        C.load_config(None, ["docs.sample.seed=1"], dataset="cranfield")
