@@ -175,15 +175,19 @@ def main(experiment, metrics, costs, mode, host, output):
     W, H = fig.get_size_inches()
     strip = 1.0  # inches reserved for the legends at the bottom
     fig.tight_layout(rect=(0, strip / H, 1, 0.95))
-    kw = {"frameon": False, "loc": "lower left", "fontsize": 8, "title_fontproperties": {"weight": "bold", "size": 9},
-          "alignment": "left", "columnspacing": 1.5}
+    kw = {"frameon": False, "loc": "upper left", "fontsize": 8, "columnspacing": 1.5, "borderaxespad": 0, "borderpad": 0}
 
     def at(x, y):  # inches from the bottom left corner
         return {"bbox_to_anchor": (x / W, y / H), "bbox_transform": fig.transFigure}
 
     # document length as a horizontal colour bar; only the shortest, a middle and the full length are named
-    fig.text(0.5 / W, 0.9 / H, "Documents: terms kept", fontsize=9, fontweight="bold")
-    cax = fig.add_axes((0.5 / W, 0.55 / H, 1.8 / W, 0.14 / H))
+    def heading(x, text):
+        fig.text(x / W, 0.9 / H, text, fontsize=9, fontweight="bold", va="top")
+
+    heading(0.5, "Documents: terms kept")
+    heading(3.0, "Documents: fill")
+    heading(5.2, "Queries: shape")
+    cax = fig.add_axes((0.5 / W, 0.5 / H, 1.8 / W, 0.14 / H))
     cax.imshow([[0.9 * (1 - x / 99) for x in range(100)]], cmap=cmap, vmin=0, vmax=1, aspect="auto", extent=(0, 1, 0, 1))
     cax.set_yticks([])
     named = [(position(n), t) for n, t in [(low, str(low)), (100, "100"), (None, "all")] if n is None or low <= n <= lengths[-1]]
@@ -194,10 +198,10 @@ def main(experiment, metrics, costs, mode, host, output):
         side.set_visible(False)
 
     fill = fig.legend([Line2D([], [], marker="o", ls="", ms=8, color="#555555", mfc=f, mew=1.6) for f in ("#555555", "white")],
-                      ["stopwords removed", "stopwords kept"], title="Documents: fill", **at(3.0, 0.1), **kw)
+                      ["stopwords removed", "stopwords kept"], **at(3.0, 0.65), **kw)
     fig.add_artist(fill)
     fig.legend([Line2D([], [], marker=markers[q], ls="", ms=8, color="#555555") for q in query_reps], query_reps,
-               title="Queries: shape", ncol=2, **at(5.2, 0.1), **kw)
+               ncol=2, **at(5.2, 0.65), **kw)
 
     out = Path(output) if output else experiment / host / "plots"
     out.mkdir(parents=True, exist_ok=True)
