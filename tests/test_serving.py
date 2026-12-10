@@ -11,9 +11,9 @@ from test_docker import fake_docker
 
 @pytest.fixture
 def site(tmp_path):
-    (tmp_path / "site" / "pagefind").mkdir(parents=True)
-    (tmp_path / "site" / "pagefind" / "pagefind.js").write_text("// engine")
-    (tmp_path / "site" / "doc.html").write_text("<p>doc</p>")
+    (tmp_path / "raw" / "site" / "pagefind").mkdir(parents=True)
+    (tmp_path / "raw" / "site" / "pagefind" / "pagefind.js").write_text("// engine")
+    (tmp_path / "raw" / "site" / "doc.html").write_text("<p>doc</p>")
     return tmp_path
 
 
@@ -24,7 +24,7 @@ def fetch(server, path):
 
 
 def test_search_page_is_generated_and_files_are_served(site):
-    server = serving.make_server(site / "site", "127.0.0.1", 0, {"pageLength": 0.5})
+    server = serving.make_server(site / "raw" / "site", "127.0.0.1", 0, {"pageLength": 0.5})
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         for path in ("/", "/search.html"):
@@ -35,7 +35,7 @@ def test_search_page_is_generated_and_files_are_served(site):
     finally:
         server.shutdown()
         server.server_close()
-    assert not (site / "site" / "search.html").exists()
+    assert not (site / "raw" / "site" / "search.html").exists()
 
 
 def test_parse_ranking():
@@ -48,6 +48,16 @@ def test_parse_ranking():
 def test_serve_requires_a_built_index(tmp_path):
     r = CliRunner().invoke(main, ["serve", str(tmp_path)])
     assert r.exit_code != 0 and "forkbench build" in r.output
+
+
+def test_find_site_picks_the_only_or_the_named_representation(site):
+    assert serving.find_site(site) == site / "raw" / "site"
+    (site / "first" / "site" / "pagefind").mkdir(parents=True)
+    with pytest.raises(ValueError, match="first, raw"):
+        serving.find_site(site)
+    assert serving.find_site(site, "first") == site / "first" / "site"
+    with pytest.raises(ValueError, match="'nope'"):
+        serving.find_site(site, "nope")
 
 
 def test_serve_rejects_bad_ranking(site):

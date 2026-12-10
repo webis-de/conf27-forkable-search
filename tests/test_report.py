@@ -6,9 +6,10 @@ from forkbench.runstore import RunStore
 
 
 def make_run(root, name, map_value):
-    store = RunStore(root)
+    root_store = RunStore(root)
+    store = root_store.variant("raw", "raw")
     store.ensure()
-    store.write_index_info({"hash": "h", "index_time_ms": 5, "index_size_bytes": 7})
+    root_store.variant("raw", "raw").write_index_info({"hash": "h", "index_time_ms": 5, "index_size_bytes": 7})
     mode = {
         "throughput_qps": 2.0,
         "empty_queries": 1,
@@ -23,7 +24,7 @@ def make_run(root, name, map_value):
             "effectiveness": {"map": map_value, "queries_judged": 4, "queries_with_results": 2},
         },
     )
-    return store
+    return root_store
 
 
 def test_flatten_extracts_headline_numbers():
@@ -48,13 +49,13 @@ def test_report_compares_runs_in_all_formats(tmp_path):
     rows = report.gather([tmp_path / "a", tmp_path / "b"])
     cols = report.pick_columns(rows, None)
 
-    assert cols[:3] == ["run", "config", "map"]  # effectiveness metrics come first
+    assert cols[:5] == ["run", "doc_rep", "query_rep", "config", "map"]  # effectiveness metrics come first
     assert "queries_judged" in cols and "index_time_ms" in cols
 
     csv_out = report.render(rows, cols, "csv").splitlines()
-    assert csv_out[0].startswith("run,config,map")
-    assert csv_out[1].startswith("a,default,0.2500")
-    assert csv_out[2].startswith("b,default,0.5000")
+    assert csv_out[0].startswith("run,doc_rep,query_rep,config,map")
+    assert csv_out[1].startswith("a,raw,raw,default,0.2500")
+    assert csv_out[2].startswith("b,raw,raw,default,0.5000")
 
     md = report.render(rows, ["run", "map"], "md").splitlines()
     assert md[0] == "| run | map |" and md[1] == "|---|---|"

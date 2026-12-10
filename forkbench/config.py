@@ -3,22 +3,24 @@
 import copy
 import hashlib
 import json
+import re
 from itertools import product
 from pathlib import Path
 
 import yaml
 
-from .strategies import STRATEGIES
+from .transforms import TransformError, make_pipeline
+
 DEFAULTS = {
     "name": None,
     "dataset": None,
     "output": "experiments/data",
     "docs": {
         "max_docs": None,
-        "preprocess": "none",  # none | spacy
-        "max_words": 50,  # only used with preprocess: spacy
         "title_weight": 2.0,
         "body_weight": 1.0,
+        # name -> list of transform steps (see forkbench/transforms.py); each one gets its own index
+        "representations": {"raw": []},
     },
     # Pagefind ranking options; each value is a list and the grid is their
     # cartesian product. Empty means a single run with Pagefind's defaults.
@@ -28,15 +30,15 @@ DEFAULTS = {
         "limit": None,  # use only the first N queries
         "top_k": None,  # hydrate only the first K results per query
         "settle_s": 0.05,
-        "strategy": "and",  # and | stopwords (see forkbench/strategies.py)
-        "stopwords": None,  # path to a custom stopword file (whitespace separated)
-        "min_term_length": 2,  # strategy stopwords: drop terms shorter than this
+        # name -> list of transform steps applied to the query text before searching
+        "representations": {"raw": []},
     },
     "eval": {"metrics": ["map", "ndcg"]},
 }
 
 MODES = {"isolated", "cached"}
-PREPROCESS = {"none", "spacy"}
+NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+OPEN_MAPPINGS = ("ranking", "representations")
 SHORT = {
     "termFrequency": "tf",
     "pageLength": "pl",
@@ -53,7 +55,7 @@ def _merge(base, override, path=""):
     for key, value in override.items():
         if key not in base:
             raise ConfigError(f"Unknown config key: {path}{key}")
-        if isinstance(base[key], dict) and key != "ranking":
+        if isinstance(base[key], dict) and key not in OPEN_MAPPINGS:
             if not isinstance(value, dict):
                 raise ConfigError(f"{path}{key} must be a mapping")
             _merge(base[key], value, f"{path}{key}.")
@@ -109,12 +111,10 @@ def _validate(cfg):
         if not isinstance(cfg[section][key], list):
             cfg[section][key] = [cfg[section][key]]
     modes = cfg["query"]["modes"]
-    if cfg["query"]["strategy"] not in STRATEGIES:
-        raise ConfigError(f"query.strategy must be one of {list(STRATEGIES)}")
     if not modes or not set(modes) <= MODES:
         raise ConfigError(f"query.modes must be a non-empty subset of {sorted(MODES)}")
-    if cfg["docs"]["preprocess"] not in PREPROCESS:
-        raise ConfigError(f"docs.preprocess must be one of {sorted(PREPROCESS)}")
+    for section in ("docs", "query"):
+        _validate_representations(section, cfg[section])
     for key, values in cfg["ranking"].items():
         if not isinstance(values, list):
             cfg["ranking"][key] = values = [values]
@@ -123,6 +123,30 @@ def _validate(cfg):
     metrics = cfg["eval"]["metrics"]
     if not isinstance(metrics, list) or not metrics:
         raise ConfigError("eval.metrics must be a non-empty list")
+
+
+def _validate_representations(section, node):
+    reps = node["representations"]
+    if not isinstance(reps, dict) or not reps:
+        raise ConfigError(f"{section}.representations must be a non-empty mapping name -> steps")
+    for name in list(reps):
+        if not NAME.match(str(name)):
+            raise ConfigError(f"{section}.representations: invalid name '{name}' (use letters, digits, . _ -)")
+        steps = reps[name] = [] if reps[name] is None else reps[name]
+        if not isinstance(steps, list):
+            raise ConfigError(f"{section}.representations.{name} must be a list of steps")
+        try:
+            make_pipeline(steps)
+        except (TransformError, OSError) as e:
+            raise ConfigError(f"{section}.representations.{name}: {e}")
+
+
+def doc_reps(cfg):
+    return list(cfg["docs"]["representations"].items())
+
+
+def query_reps(cfg):
+    return list(cfg["query"]["representations"].items())
 
 
 def ranking_grid(cfg):
@@ -142,13 +166,14 @@ def digest(*parts):
     return hashlib.sha1(blob.encode()).hexdigest()[:12]
 
 
-def index_hash(cfg):
-    return digest(cfg["dataset"], cfg["docs"])
+def index_hash(cfg, doc_rep):
+    docs = {k: v for k, v in cfg["docs"].items() if k != "representations"}
+    return digest(cfg["dataset"], docs, cfg["docs"]["representations"][doc_rep])
 
 
-def query_hash(cfg, ranking):
-    q = {k: v for k, v in cfg["query"].items() if k != "settle_s"}
-    return digest(index_hash(cfg), ranking, q)
+def query_hash(cfg, doc_rep, query_rep, ranking):
+    q = {k: v for k, v in cfg["query"].items() if k not in ("settle_s", "representations")}
+    return digest(index_hash(cfg, doc_rep), cfg["query"]["representations"][query_rep], ranking, q)
 
 
 def run_dir(cfg):

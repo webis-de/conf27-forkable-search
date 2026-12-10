@@ -1,51 +1,74 @@
-"""Cached, re-runnable pipeline stages: build -> query -> eval."""
+"""Cached, re-runnable pipeline stages: build -> query -> eval.
+
+An experiment is the cross product of document representations (one index each),
+query representations and ranking configs.
+"""
 
 import asyncio
 
 from . import config as C
-from .datasets import prepare, read_queries
+from .datasets import load_qrels, load_queries, prepare
 from .evaluation import evaluate_run_dir
 from .indexing import build_index
 from .querying import run_all, write_run
 from .runstore import RunStore
+from .transforms import make_query_pipeline
 
 
-def build(cfg, force=False, log=print):
-    store = RunStore(C.run_dir(cfg))
-    wanted = C.index_hash(cfg)
+def build_one(cfg, doc_rep, force=False, log=print):
+    """Build the index of one document representation; returns its store."""
+    store = RunStore(C.run_dir(cfg), doc_rep)
+    wanted = C.index_hash(cfg, doc_rep)
     info = store.index_info()
     if not force and info and info.get("hash") == wanted and (store.site / "pagefind").exists():
-        log(f"index up to date ({store.root})")
+        log(f"[{doc_rep}] index up to date")
         return store
-    store.ensure()
+    log(f"[{doc_rep}] building index")
+    store.root.mkdir(parents=True, exist_ok=True)
     store.write_manifest(cfg)
-    counts = prepare(cfg, store, log)
+    counts = prepare(cfg, store, cfg["docs"]["representations"][doc_rep], log)
     stats = build_index(store, log)
     store.write_index_info({"hash": wanted, **counts, **stats})
-    # a new index invalidates earlier query results
-    for old in list(store.runs.glob("*.trec")) + store.metric_files():
-        old.unlink()
+    store.clear_results()  # a new index invalidates earlier query results
     return store
 
 
+def build(cfg, force=False, log=print):
+    for doc_rep, _ in C.doc_reps(cfg):
+        build_one(cfg, doc_rep, force, log)
+    return RunStore(C.run_dir(cfg))
+
+
 def query(cfg, force=False, rebuild=False, log=print):
-    store = build(cfg, force=rebuild, log=log)
-    queries = read_queries(store.queries_path)
+    root = RunStore(C.run_dir(cfg))
+    queries = load_queries(cfg)
     if cfg["query"]["limit"] is not None:
         queries = queries[: cfg["query"]["limit"]]
 
+    for doc_rep, _ in C.doc_reps(cfg):
+        index = build_one(cfg, doc_rep, force=rebuild, log=log)
+        for query_rep, steps in C.query_reps(cfg):
+            _query_variant(cfg, index.variant(doc_rep, query_rep), queries, steps, force, log)
+    return root
+
+
+def _query_variant(cfg, store, queries, steps, force, log):
+    tag = f"{store.doc_rep}/{store.query_rep}"
     todo = []
     for ranking in C.ranking_grid(cfg):
         name = C.ranking_name(ranking)
+        wanted = C.query_hash(cfg, store.doc_rep, store.query_rep, ranking)
         data = store.read_json(store.metrics_path(name), {})
-        if not force and data.get("hash") == C.query_hash(cfg, ranking) and store.run_path(name).exists():
-            log(f"[{name}] cached")
+        if not force and data.get("hash") == wanted and store.run_path(name).exists():
+            log(f"[{tag}] [{name}] cached")
         else:
             todo.append(ranking)
     if not todo:
-        return store
+        return
 
-    total = len(todo) * len(cfg["query"]["modes"]) * len(queries)
+    rewrite = make_query_pipeline(steps)
+    triples = [(qid, text, rewrite(text)) for qid, text in queries]
+    total = len(todo) * len(cfg["query"]["modes"]) * len(triples)
     done = {"n": 0}
 
     def progress():
@@ -55,25 +78,27 @@ def query(cfg, force=False, rebuild=False, log=print):
 
     def on_config(ranking, metrics, measurements):
         name = C.ranking_name(ranking)
+        store.ensure()
         write_run(store.run_path(name), measurements)
         store.write_json(
             store.metrics_path(name),
-            {"hash": C.query_hash(cfg, ranking), "ranking": ranking, **metrics},
+            {
+                "hash": C.query_hash(cfg, store.doc_rep, store.query_rep, ranking),
+                "doc_rep": store.doc_rep,
+                "query_rep": store.query_rep,
+                "ranking": ranking,
+                **metrics,
+            },
         )
-        log(f"[{name}] done")
+        log(f"[{tag}] [{name}] done")
 
-    log(
-        f"querying {len(queries)} queries x {len(todo)} configs x {cfg['query']['modes']} "
-        f"(strategy: {cfg['query']['strategy']})"
-    )
+    log(f"[{tag}] querying {len(triples)} queries x {len(todo)} configs x {cfg['query']['modes']}")
     store.write_manifest(cfg)
-    asyncio.run(run_all(store.site, queries, todo, cfg, on_config, progress))
-    return store
+    asyncio.run(run_all(store.site, triples, todo, cfg, on_config, progress))
 
 
 def evaluate(cfg, log=print):
-    store = RunStore(C.run_dir(cfg))
-    return evaluate_run_dir(store, cfg["eval"]["metrics"], log)
+    return evaluate_run_dir(RunStore(C.run_dir(cfg)), load_qrels(cfg), cfg["eval"]["metrics"], log)
 
 
 def run(cfg, force=False, log=print):

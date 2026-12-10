@@ -9,7 +9,6 @@ from contextlib import contextmanager
 from statistics import mean, median
 
 from .datasets import doc_id_from_url
-from .strategies import make_rewriter
 
 
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -242,10 +241,8 @@ def write_run(path, measurements):
 
 
 async def run_config(browser, base_url, queries, ranking, cfg, progress):
-    """Run one ranking config in all configured modes; returns (metrics, run_measurements)."""
+    """Run one ranking config in all configured modes; queries are (qid, text, search_text) triples."""
     qcfg = cfg["query"]
-    rewrite = make_rewriter(qcfg)
-    queries = [(qid, text, rewrite(text)) for qid, text in queries]
     runner = {"isolated": _isolated, "cached": _cached}
     metrics, first = {}, None
     for mode in qcfg["modes"]:

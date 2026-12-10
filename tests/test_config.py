@@ -36,16 +36,38 @@ def test_hashes_depend_on_the_right_inputs():
     a = C.load_config(None, [], dataset="cranfield")
     b = C.load_config(None, ["query.limit=3"], dataset="cranfield")
     c = C.load_config(None, ["docs.max_docs=10"], dataset="cranfield")
-    assert C.index_hash(a) == C.index_hash(b)
-    assert C.index_hash(a) != C.index_hash(c)
-    assert C.query_hash(a, {}) != C.query_hash(b, {})
-    assert C.query_hash(a, {"pageLength": 1}) != C.query_hash(a, {"pageLength": 2})
+    assert C.index_hash(a, "raw") == C.index_hash(b, "raw")
+    assert C.index_hash(a, "raw") != C.index_hash(c, "raw")
+    assert C.query_hash(a, "raw", "raw", {}) != C.query_hash(b, "raw", "raw", {})
+    assert C.query_hash(a, "raw", "raw", {"pageLength": 1}) != C.query_hash(a, "raw", "raw", {"pageLength": 2})
 
 
-def test_query_strategy_validation_and_hash():
+def reps(*overrides):
+    return C.load_config(None, list(overrides), dataset="cranfield")
+
+
+def test_representations_default_to_raw_and_keep_their_order():
+    cfg = reps("docs.representations.first=[{first: 5}]", "docs.representations.nostop=[stopwords]")
+    assert [n for n, _ in C.doc_reps(cfg)] == ["first", "nostop"]  # overrides replace the default "raw"
+    assert C.doc_reps(reps()) == [("raw", [])] and C.query_reps(reps()) == [("raw", [])]
+
+
+def test_representation_steps_decide_which_hash_changes():
+    a = reps("docs.representations.raw=[]", "docs.representations.nostop=[stopwords]",
+             "query.representations.raw=[]", "query.representations.nostop=[stopwords]")
+    assert C.index_hash(a, "raw") != C.index_hash(a, "nostop")
+    assert C.query_hash(a, "raw", "raw", {}) != C.query_hash(a, "raw", "nostop", {})
+    assert C.query_hash(a, "raw", "raw", {}) != C.query_hash(a, "nostop", "raw", {})
+    # query representations do not change the index
+    b = reps("docs.representations.raw=[]", "query.representations.nostop=[stopwords]")
+    assert C.index_hash(a, "raw") == C.index_hash(b, "raw")
+
+
+@pytest.mark.parametrize(
+    "override",
+    ["docs.representations.x=[bogus]", "query.representations.x=[{first: abc}]",
+     "docs.representations.x=stopwords", "docs.representations.bad/name=[]", "query.representations={}"],
+)
+def test_invalid_representations_are_rejected(override):
     with pytest.raises(C.ConfigError):
-        C.load_config(None, ["query.strategy=nope"], dataset="cranfield")
-    a = C.load_config(None, [], dataset="cranfield")
-    b = C.load_config(None, ["query.strategy=stopwords"], dataset="cranfield")
-    assert a["query"]["strategy"] == "and"
-    assert C.query_hash(a, {}) != C.query_hash(b, {})
+        reps(override)

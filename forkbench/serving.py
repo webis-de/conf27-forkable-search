@@ -3,6 +3,7 @@
 import functools
 import http.server
 import json
+from pathlib import Path
 
 SEARCH_PAGE = """<!DOCTYPE html>
 <html lang="en">
@@ -88,6 +89,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 def make_server(site, host, port, ranking=None):
     handler = functools.partial(Handler, directory=str(site), page=search_page(ranking or {}))
     return http.server.ThreadingHTTPServer((host, port), handler)
+
+
+def find_site(run_dir, doc_rep=None):
+    """The site directory of a built document representation inside an experiment directory."""
+    run_dir = Path(run_dir)
+    built = sorted(p.parent.parent.name for p in run_dir.glob("*/site/pagefind"))
+    if doc_rep is None:
+        if len(built) > 1:
+            raise ValueError(f"{run_dir} has several document representations ({', '.join(built)}); choose one with --docs")
+        doc_rep = built[0] if built else None
+    if doc_rep is None or doc_rep not in built:
+        raise ValueError(f"No built index in {run_dir}" + (f" for '{doc_rep}'" if doc_rep else "") + "; run `forkbench build` first")
+    return run_dir / doc_rep / "site"
 
 
 def parse_ranking(pairs):

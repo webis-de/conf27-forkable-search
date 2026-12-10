@@ -10,7 +10,7 @@ def invoke(*args):
 def test_dry_run_lists_the_grid():
     r = invoke("run", "-d", "cranfield", "-s", "ranking.pageLength=0.5,0.85", "--dry-run")
     assert r.exit_code == 0, r.output
-    assert "configs : 2" in r.output
+    assert "ranking configs: 2" in r.output
     assert "pl0.5" in r.output and "pl0.85" in r.output
 
 

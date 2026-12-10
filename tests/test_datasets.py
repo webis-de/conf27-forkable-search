@@ -33,23 +33,45 @@ def test_render_doc_escapes_html_and_sets_weights():
     assert 'data-pagefind-weight="3.0"' in html and 'data-pagefind-weight="0.5"' in html
 
 
-def test_prepare_writes_site_qrels_and_judged_queries(tmp_path):
+def test_prepare_writes_only_the_site(tmp_path):
     cfg, store = make(tmp_path, "cranfield", "docs.max_docs=2")
     with mock.patch("ir_datasets.load", return_value=fake_dataset()):
-        counts = datasets.prepare(cfg, store, log=lambda m: None)
+        counts = datasets.prepare(cfg, store, [], log=lambda m: None)
 
-    assert counts == {"documents": 2, "qrels": 2, "queries": 2}
+    assert counts == {"documents": 2}
     assert sorted(p.name for p in store.site.glob("*.html")) == ["d1.html", "d2.html", "index.html"]
     assert 'data-pagefind-ignore' in (store.site / "index.html").read_text()
-    assert store.qrels_path.read_text().splitlines() == ["1 0 d1 1", "3 0 d2 0"]
-    assert datasets.read_queries(store.queries_path) == [("1", "query 1 x"), ("3", "query 3 x")]
+    assert not list(store.root.rglob("qrels*")) and not list(store.root.rglob("queries*"))
+
+
+def test_document_representation_transforms_the_indexed_text(tmp_path):
+    cfg, store = make(tmp_path, "cranfield")
+    with mock.patch("ir_datasets.load", return_value=fake_dataset()):
+        datasets.prepare(cfg, store, ["lowercase", {"first": 1}], log=lambda m: None)
+    page = (store.site / "d1.html").read_text()
+    assert "<p data-pagefind-weight=\"1.0\">text</p>" in page
+
+
+def test_qrels_and_queries_are_not_filtered_by_the_indexed_documents():
+    cfg = C.load_config(None, ["docs.max_docs=2"], dataset="cranfield", name="t")
+    with mock.patch("ir_datasets.load", return_value=fake_dataset()):
+        assert datasets.load_qrels(cfg) == {"1": {"d1": 1}, "2": {"d3": 2}, "3": {"d2": 0}}
+        assert datasets.load_queries(cfg) == [("1", "query 1 x"), ("2", "query 2 x"), ("3", "query 3 x")]
+
+
+def test_only_judged_queries_are_used():
+    ds = fake_dataset()
+    ds.queries_iter = lambda: iter([SimpleNamespace(query_id=q, text=f"q{q}") for q in ("1", "9")])
+    cfg = C.load_config(None, [], dataset="cranfield", name="t")
+    with mock.patch("ir_datasets.load", return_value=ds):
+        assert datasets.load_queries(cfg) == [("1", "q1")]
 
 
 def test_plain_ids_do_not_import_lsr_benchmark(tmp_path):
     cfg, store = make(tmp_path, "cranfield")
     sys.modules.pop("lsr_benchmark", None)
     with mock.patch("ir_datasets.load", return_value=fake_dataset()) as load:
-        datasets.prepare(cfg, store, log=lambda m: None)
+        datasets.prepare(cfg, store, [], log=lambda m: None)
     load.assert_called_with("cranfield")
     assert "lsr_benchmark" not in sys.modules
 
@@ -59,7 +81,7 @@ def test_lsr_ids_are_registered_with_the_tira_id(tmp_path):
     fake = mock.Mock()
     with mock.patch.dict(sys.modules, {"lsr_benchmark": fake}), \
          mock.patch("ir_datasets.load", return_value=fake_dataset()) as load:
-        datasets.prepare(cfg, store, log=lambda m: None)
+        datasets.prepare(cfg, store, [], log=lambda m: None)
     fake.register_to_ir_datasets.assert_called_once_with("trec-28-x-training")
     load.assert_called_with("lsr-benchmark/trec-28-x-training")
 

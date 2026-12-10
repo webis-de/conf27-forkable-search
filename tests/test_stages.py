@@ -9,15 +9,14 @@ from forkbench import stages
 @pytest.fixture
 def pipeline(monkeypatch, tmp_path):
     """Replace the slow parts (dataset export, pagefind, browser) with fakes and count calls."""
-    calls = {"prepare": 0, "index": 0, "run_all": [], }
+    calls = {"prepare": 0, "index": 0, "run_all": [], "steps": []}
 
-    def fake_prepare(cfg, store, log=print):
+    def fake_prepare(cfg, store, steps, log=print):
         calls["prepare"] += 1
+        calls["steps"].append((store.doc_rep, steps))
         store.ensure()
         store.site.mkdir(parents=True, exist_ok=True)
-        store.qrels_path.write_text("1 0 d1 1\n2 0 d2 1\n3 0 d3 1\n")
-        store.queries_path.write_text("1\tfoo\n2\tbar\n3\tbaz\n")
-        return {"documents": 3, "qrels": 3, "queries": 3}
+        return {"documents": 3}
 
     def fake_index(store, log=print):
         calls["index"] += 1
@@ -25,7 +24,7 @@ def pipeline(monkeypatch, tmp_path):
         return {"index_time_ms": 1, "index_size_bytes": 2}
 
     async def fake_run_all(site_dir, queries, rankings, cfg, on_config, progress):
-        calls["run_all"].append({"queries": list(queries), "rankings": list(rankings)})
+        calls["run_all"].append({"site": site_dir, "queries": list(queries), "rankings": list(rankings)})
         for ranking in rankings:
             measurements = [
                 {"qid": "1", "results": [{"url": "/d1.html", "score": 1.0}]},
@@ -42,6 +41,8 @@ def pipeline(monkeypatch, tmp_path):
             on_config(ranking, metrics, measurements)
 
     monkeypatch.setattr(stages, "prepare", fake_prepare)
+    monkeypatch.setattr(stages, "load_queries", lambda cfg: [("1", "what is foo"), ("2", "bar"), ("3", "baz")])
+    monkeypatch.setattr(stages, "load_qrels", lambda cfg: {"1": {"d1": 1}, "2": {"d2": 1}, "3": {"d3": 1}})
     monkeypatch.setattr(stages, "build_index", fake_index)
     monkeypatch.setattr(stages, "run_all", fake_run_all)
 
@@ -73,7 +74,7 @@ def test_build_is_cached_and_invalidated_by_doc_changes(pipeline):
 
 def test_new_index_removes_stale_results(pipeline):
     cfg = pipeline["cfg"]()
-    store = stages.query(cfg, log=quiet)
+    store = stages.query(cfg, log=quiet).variant("raw", "raw")
     assert list(store.runs.glob("*.trec"))
 
     stages.build(pipeline["cfg"]("docs.max_docs=5"), log=quiet)
@@ -99,11 +100,36 @@ def test_query_results_are_cached_per_config(pipeline):
     assert pipeline["prepare"] == 1  # --force on query does not rebuild the index
 
 
-def test_changing_the_strategy_requeries_without_rebuilding(pipeline):
+def test_query_representations_share_one_index(pipeline):
+    cfg = pipeline["cfg"]("query.representations.raw=[]", "query.representations.nostop=[stopwords]")
+    stages.query(cfg, log=quiet)
+    assert pipeline["prepare"] == 1
+    raw, nostop = pipeline["run_all"]
+    assert raw["queries"][0] == ("1", "what is foo", "what is foo")
+    assert nostop["queries"][0] == ("1", "what is foo", "foo")
+    assert nostop["queries"][1] == ("2", "bar", "bar")
+
+
+def test_adding_a_query_representation_only_runs_the_new_one(pipeline):
     stages.query(pipeline["cfg"](), log=quiet)
-    stages.query(pipeline["cfg"]("query.strategy=stopwords"), log=quiet)
+    cfg = pipeline["cfg"]("query.representations.raw=[]", "query.representations.nostop=[stopwords]")
+    stages.query(cfg, log=quiet)
     assert len(pipeline["run_all"]) == 2
     assert pipeline["prepare"] == 1
+
+
+def test_each_document_representation_gets_its_own_index(pipeline):
+    args = ("docs.representations.raw=[]", "docs.representations.first=[{first: 3}]")
+    store = stages.query(pipeline["cfg"](*args), log=quiet)
+    assert pipeline["steps"] == [("raw", []), ("first", [{"first": 3}])]
+    assert {run["site"].parent.name for run in pipeline["run_all"]} == {"raw", "first"}
+    assert store.variants() == [("first", "raw"), ("raw", "raw")]
+
+    # changing one document representation rebuilds only that index and drops only its results
+    changed = ("docs.representations.raw=[]", "docs.representations.first=[{first: 4}]")
+    stages.query(pipeline["cfg"](*changed), log=quiet)
+    assert pipeline["steps"][2:] == [("first", [{"first": 4}])]
+    assert len(pipeline["run_all"]) == 3
 
 
 def test_query_limit_is_applied(pipeline):
@@ -115,12 +141,13 @@ def test_run_evaluates_and_writes_summary(pipeline):
     cfg = pipeline["cfg"]()
     stages.run(cfg, log=quiet)
 
-    store = stages.RunStore(C.run_dir(cfg))
+    store = stages.RunStore(C.run_dir(cfg)).variant("raw", "raw")
     data = store.read_json(store.metrics_path("default"))
     # q1 perfect, q2 empty, q3 never returned -> 1/3
     assert data["effectiveness"]["map"] == pytest.approx(1 / 3)
     assert data["effectiveness"]["queries_judged"] == 3
     assert data["effectiveness"]["queries_with_results"] == 1
-    assert data["hash"] == C.query_hash(cfg, {})
+    assert data["hash"] == C.query_hash(cfg, "raw", "raw", {})
+    assert (data["doc_rep"], data["query_rep"]) == ("raw", "raw")
     assert (store.root / "summary.csv").exists()
     assert (store.root / "manifest.json").exists()

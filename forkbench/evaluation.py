@@ -4,15 +4,6 @@ import csv
 from collections import defaultdict
 
 
-def load_qrels(path):
-    qrels = defaultdict(dict)
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            qid, _, docid, rel = line.split()
-            qrels[qid][docid] = int(rel)
-    return dict(qrels)
-
-
 def load_run(path):
     run = defaultdict(dict)
     with open(path, encoding="utf-8") as f:
@@ -40,29 +31,31 @@ def evaluate(qrels, run, metrics):
     return result
 
 
-def evaluate_run_dir(store, metrics, log=print):
+def evaluate_run_dir(root, qrels, metrics, log=print):
     """Evaluate every run file; merge into metrics/<cfg>.json and write summary.csv."""
-    qrels = load_qrels(store.qrels_path)
     rows = []
-    for run_file in sorted(store.runs.glob("*.trec")):
-        name = run_file.stem
-        eff = evaluate(qrels, load_run(run_file), metrics)
-        mpath = store.metrics_path(name)
-        data = store.read_json(mpath, {})
-        data["effectiveness"] = eff
-        store.write_json(mpath, data)
-        log(
-            f"{name}: "
-            + " ".join(f"{k}={v:.4f}" for k, v in eff.items() if isinstance(v, float))
-            + f" ({eff['queries_with_results']}/{eff['queries_judged']} queries with results)"
-        )
-        rows.append(name)
-    write_summary(store)
+    for doc_rep, query_rep in root.variants():
+        store = root.variant(doc_rep, query_rep)
+        for run_file in sorted(store.runs.glob("*.trec")):
+            name = run_file.stem
+            eff = evaluate(qrels, load_run(run_file), metrics)
+            mpath = store.metrics_path(name)
+            store.metrics.mkdir(parents=True, exist_ok=True)
+            data = store.read_json(mpath, {})
+            data["effectiveness"] = eff
+            store.write_json(mpath, data)
+            log(
+                f"[{doc_rep}/{query_rep}] {name}: "
+                + " ".join(f"{k}={v:.4f}" for k, v in eff.items() if isinstance(v, float))
+                + f" ({eff['queries_with_results']}/{eff['queries_judged']} queries with results)"
+            )
+            rows.append((doc_rep, query_rep, name))
+    write_summary(root)
     return rows
 
 
 def flatten(name, data):
-    row = {"config": name}
+    row = {"doc_rep": data.get("doc_rep"), "query_rep": data.get("query_rep"), "config": name}
     row.update({f"ranking.{k}": v for k, v in data.get("ranking", {}).items()})
     row.update(data.get("effectiveness", {}))
     for mode in ("isolated", "cached"):
@@ -77,14 +70,17 @@ def flatten(name, data):
     return row
 
 
-def collect_rows(store):
-    index = store.index_info() or {}
+def collect_rows(root):
     rows = []
-    for path in store.metric_files():
-        row = flatten(path.stem, store.read_json(path))
-        row["index_time_ms"] = index.get("index_time_ms")
-        row["index_size_bytes"] = index.get("index_size_bytes")
-        rows.append(row)
+    for doc_rep, query_rep in root.variants():
+        store = root.variant(doc_rep, query_rep)
+        index = store.index_info() or {}
+        for path in store.metric_files():
+            row = flatten(path.stem, store.read_json(path))
+            row["doc_rep"], row["query_rep"] = doc_rep, query_rep
+            row["index_time_ms"] = index.get("index_time_ms")
+            row["index_size_bytes"] = index.get("index_size_bytes")
+            rows.append(row)
     return rows
 
 

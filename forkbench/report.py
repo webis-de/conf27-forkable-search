@@ -8,6 +8,8 @@ from .runstore import RunStore
 
 DEFAULT_COLUMNS = [
     "run",
+    "doc_rep",
+    "query_rep",
     "config",
     "queries_with_results",
     "queries_judged",
@@ -33,13 +35,13 @@ def pick_columns(rows, columns):
     if columns:
         return columns
     present = {k for r in rows for k in r}
-    fixed = {"run", "config", "index_time_ms", "index_size_bytes"}
+    fixed = {"run", "doc_rep", "query_rep", "config", "index_time_ms", "index_size_bytes"}
     effectiveness = sorted(
         k for k in present
         if k not in fixed and "." not in k and not k.startswith("queries_")
     )
-    cols = ["run", "config"] + effectiveness
-    cols += [c for c in DEFAULT_COLUMNS[2:] if c in present and c not in cols]
+    cols = ["run", "doc_rep", "query_rep", "config"] + effectiveness
+    cols += [c for c in DEFAULT_COLUMNS[4:] if c in present and c not in cols]
     return cols
 
 

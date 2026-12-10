@@ -152,11 +152,16 @@ def run(cfg, force, dry_run):
     if dry_run:
         grid = C.ranking_grid(cfg)
         click.echo(f"run dir : {C.run_dir(cfg)}")
-        click.echo(f"dataset : {cfg['dataset']}  docs: {json.dumps(cfg['docs'])}")
+        docs = {k: v for k, v in cfg["docs"].items() if k != "representations"}
+        click.echo(f"dataset : {cfg['dataset']}  docs: {json.dumps(docs)}")
         click.echo(f"modes   : {', '.join(cfg['query']['modes'])}  limit: {cfg['query']['limit']}")
-        click.echo(f"configs : {len(grid)}")
+        click.echo("document representations: " + ", ".join(f"{n}={json.dumps(s)}" for n, s in C.doc_reps(cfg)))
+        click.echo("query representations   : " + ", ".join(f"{n}={json.dumps(s)}" for n, s in C.query_reps(cfg)))
+        click.echo(f"ranking configs: {len(grid)}")
         for ranking in grid:
             click.echo(f"  {C.ranking_name(ranking)}")
+        n = len(C.doc_reps(cfg)) * len(C.query_reps(cfg)) * len(grid)
+        click.echo(f"{len(C.doc_reps(cfg))} indexes, {n} query runs")
         return
     stages.run(cfg, force=force, log=log)
     click.echo(C.run_dir(cfg))
@@ -164,9 +169,10 @@ def run(cfg, force, dry_run):
 
 @main.command()
 @click.argument("run_dir", type=click.Path(exists=True, file_okay=False))
+@click.option("-d", "--docs", "doc_rep", help="Document representation to serve [default: the only one].")
 @click.option("-p", "--port", default=8000, show_default=True, help="Port on localhost.")
 @click.option("-r", "--ranking", multiple=True, metavar="KEY=NUMBER", help="Pagefind ranking option, e.g. -r pageLength=0.5.")
-def serve(run_dir, port, ranking):
+def serve(run_dir, doc_rep, port, ranking):
     """Serve the search engine of a built run, to try it in your browser."""
     from . import serving
 
@@ -176,9 +182,10 @@ def serve(run_dir, port, ranking):
         except docker.DockerError as e:
             raise click.ClickException(str(e))
         sys.exit(code)
-    site = Path(run_dir) / "site"
-    if not (site / "pagefind").is_dir():
-        raise click.ClickException(f"No built index in {run_dir}; run `forkbench build` first")
+    try:
+        site = serving.find_site(run_dir, doc_rep)
+    except ValueError as e:
+        raise click.ClickException(str(e))
     try:
         server = serving.make_server(site, "0.0.0.0", port, serving.parse_ranking(ranking))
     except (ValueError, OSError) as e:

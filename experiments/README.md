@@ -33,13 +33,40 @@ Any [ir_datasets](https://ir-datasets.com) id works, e.g. `-d cranfield`. Datase
 forkbench run -d lsr-benchmark/trec-28-deep-learning-passages-20250926-training
 ```
 
-## Query strategies
+## Document and query representations
 
-Pagefind only returns pages containing *all* query terms. `query.strategy` changes how queries are sent:
+Pagefind only returns pages containing *all* query terms, so which text is indexed and which text is sent matters. Both are configured as named *representations*, each a list of steps applied in order to the whitespace-separated terms:
 
-- `and` (default): the query is sent unchanged.
-- `stopwords`: removes stopwords, punctuation, and terms shorter than `query.min_term_length` first (custom list via `query.stopwords: path/to/file`).
+| Step | Effect |
+|---|---|
+| `lowercase` | lowercase the text |
+| `strip_punct` | strip punctuation around terms, drop pure punctuation |
+| `stopwords` / `{stopwords: path/to/list.txt}` | remove stopwords (built-in list or your own, one per line) |
+| `{min_length: n}` | drop terms shorter than `n` |
+| `{first: n}` | keep only the first `n` terms |
+
+Queries that become empty fall back to the original text. Qrels and queries are read from the dataset and never written to the output.
+
+```yaml
+docs:
+  representations:
+    raw: []
+    nostop: [stopwords]
+    first50: [{first: 50}]
+    first50-nostop: [stopwords, {first: 50}]   # order matters
+query:
+  representations:
+    raw: []
+    nostop: [strip_punct, stopwords, {min_length: 2}]
+```
+
+Every document representation gets its own index; every query representation is run against every index (documents × queries × ranking). Representations are best defined in YAML, as `-s` is awkward for lists. Results are written to:
 
 ```
-forkbench run -d cranfield -n cranfield-stop -s query.strategy=stopwords
+experiments/data/<name>/
+  manifest.json, summary.csv
+  <doc_rep>/index.json, site/             # site/ holds the HTML and the Pagefind index
+  <doc_rep>/<query_rep>/runs/, metrics/   # TREC run files and metrics per ranking config
 ```
+
+`forkbench serve experiments/data/<name> -d <doc_rep>` serves one document representation (`-d` can be omitted if there is only one).

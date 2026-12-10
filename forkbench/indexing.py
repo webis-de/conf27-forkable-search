@@ -48,7 +48,7 @@ def build_index(store, log=print):
         raise RuntimeError(f"pagefind failed:\n{proc.stdout}\n{proc.stderr}")
 
     if tracking is not None:
-        (store.root / "index-tracking.txt").write_text(str(tracking), encoding="utf-8")
+        (store.index_root / "index-tracking.txt").write_text(str(tracking), encoding="utf-8")
 
     stats = {
         "index_time_ms": round(elapsed * 1000),
