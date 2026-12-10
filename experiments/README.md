@@ -60,6 +60,15 @@ query:
     nostop: [strip_punct, stopwords, {min_length: 2}]
 ```
 
+Instead of listing representations one by one, a `matrix` expands to all combinations of its values (`docs.matrix` and `query.matrix`; the steps keep the key order, `null`/`false` skips a step, `true` uses it without argument). The example files use this to define 12 document and 4 query representations:
+
+```yaml
+docs:
+  matrix:
+    stopwords: [false, true]      # -> raw, nostop
+    first: [null, 10, 25, 50]     # -> raw, first10, ..., nostop, nostop-first10, ...
+```
+
 Every document representation gets its own index; every query representation is run against every index (documents × queries × ranking). Representations are best defined in YAML, as `-s` is awkward for lists. Results are written to:
 
 ```
@@ -70,3 +79,13 @@ experiments/data/<name>/
 ```
 
 `forkbench serve experiments/data/<name> -d <doc_rep>` serves one document representation (`-d` can be omitted if there is only one).
+
+## Plots
+
+Pareto frontiers (effectiveness vs. index size, data transfer and latency) of a finished experiment are plotted on the host, no Docker needed (`pip install matplotlib click`):
+
+```
+python3 analysis/pareto.py experiments/data/trec-28-deep-learning-passages
+```
+
+The plots and the runs on each frontier are written to `<experiment>/plots/`; see `--help` for the metrics and costs.

@@ -71,3 +71,25 @@ def test_representation_steps_decide_which_hash_changes():
 def test_invalid_representations_are_rejected(override):
     with pytest.raises(C.ConfigError):
         reps(override)
+
+
+def test_matrix_expands_to_all_combinations_in_step_order():
+    cfg = reps("docs.matrix.stopwords=false,true", "docs.matrix.first=null,10")
+    assert dict(C.doc_reps(cfg)) == {
+        "raw": [],
+        "first10": [{"first": 10}],
+        "nostop": ["stopwords"],
+        "nostop-first10": ["stopwords", {"first": 10}],
+    }
+
+
+def test_matrix_replaces_the_default_and_merges_with_explicit_representations():
+    cfg = reps("query.matrix.min_length=2,3", "query.representations.extra=[lowercase]")
+    assert [n for n, _ in C.query_reps(cfg)] == ["extra", "min2", "min3"]
+
+
+def test_matrix_rejects_bad_input():
+    with pytest.raises(C.ConfigError):
+        C.expand_matrix({})
+    with pytest.raises(C.ConfigError):
+        reps("docs.matrix.bogus=1,2")

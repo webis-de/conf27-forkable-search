@@ -27,7 +27,7 @@ RUN python3 -m pip install \
     && chmod -R a+rX /ms-playwright \
     && mkdir -p /cache && chmod 777 /cache
 
-RUN python3 -m pip install pytest-cov
+RUN python3 -m pip install pytest-cov matplotlib
 
 # Custom PyTerrier tokenisation jar (for the baseline)
 RUN python3 -c "import pyterrier as pt; pt.init(boot_packages=['com.github.terrierteam:terrier-prf:-SNAPSHOT'])" \

@@ -17,6 +17,8 @@ dependencies = [
 engine = ["ir_datasets", "pytrec_eval", "playwright"]
 # needed on the host to download lsr-benchmark datasets from TIRA
 tira = ["tira"]
+# needed on the host for analysis/pareto.py
+plots = ["matplotlib"]
 spacy = ["spacy"]
 tracking = ["tirex-tracker"]
 dev = ["pytest", "pytest-cov"]

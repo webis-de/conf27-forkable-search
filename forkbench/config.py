@@ -47,8 +47,53 @@ SHORT = {
 }
 
 
+ABBREVIATIONS = {"lowercase": "lower", "strip_punct": "strip", "stopwords": "nostop", "min_length": "min", "first": "first"}
+
+
 class ConfigError(ValueError):
     pass
+
+
+def expand_matrix(matrix):
+    """Expand {step: [values]} into (name, steps) for every combination of values.
+
+    The steps keep the order of the keys. A value of null/false skips the step, true uses it without
+    argument, anything else is its argument: {first: [10, null], stopwords: [false, true]} gives
+    raw, nostop, first10 and first10-nostop. Names join the parts with "-"; no steps is "raw".
+    """
+    if not isinstance(matrix, dict) or not matrix:
+        raise ConfigError("matrix must be a mapping step -> list of values")
+    keys = list(matrix)
+    values = [v if isinstance(v, list) else [v] for v in matrix.values()]
+    expanded = []
+    for combo in product(*values):
+        steps, parts = [], []
+        for key, value in zip(keys, combo):
+            if value is None or value is False:
+                continue
+            short = ABBREVIATIONS.get(key, key)
+            if value is True:
+                steps.append(key)
+                parts.append(short)
+            else:
+                steps.append({key: value})
+                parts.append(short + (Path(value).stem if isinstance(value, str) else str(value)))
+        expanded.append(("-".join(parts) or "raw", steps))
+    return expanded
+
+
+def _expand_matrices(data):
+    """Merge `docs.matrix` / `query.matrix` into the representations of that section (explicit ones win).
+
+    Without explicit representations the default `raw` is not added; the matrix defines all of them."""
+    for section in ("docs", "query"):
+        node = data.get(section)
+        if not isinstance(node, dict) or "matrix" not in node:
+            continue
+        reps = dict(node.get("representations") or {})
+        for name, steps in expand_matrix(node.pop("matrix")):
+            reps.setdefault(name, steps)
+        node["representations"] = reps
 
 
 def _merge(base, override, path=""):
@@ -97,6 +142,7 @@ def load_config(experiment_file=None, overrides=(), **flags):
     for text in overrides:
         apply_override(data, text)
 
+    _expand_matrices(data)
     cfg = _merge(copy.deepcopy(DEFAULTS), data)
     if not cfg["dataset"]:
         raise ConfigError("No dataset given (set `dataset:` or use --dataset)")
