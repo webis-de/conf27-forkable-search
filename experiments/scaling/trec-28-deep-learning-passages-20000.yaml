@@ -21,7 +21,7 @@ query:
     strip_punct: [true]
     stopwords: [false, true]
     min_length: [null, 3]
-  modes: [isolated, cached]
+  modes: [isolated]
   limit: null
 
 # 2 ranking configs -> 12 x 4 x 2 = 96 runs
