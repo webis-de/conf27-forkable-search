@@ -99,11 +99,12 @@ def draw(ax, pts, metric, cost, numbers):
     ax.scatter([x for x, _ in others], [y for _, y in others], s=30, color="#c9ced6", linewidth=0, zorder=3)
     fx, fy = [xy[i][0] for i in front], [xy[i][1] for i in front]
     ax.plot(fx, fy, color="#d62728", linewidth=1.4, zorder=4)
-    ax.scatter(fx, fy, s=210, color="#d62728", linewidth=0, zorder=5)
     for i in front:
         x, y, r = pts[i]
-        ax.annotate(str(numbers[(r["doc_rep"], r["query_rep"])]), (x, y), ha="center", va="center",
-                    color="white", fontsize=7, fontweight="bold", zorder=6)
+        n = numbers.get((r["doc_rep"], r["query_rep"]))
+        ax.scatter([x], [y], s=210 if n else 40, color="#d62728", linewidth=0, zorder=5)
+        if n:
+            ax.annotate(str(n), (x, y), ha="center", va="center", color="white", fontsize=7, fontweight="bold", zorder=6)
 
     ax.set_xlabel(COSTS[cost][1])
     ax.set_ylabel(METRICS.get(metric, metric))
@@ -125,8 +126,10 @@ def draw(ax, pts, metric, cost, numbers):
 @click.option("--mode", type=click.Choice(["isolated", "cached"]), default="isolated", show_default=True,
               help="Which query mode the transfer and latency numbers come from.")
 @click.option("--host", help="Host whose results are plotted [default: the only one].")
+@click.option("--top", type=int, default=8, show_default=True,
+              help="Number only the TOP (document, query) pairs found on most frontiers.")
 @click.option("-o", "--output", type=click.Path(file_okay=False), help="Output directory [default: <experiment>/<host>/plots].")
-def main(experiment, metrics, costs, mode, host, output):
+def main(experiment, metrics, costs, mode, host, output, top):
     """Plot Pareto frontiers of the runs in EXPERIMENT (the mean over its repetitions)."""
     experiment = Path(experiment)
     host, repetitions, rows = read_experiment(experiment, host)
@@ -136,13 +139,15 @@ def main(experiment, metrics, costs, mode, host, output):
     plt.rcParams.update({"font.size": 10, "font.family": "DejaVu Sans"})
     panels = {(m, c): points(rows, m, c, mode) for m in metrics for c in costs}
     fronts = {k: [pts[i] for i in pareto_front([(x, y) for x, y, _ in pts])] for k, pts in panels.items() if pts}
-    # number the (document, query) representation pairs on any frontier, best nDCG-like metric first
-    best = {}
+    # number the pairs that are on the most frontiers (ties: best first metric); the rest stay small unnumbered dots
+    count, best = {}, {}
     for (metric, _), front in fronts.items():
         for _, y, r in front:
             key = (r["doc_rep"], r["query_rep"])
+            count[key] = count.get(key, 0) + 1
             best[key] = max(best.get(key, 0), y if metric == metrics[0] else 0)
-    numbers = {key: n for n, key in enumerate(sorted(best, key=lambda k: (-best[k], k)), 1)}
+    ranked = sorted(count, key=lambda k: (-count[k], -best[k], k))
+    numbers = {key: n for n, key in enumerate(ranked[:top], 1)}
 
     fig, axes = plt.subplots(len(metrics), len(costs), figsize=(4.4 * len(costs) + 3.9, 3.6 * len(metrics) + 0.8),
                              squeeze=False)
@@ -161,10 +166,10 @@ def main(experiment, metrics, costs, mode, host, output):
     fig.suptitle(f"{experiment.name} on {host}: effectiveness vs. cost ({mode} mode, {repetitions} repetition{'s' * (repetitions > 1)})",
                  fontsize=12, x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0, 1 - 3.7 / fig.get_figwidth(), 0.95))
-    fig.text(1 - 3.6 / fig.get_figwidth(), 0.88, "Pareto frontier runs\ndocuments  |  queries", fontsize=9,
+    fig.text(1 - 3.6 / fig.get_figwidth(), 0.88, "Most frequent frontier runs\ndocuments  |  queries", fontsize=9,
              fontweight="bold", va="top")
     fig.text(1 - 3.6 / fig.get_figwidth(), 0.82, key, fontsize=8, va="top", family="DejaVu Sans Mono", linespacing=1.5)
-    fig.text(1 - 3.6 / fig.get_figwidth(), 0.03, "grey: runs not on a frontier", fontsize=8, color="#888888")
+    fig.text(1 - 3.6 / fig.get_figwidth(), 0.03, "small red: other frontier runs, grey: not on a frontier", fontsize=8, color="#888888")
 
     out = Path(output) if output else experiment / host / "plots"
     out.mkdir(parents=True, exist_ok=True)
