@@ -156,11 +156,11 @@ def main(experiment, metrics, costs, mode, host, output):
     handles += [Line2D([], [], marker=markers[q], linestyle="", color="gray", label=q) for q in query_reps]
     handles.append(Line2D([], [], color="black", linewidth=1.4, label="Pareto frontier"))
     fig.legend(handles=handles[: len(doc_reps)], title="Document representation", loc="lower left",
-               ncol=min(len(doc_reps), 6), frameon=False, bbox_to_anchor=(0.02, 0.0))
+               ncol=min(len(doc_reps), 4), frameon=False, bbox_to_anchor=(0.02, 0.0))
     fig.legend(handles=handles[len(doc_reps):], title="Query representation / frontier", loc="lower right",
-               ncol=len(query_reps) + 1, frameon=False, bbox_to_anchor=(0.98, 0.0))
+               ncol=2, frameon=False, bbox_to_anchor=(0.98, 0.0))
     fig.suptitle(f"{experiment.name} on {host}: effectiveness vs. cost ({mode} mode, {repetitions} repetition{'s' * (repetitions > 1)})", fontsize=13)
-    legend_rows = -(-len(doc_reps) // 6)
+    legend_rows = max(-(-len(doc_reps) // 4), -(-(len(query_reps) + 1) // 2))
     fig.tight_layout(rect=(0, 0.06 + 0.035 * legend_rows, 1, 0.97))
 
     out = Path(output) if output else experiment / host / "plots"
