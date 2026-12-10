@@ -6,7 +6,7 @@ Reads <experiment>/<host>/rep-*/summary.csv (written by `forkbench eval`), avera
 pareto.png/pdf and pareto_frontier.csv (the runs on each frontier) to <experiment>/<host>/plots/.
 Every point is one (document representation, query representation, ranking config) run. The frontier (grey
 line) connects the runs for which no other run is both at least as effective and at most as expensive. Frontier
-runs show the document representation as colour (how many terms are kept) and fill (filled: stopwords removed) and
+runs show the document representation as colour (a range: how many terms are kept) and fill (filled: stopwords removed) and
 the query representation as marker shape. All other runs are grey.
 """
 
@@ -170,16 +170,25 @@ def main(experiment, metrics, costs, mode, host, output):
     lax.axis("off")
     kw = {"frameon": False, "loc": "upper left", "fontsize": 8, "title_fontproperties": {"weight": "bold", "size": 9},
           "alignment": "left", "labelspacing": 0.7}
-    first = lax.legend([Line2D([], [], marker="o", ls="", ms=8, color=colors[n]) for n in lengths],
-                       ["all terms" if n is None else f"first {n} terms" for n in lengths],
-                       title="Documents: colour", bbox_to_anchor=(0, 1), **kw)
+    # document length as a colour bar: ticks at the terms kept, evenly spaced
+    cax = fig.add_axes((1 - 2.4 / fig.get_figwidth(), 0.62, 0.2 / fig.get_figwidth(), 0.28))
+    cax.imshow([[0.9 * y] for y in [i / 99 for i in range(100)]], cmap=cmap, vmin=0, vmax=1, aspect="auto",
+               extent=(0, 1, 0, 1))
+    cax.set_xticks([])
+    cax.yaxis.tick_right()
+    step = 1 / max(len(lengths) - 1, 1)
+    cax.set_yticks([1 - i * step for i in range(len(lengths))])
+    cax.set_yticklabels(["all" if n is None else str(n) for n in lengths], fontsize=8)
+    cax.tick_params(length=2)
+    for side in cax.spines.values():
+        side.set_visible(False)
+    fig.text(1 - 2.4 / fig.get_figwidth(), 0.91, "Documents: terms kept", fontsize=9, fontweight="bold")
     second = lax.legend([Line2D([], [], marker="o", ls="", ms=8, color="#555555", mfc=f, mew=1.6) for f in ("#555555", "white")],
                         ["stopwords removed", "stopwords kept"], title="Documents: fill",
-                        bbox_to_anchor=(0, 0.62), **kw)
-    lax.add_artist(first)
+                        bbox_to_anchor=(0, 0.5), **kw)
     lax.add_artist(second)
     lax.legend([Line2D([], [], marker=markers[q], ls="", ms=8, color="#555555") for q in query_reps], query_reps,
-               title="Queries: shape", bbox_to_anchor=(0, 0.38), **kw)
+               title="Queries: shape", bbox_to_anchor=(0, 0.3), **kw)
 
     out = Path(output) if output else experiment / host / "plots"
     out.mkdir(parents=True, exist_ok=True)
