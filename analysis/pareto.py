@@ -198,7 +198,7 @@ def main(experiment, metrics, costs, mode, host, output):
         side.set_visible(False)
 
     fill = fig.legend([Line2D([], [], marker="o", ls="", ms=8, color="#555555", mfc=f, mew=1.6) for f in ("#555555", "white")],
-                      ["stopwords removed", "stopwords kept"], **at(3.0, 0.65), **kw)
+                      ["removed", "kept"], **at(3.0, 0.65), **kw)
     fig.add_artist(fill)
     fig.legend([Line2D([], [], marker=markers[q], ls="", ms=8, color="#555555") for q in query_reps], query_reps,
                ncol=2, **at(5.2, 0.65), **kw)
