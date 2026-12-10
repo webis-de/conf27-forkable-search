@@ -116,3 +116,17 @@ def test_missing_sites_directory_is_linked_to_a_temporary_one(monkeypatch, tmp_p
     assert r.exit_code == 0 and sites.is_symlink() and sites.resolve().is_dir()
     target = sites.resolve()
     assert verify().exit_code == 0 and sites.resolve() == target
+
+
+def test_symlinks_to_outside_directories_are_mounted(monkeypatch, tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    work = tmp_path / "work"
+    (work / "experiments").mkdir(parents=True)
+    (work / "inside").mkdir()
+    (work / "experiments" / "sites").symlink_to(outside)
+    (work / "experiments" / "local").symlink_to(work / "inside")
+    (work / "experiments" / "dangling").symlink_to(tmp_path / "gone")
+    monkeypatch.chdir(work)
+    mounts = docker.link_mounts(["experiments/sites", "experiments/local", "experiments/dangling", "experiments/data"])
+    assert mounts == [f"{outside}:{outside}"]

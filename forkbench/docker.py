@@ -71,14 +71,29 @@ def run_in_image(*args, entrypoint=None):
     return r.returncode == 0, output
 
 
-def run_forkbench(args, ports=()):
+def link_mounts(paths):
+    """Mounts for symlinks that point outside the working directory (e.g. to a temporary directory).
+
+    The link is relative to /work in the container, so its target has to exist there at the same path."""
+    cwd, mounts = Path.cwd().resolve(), []
+    for path in map(Path, paths):
+        if not path.is_symlink() or not path.exists():
+            continue
+        target = path.resolve()
+        if cwd not in target.parents and target != cwd and f"{target}:{target}" not in mounts:
+            mounts.append(f"{target}:{target}")
+    return mounts
+
+
+def run_forkbench(args, ports=(), link_paths=()):
     """Run `forkbench <args>` in the image with the working directory mounted at /work; returns the exit code.
 
-    Ports are published on the loopback interface of the host only."""
+    Ports are published on the loopback interface of the host only; `link_paths` are directories
+    that may be symlinks to places outside the working directory, which are mounted as well."""
     require_docker()
     if not image_exists():
         raise DockerError(f"Docker image '{IMAGE}' not found; run `forkbench verify-installation` first")
-    mounts = [f"{Path.cwd()}:/work", f"{CACHE_VOLUME}:/cache"]
+    mounts = [f"{Path.cwd()}:/work", f"{CACHE_VOLUME}:/cache", *link_mounts(link_paths)]
     cmd = _run_cmd(interactive=sys.stdin.isatty(), mounts=mounts)
     cmd += ["-e", f"FORKBENCH_HOST={config.host_name()}"]  # the container's own hostname is random
     for port in ports:

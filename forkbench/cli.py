@@ -66,13 +66,14 @@ DELEGATED = {"build", "query", "eval", "run", "report"}
 
 
 def _download_on_host(command, args):
-    """TIRA datasets are downloaded here, where the user is logged in; the container reads the local copy."""
-    if command == "report":
-        return
+    """TIRA datasets are downloaded here, where the user is logged in; the container reads the local copy.
+
+    Returns the output and sites directories, which may be symlinks to places the container has to mount."""
     cmd = main.commands[command]
     params = cmd.make_context(command, list(args), resilient_parsing=True).params
-    if not params.get("dataset") and not params.get("experiments") and not params.get("overrides"):
-        return
+    paths = [C.DEFAULTS["output"], C.DEFAULTS["sites"]]
+    if command == "report" or not (params.get("dataset") or params.get("experiments") or params.get("overrides")):
+        return paths
     cfgs = []
     for experiment in params["experiments"] or [None]:
         try:
@@ -80,9 +81,10 @@ def _download_on_host(command, args):
                 experiment, params["overrides"], dataset=params["dataset"], name=params["name"], output=params["output"]
             )))
         except (C.ConfigError, OSError):
-            return  # the command reports the problem itself
+            return paths  # the command reports the problem itself
+    paths = [p for _, cfg in cfgs for p in (cfg["output"], cfg["sites"])]
     if "--dry-run" in args:
-        return
+        return paths
     if len(cfgs) > 1:
         log(f"Preparing the datasets of {len(cfgs)} experiments")
     for i, (experiment, cfg) in enumerate(cfgs, 1):
@@ -93,6 +95,7 @@ def _download_on_host(command, args):
         tira.materialize(cfg, log=log)
     if len(cfgs) > 1:
         log("All datasets are ready\n")
+    return paths
 
 
 @click.group(context_settings={"help_option_names": ["-h", "--help"]})
@@ -118,8 +121,8 @@ def main(ctx):
     argv = sys.argv[1:]
     if ctx.invoked_subcommand in DELEGATED and not docker.inside_container() and not {"-h", "--help"} & set(argv):
         try:
-            _download_on_host(ctx.invoked_subcommand, argv[argv.index(ctx.invoked_subcommand) + 1:])
-            code = docker.run_forkbench(argv)
+            paths = _download_on_host(ctx.invoked_subcommand, argv[argv.index(ctx.invoked_subcommand) + 1:])
+            code = docker.run_forkbench(argv, link_paths=paths)
         except (docker.DockerError, tira.TiraError) as e:
             raise click.ClickException(str(e))
         ctx.exit(code)
@@ -249,7 +252,7 @@ def serve(path, doc_rep, port, ranking):
 
     if not docker.inside_container():
         try:
-            code = docker.run_forkbench(sys.argv[1:], ports=[port])
+            code = docker.run_forkbench(sys.argv[1:], ports=[port], link_paths=[path, C.DEFAULTS["sites"]])
         except docker.DockerError as e:
             raise click.ClickException(str(e))
         sys.exit(code)
