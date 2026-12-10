@@ -150,7 +150,7 @@ def main(experiment, metrics, costs, mode, host, output):
     query_reps = sorted({r["query_rep"] for r in rows})
     markers = {q: m for q, m in zip(query_reps, "osD^vP*X")}
 
-    fig, axes = plt.subplots(len(metrics), len(costs), figsize=(4.4 * len(costs) + 3.9, 3.6 * len(metrics) + 0.8),
+    fig, axes = plt.subplots(len(metrics), len(costs), figsize=(4.4 * len(costs) + 0.6, 3.6 * len(metrics) + 1.8),
                              squeeze=False)
     frontier = []
     for i, metric in enumerate(metrics):
@@ -165,30 +165,35 @@ def main(experiment, metrics, costs, mode, host, output):
 
     fig.suptitle(f"{experiment.name} on {host}: effectiveness vs. cost ({mode} mode, {repetitions} repetition{'s' * (repetitions > 1)})",
                  fontsize=12, x=0.02, ha="left")
-    fig.tight_layout(rect=(0, 0, 1 - 2.6 / fig.get_figwidth(), 0.95))
-    lax = fig.add_axes((1 - 2.5 / fig.get_figwidth(), 0.1, 2.4 / fig.get_figwidth(), 0.8))
-    lax.axis("off")
-    kw = {"frameon": False, "loc": "upper left", "fontsize": 8, "title_fontproperties": {"weight": "bold", "size": 9},
-          "alignment": "left", "labelspacing": 0.7}
-    # document length as a colour bar: ticks at the terms kept, evenly spaced
-    cax = fig.add_axes((1 - 2.4 / fig.get_figwidth(), 0.62, 0.2 / fig.get_figwidth(), 0.28))
-    cax.imshow([[0.9 * y] for y in [i / 99 for i in range(100)]], cmap=cmap, vmin=0, vmax=1, aspect="auto",
-               extent=(0, 1, 0, 1))
-    cax.set_xticks([])
-    cax.yaxis.tick_right()
-    step = 1 / max(len(lengths) - 1, 1)
-    cax.set_yticks([1 - i * step for i in range(len(lengths))])
-    cax.set_yticklabels(["all" if n is None else str(n) for n in lengths], fontsize=8)
+
+    W, H = fig.get_size_inches()
+    strip = 1.0  # inches reserved for the legends at the bottom
+    fig.tight_layout(rect=(0, strip / H, 1, 0.95))
+    kw = {"frameon": False, "loc": "lower left", "fontsize": 8, "title_fontproperties": {"weight": "bold", "size": 9},
+          "alignment": "left", "columnspacing": 1.5}
+
+    def at(x, y):  # inches from the bottom left corner
+        return {"bbox_to_anchor": (x / W, y / H), "bbox_transform": fig.transFigure}
+
+    # document length as a horizontal colour bar; only the shortest, a middle and the full length are named
+    fig.text(0.5 / W, 0.82 / H, "Documents: terms kept", fontsize=9, fontweight="bold")
+    cax = fig.add_axes((0.5 / W, 0.4 / H, 1.8 / W, 0.14 / H))
+    cax.imshow([[0.9 * x / 99 for x in range(100)]], cmap=cmap, vmin=0, vmax=1, aspect="auto", extent=(0, 1, 0, 1))
+    cax.set_yticks([])
+    steps = len(lengths) - 1
+    named = [(i, "all" if n is None else str(n)) for i, n in enumerate(lengths)]
+    named = [(i, t) for i, t in named if t in ("all", "100") or i == steps] or named
+    cax.set_xticks([i / max(steps, 1) for i, _ in named])
+    cax.set_xticklabels([t for _, t in named], fontsize=8)
     cax.tick_params(length=2)
     for side in cax.spines.values():
         side.set_visible(False)
-    fig.text(1 - 2.4 / fig.get_figwidth(), 0.91, "Documents: terms kept", fontsize=9, fontweight="bold")
-    second = lax.legend([Line2D([], [], marker="o", ls="", ms=8, color="#555555", mfc=f, mew=1.6) for f in ("#555555", "white")],
-                        ["stopwords removed", "stopwords kept"], title="Documents: fill",
-                        bbox_to_anchor=(0, 0.5), **kw)
-    lax.add_artist(second)
-    lax.legend([Line2D([], [], marker=markers[q], ls="", ms=8, color="#555555") for q in query_reps], query_reps,
-               title="Queries: shape", bbox_to_anchor=(0, 0.3), **kw)
+
+    fill = fig.legend([Line2D([], [], marker="o", ls="", ms=8, color="#555555", mfc=f, mew=1.6) for f in ("#555555", "white")],
+                      ["stopwords removed", "stopwords kept"], title="Documents: fill", **at(3.0, 0.1), **kw)
+    fig.add_artist(fill)
+    fig.legend([Line2D([], [], marker=markers[q], ls="", ms=8, color="#555555") for q in query_reps], query_reps,
+               title="Queries: shape", ncol=2, **at(5.2, 0.1), **kw)
 
     out = Path(output) if output else experiment / host / "plots"
     out.mkdir(parents=True, exist_ok=True)
