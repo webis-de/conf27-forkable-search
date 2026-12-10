@@ -4,9 +4,9 @@
 
 Reads <experiment>/<host>/rep-*/summary.csv (written by `forkbench eval`), averages the repetitions and writes
 pareto.png/pdf and pareto_frontier.csv (the runs on each frontier) to <experiment>/<host>/plots/.
-Every point is one (document representation, query representation, ranking config) run; colour encodes the
-document representation, the marker the query representation. The frontier (black line, bold points) connects
-the runs for which no other run is both at least as effective and at most as expensive.
+Every point is one (document representation, query representation, ranking config) run. The frontier (black
+line) connects the runs for which no other run is both at least as effective and at most as expensive; those runs
+are labelled "<document representation> | <query representation>", all other runs are grey.
 """
 
 import csv
@@ -33,7 +33,6 @@ METRICS = {
     "recall_100": "Recall@100",
     "recip_rank": "MRR",
 }
-MARKERS = "osD^vP*X<>"
 
 
 def pareto_front(points):
@@ -83,7 +82,7 @@ def number(row, column):
         return None
 
 
-def draw(ax, rows, metric, cost, mode, colors, markers):
+def draw(ax, rows, metric, cost, mode):
     """Draw one panel; returns the frontier runs as (x, y, row) triples."""
     column, xlabel, scale = COSTS[cost]
     column = column.format(mode=mode)
@@ -96,28 +95,50 @@ def draw(ax, rows, metric, cost, mode, colors, markers):
 
     front = pareto_front(xy)
     on_front = set(front)
-    for i, (x, y, r) in enumerate(pts):
-        if i in on_front:
-            continue
-        ax.scatter(x, y, s=38, color=colors[r["doc_rep"]], marker=markers[r["query_rep"]],
-                   edgecolor="white", linewidth=0.5, alpha=0.5, zorder=3)
-    for i in front:
-        x, y, r = pts[i]
-        ax.scatter(x, y, s=95, color=colors[r["doc_rep"]], marker=markers[r["query_rep"]],
-                   edgecolor="black", linewidth=1.3, zorder=5)
-
+    others = [p for i, p in enumerate(xy) if i not in on_front]
+    ax.scatter([x for x, _ in others], [y for _, y in others], s=28, color="#bbbbbb", edgecolor="white",
+               linewidth=0.5, zorder=3)
     fx = [xy[i][0] for i in front]
     fy = [xy[i][1] for i in front]
     xmax = max(x for x, _ in xy)
-    ax.step(fx + [xmax], fy + [fy[-1]], where="post", color="black", linewidth=1.4, zorder=2)
+    ax.step(fx + [xmax], fy + [fy[-1]], where="post", color="black", linewidth=1.2, zorder=2)
+    ax.scatter(fx, fy, s=55, color="#d62728", edgecolor="black", linewidth=0.8, zorder=5)
 
     ax.set_xlabel(xlabel)
     ax.set_ylabel(METRICS.get(metric, metric))
     ax.grid(True, alpha=0.3, linewidth=0.6)
-    ax.margins(x=0.12, y=0.12)
+    ax.margins(x=0.25, y=0.12)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     return [pts[i] for i in front]
+
+
+OFFSETS = [(6, 5, "left"), (6, -11, "left"), (-6, 5, "right"), (-6, -11, "right"),
+           (6, 17, "left"), (6, -23, "left"), (-6, 17, "right"), (-6, -23, "right")]
+
+
+def place_labels(fig, ax, front):
+    """Label the frontier runs, trying several offsets per label so that labels do not overlap."""
+    renderer = fig.canvas.get_renderer()
+    taken = []
+    for x, y, r in front:
+        best = None
+        for dx, dy, ha in OFFSETS:
+            text = ax.annotate(f"{r['doc_rep']} | {r['query_rep']}", (x, y), textcoords="offset points",
+                               xytext=(dx, dy), ha=ha, fontsize=6.5, zorder=6,
+                               bbox={"boxstyle": "square,pad=0.1", "fc": "white", "ec": "none", "alpha": 0.75})
+            box = text.get_window_extent(renderer)
+            if not any(box.overlaps(t) for t in taken):
+                best = box
+                break
+            text.remove()
+            best = best or None
+        if best is None:  # no free spot: use the first offset anyway
+            dx, dy, ha = OFFSETS[0]
+            text = ax.annotate(f"{r['doc_rep']} | {r['query_rep']}", (x, y), textcoords="offset points",
+                               xytext=(dx, dy), ha=ha, fontsize=6.5, zorder=6)
+            best = text.get_window_extent(renderer)
+        taken.append(best)
 
 
 @click.command()
@@ -137,32 +158,27 @@ def main(experiment, metrics, costs, mode, host, output):
     metrics = metrics or ("ndcg_cut_10", "recip_rank")
     costs = costs or ("index-size", "transfer", "latency-p50")
 
-    doc_reps = sorted({r["doc_rep"] for r in rows})
-    query_reps = sorted({r["query_rep"] for r in rows})
-    cmap = plt.get_cmap("tab10" if len(doc_reps) <= 10 else "tab20")
-    colors = {d: cmap(i % cmap.N) for i, d in enumerate(doc_reps)}
-    markers = {q: MARKERS[i % len(MARKERS)] for i, q in enumerate(query_reps)}
-
     plt.rcParams.update({"font.size": 10, "axes.titlesize": 11})
-    fig, axes = plt.subplots(len(metrics), len(costs), figsize=(4.8 * len(costs), 4.0 * len(metrics) + 0.8),
+    fig, axes = plt.subplots(len(metrics), len(costs), figsize=(5.6 * len(costs), 4.2 * len(metrics) + 0.6),
                              squeeze=False)
-    frontier = []
+    frontier, panels = [], []
     for i, metric in enumerate(metrics):
         for j, cost in enumerate(costs):
-            for x, y, r in draw(axes[i][j], rows, metric, cost, mode, colors, markers):
+            panel = draw(axes[i][j], rows, metric, cost, mode)
+            panels.append((axes[i][j], panel))
+            for x, y, r in panel:
                 frontier.append({"metric": metric, "cost": cost, "doc_rep": r["doc_rep"], "query_rep": r["query_rep"],
                                  "config": r["config"], "cost_value": x, "metric_value": y})
 
-    handles = [Line2D([], [], marker="o", linestyle="", color=colors[d], label=d) for d in doc_reps]
-    handles += [Line2D([], [], marker=markers[q], linestyle="", color="gray", label=q) for q in query_reps]
-    handles.append(Line2D([], [], color="black", linewidth=1.4, label="Pareto frontier"))
-    fig.legend(handles=handles[: len(doc_reps)], title="Document representation", loc="lower left",
-               ncol=min(len(doc_reps), 4), frameon=False, bbox_to_anchor=(0.02, 0.0))
-    fig.legend(handles=handles[len(doc_reps):], title="Query representation / frontier", loc="lower right",
-               ncol=2, frameon=False, bbox_to_anchor=(0.98, 0.0))
+    handles = [
+        Line2D([], [], marker="o", linestyle="-", color="black", markerfacecolor="#d62728", label="Pareto frontier"),
+        Line2D([], [], marker="o", linestyle="", color="#bbbbbb", label="other runs"),
+    ]
+    fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False)
     fig.suptitle(f"{experiment.name} on {host}: effectiveness vs. cost ({mode} mode, {repetitions} repetition{'s' * (repetitions > 1)})", fontsize=13)
-    legend_rows = max(-(-len(doc_reps) // 4), -(-(len(query_reps) + 1) // 2))
-    fig.tight_layout(rect=(0, 0.06 + 0.035 * legend_rows, 1, 0.97))
+    fig.tight_layout(rect=(0, 0.04, 1, 0.97))
+    for ax, panel in panels:
+        place_labels(fig, ax, panel)
 
     out = Path(output) if output else experiment / host / "plots"
     out.mkdir(parents=True, exist_ok=True)
