@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forkbench"
+version = "0.1.0"
+description = "Run and evaluate Pagefind retrieval experiments on ir_datasets collections"
+requires-python = ">=3.9"
+dependencies = [
+    "click>=8.1",
+    "pyyaml>=6",
+    "ir_datasets",
+    "pytrec_eval",
+    "playwright",
+]
+
+[project.optional-dependencies]
+spacy = ["spacy"]
+tracking = ["tirex-tracker"]
+dev = ["pytest", "pytest-cov"]
+
+[project.scripts]
+forkbench = "forkbench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["forkbench*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["forkbench"]

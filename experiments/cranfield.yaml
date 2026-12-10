@@ -1,0 +1,15 @@
+name: cranfield
+dataset: cranfield
+
+ranking:
+  termFrequency: [0.4]
+  pageLength: [0.85]
+  termSimilarity: [2.0]
+  termSaturation: [0.8]
+
+query:
+  modes: [isolated, cached]
+  limit: null
+
+eval:
+  metrics: [map, ndcg, ndcg_cut_10, recall_100]

@@ -1,93 +1,92 @@
-# thesis-grunitz
+# Code for the Paper on "Forkable Search Engines" (Under Review)
 
+[![tests](https://github.com/webis-de/conf27-forkable-search/actions/workflows/tests.yml/badge.svg)](https://github.com/webis-de/conf27-forkable-search/actions/workflows/tests.yml)
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/webis-de/conf27-forkable-search/badges/coverage.json)](https://github.com/webis-de/conf27-forkable-search/actions/workflows/tests.yml)
 
+**Attention:** The paper associated to this repository is currently under review.
 
-## Getting started
+This repository contains `forkbench`, the evaluation harness of the paper. It evaluates a static, client-side search engine ([Pagefind](https://pagefind.app)) in a real browser: it turns a corpus into a static site, builds the index, drives it with headless Chromium, and reports effectiveness (MAP, nDCG, ...), bytes transferred, and latency.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Repository organization
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+| Path | Content |
+|---|---|
+| `forkbench/` | The Python (Click) CLI and its pipeline stages |
+| `experiments/` | Experiment definitions (YAML), e.g., `cranfield.yaml` |
+| `tests/` | Unit tests (run in CI, with coverage) |
+| `paper/` | LaTeX sources of the paper |
+| `desires-prototyping/` | Call for papers and story notes for the submission |
+| `Dockerfile` | Image with Pagefind, Chromium/Playwright, and `forkbench` |
+| `.github/workflows/` | CI: runs the tests and publishes the coverage badge |
+| `runs/` | Results of experiments (generated, git-ignored) |
 
-## Add your files
-
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://git.webis.de/code-teaching/theses/thesis-grunitz.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-* [Set up project integrations](https://git.webis.de/code-teaching/theses/thesis-grunitz/-/settings/integrations)
-
-## Collaborate with your team
-
-* [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+The remaining top-level files (`runQueries.py`, `evaluate.py`, `pipeline.py`, `plotter.py`, `generateHtml.*`, ...) are the original scripts the harness grew out of. `forkbench` supersedes them.
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+
+`forkbench` needs Pagefind, Chromium and Playwright, which the Docker image ships. We recommend using the image:
+
+```
+docker build -t thesis-pagefind .
+```
+
+Inside the image (or a dev container based on it) `forkbench` is on the `PATH`. Outside, install it with `pip install -e .`, provide Pagefind (`FORKBENCH_PAGEFIND`) and Playwright's Chromium yourself.
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Run a command through Docker (results land in `runs/`):
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```
+docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD:/work" -v forkbench-cache:/cache \
+    thesis-pagefind run experiments/cranfield.yaml
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Inside the container, this is just `forkbench run experiments/cranfield.yaml`. The commands are:
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+| Command | Purpose |
+|---|---|
+| `forkbench build` | dataset → static HTML → Pagefind index |
+| `forkbench query` | run the queries in headless Chromium → TREC run files and efficiency metrics |
+| `forkbench eval` | score the run files → metrics and `summary.csv` |
+| `forkbench run` | `build` + `query` + `eval` |
+| `forkbench report runs/<name>` | compare results (`-f table\|csv\|md`) |
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Every stage is cached in `runs/<name>/` and only recomputed if its configuration changed (`--force` overrides this).
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+### Configuration
 
-## License
-For open source projects, say how it is licensed.
+Experiments are YAML files; any key can be overridden with `-s key=value` (comma-separated values expand to a grid), and `-n <name>` keeps runs side by side:
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+```
+forkbench run experiments/cranfield.yaml -n cranfield-pl -s ranking.pageLength=0.5,0.85 -s query.limit=20
+```
+
+`--dry-run` shows what would be executed.
+
+### Datasets
+
+Any [ir_datasets](https://ir-datasets.com) id works, e.g. `-d cranfield`. Datasets of the [lsr-benchmark](https://github.com/reneuir/lsr-benchmark) are downloaded from TIRA with the prefix `lsr-benchmark/`:
+
+```
+forkbench run -d lsr-benchmark/trec-28-deep-learning-passages-20250926-training
+```
+
+### Query strategies
+
+Pagefind only returns pages containing *all* query terms. `query.strategy` changes how queries are sent:
+
+- `and` (default): the query is sent unchanged.
+- `stopwords`: removes stopwords, punctuation, and terms shorter than `query.min_term_length` first (custom list via `query.stopwords: path/to/file`).
+
+```
+forkbench run -d cranfield -n cranfield-stop -s query.strategy=stopwords
+```
+
+## Development
+
+Tests run in Docker, like everything else:
+
+```
+docker run --rm --entrypoint python3 -v "$PWD:/work" -w /work thesis-pagefind \
+    -m pytest --cov=forkbench --cov-report=term-missing
+```

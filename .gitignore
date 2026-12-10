@@ -25,3 +25,9 @@ dist-ssr
 
 data/
 pagefind/data/
+# Test output
+coverage.json
+.coverage
+runs/
+__pycache__/
+*.pyc
