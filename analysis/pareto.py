@@ -11,6 +11,7 @@ the query representation as marker shape. All other runs are grey.
 """
 
 import csv
+import math
 import re
 from pathlib import Path
 
@@ -143,10 +144,15 @@ def main(experiment, metrics, costs, mode, host, output):
     plt.rcParams.update({"font.size": 10, "font.family": "DejaVu Sans"})
     panels = {(m, c): points(rows, m, c, mode) for m in metrics for c in costs}
     fronts = {k: [pts[i] for i in pareto_front([(x, y) for x, y, _ in pts])] for k, pts in panels.items() if pts}
-    lengths = sorted({doc_style(r["doc_rep"])[0] or 10**9 for r in rows}, reverse=True)
-    lengths = [None if n == 10**9 else n for n in lengths]
+    # colour = number of terms kept on a log scale; "all terms" sits one step beyond the longest truncation
+    lengths = sorted({n for n in (doc_style(r["doc_rep"])[0] for r in rows) if n})
+    low, high = (lengths[0], lengths[-1] * 2) if lengths else (1, 2)
     cmap = plt.get_cmap("viridis")
-    colors = {n: cmap(0.9 * i / max(len(lengths) - 1, 1)) for i, n in enumerate(lengths)}
+
+    def position(n):
+        return 1.0 if n is None else math.log(min(n, high) / low) / math.log(high / low)
+
+    colors = {n: cmap(0.9 * (1 - position(n))) for n in lengths + [None]}
     query_reps = sorted({r["query_rep"] for r in rows})
     markers = {q: m for q, m in zip(query_reps, "osD^vP*X")}
 
@@ -176,14 +182,12 @@ def main(experiment, metrics, costs, mode, host, output):
         return {"bbox_to_anchor": (x / W, y / H), "bbox_transform": fig.transFigure}
 
     # document length as a horizontal colour bar; only the shortest, a middle and the full length are named
-    fig.text(0.5 / W, 0.82 / H, "Documents: terms kept", fontsize=9, fontweight="bold")
-    cax = fig.add_axes((0.5 / W, 0.4 / H, 1.8 / W, 0.14 / H))
-    cax.imshow([[0.9 * x / 99 for x in range(100)]], cmap=cmap, vmin=0, vmax=1, aspect="auto", extent=(0, 1, 0, 1))
+    fig.text(0.5 / W, 0.9 / H, "Documents: terms kept", fontsize=9, fontweight="bold")
+    cax = fig.add_axes((0.5 / W, 0.55 / H, 1.8 / W, 0.14 / H))
+    cax.imshow([[0.9 * (1 - x / 99) for x in range(100)]], cmap=cmap, vmin=0, vmax=1, aspect="auto", extent=(0, 1, 0, 1))
     cax.set_yticks([])
-    steps = len(lengths) - 1
-    named = [(i, "all" if n is None else str(n)) for i, n in enumerate(lengths)]
-    named = [(i, t) for i, t in named if t in ("all", "100") or i == steps] or named
-    cax.set_xticks([i / max(steps, 1) for i, _ in named])
+    named = [(position(n), t) for n, t in [(low, str(low)), (100, "100"), (None, "all")] if n is None or low <= n <= lengths[-1]]
+    cax.set_xticks([x for x, _ in named])
     cax.set_xticklabels([t for _, t in named], fontsize=8)
     cax.tick_params(length=2)
     for side in cax.spines.values():
