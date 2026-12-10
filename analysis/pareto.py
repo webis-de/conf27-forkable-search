@@ -184,9 +184,9 @@ def main(experiment, metrics, costs, mode, host, output):
     def heading(x, text):
         fig.text(x / W, 0.9 / H, text, fontsize=9, fontweight="bold", va="top")
 
-    heading(0.5, "Documents: terms kept")
-    heading(3.0, "Documents: fill")
-    heading(5.2, "Queries: shape")
+    heading(0.5, "Terms from documents kept")
+    heading(3.0, "Stopwords in documents")
+    heading(5.2, "Query processing")
     cax = fig.add_axes((0.5 / W, 0.5 / H, 1.8 / W, 0.14 / H))
     cax.imshow([[0.9 * (1 - x / 99) for x in range(100)]], cmap=cmap, vmin=0, vmax=1, aspect="auto", extent=(0, 1, 0, 1))
     cax.set_yticks([])
