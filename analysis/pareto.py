@@ -4,13 +4,14 @@
 
 Reads <experiment>/<host>/rep-*/summary.csv (written by `forkbench eval`), averages the repetitions and writes
 pareto.png/pdf and pareto_frontier.csv (the runs on each frontier) to <experiment>/<host>/plots/.
-Every point is one (document representation, query representation, ranking config) run. The frontier (black
-line) connects the runs for which no other run is both at least as effective and at most as expensive; those runs
-are numbered; the key at the right gives their "<document representation> | <query representation>". All other
-runs are grey.
+Every point is one (document representation, query representation, ranking config) run. The frontier (grey
+line) connects the runs for which no other run is both at least as effective and at most as expensive. Frontier
+runs show the document representation as colour (how many terms are kept) and fill (filled: stopwords removed) and
+the query representation as marker shape. All other runs are grey.
 """
 
 import csv
+import re
 from pathlib import Path
 
 import click
@@ -18,6 +19,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 
 # name -> (column template, label, scale); {mode} is replaced with --mode
 COSTS = {
@@ -90,22 +92,26 @@ def points(rows, metric, cost, mode):
     return [(x * scale, y, r) for x, y, r in pts if x is not None and y is not None]
 
 
-def draw(ax, pts, metric, cost, numbers):
-    """Draw one panel; frontier runs carry the number of their (document, query) representation pair."""
+def doc_style(doc_rep):
+    """(truncation length or None, stopwords removed) of a document representation name like nostop-first50."""
+    m = re.search(r"first(\d+)", doc_rep)
+    return (int(m.group(1)) if m else None), "nostop" in doc_rep
+
+
+def draw(ax, pts, metric, cost, colors, markers):
+    """Draw one panel: grey runs, the frontier line, and frontier runs as coloured (documents) shapes (queries)."""
     xy = [(x, y) for x, y, _ in pts]
     front = pareto_front(xy)
     on_front = set(front)
     others = [p for i, p in enumerate(xy) if i not in on_front]
     ax.scatter([x for x, _ in others], [y for _, y in others], s=30, color="#c9ced6", linewidth=0, zorder=3)
-    fx, fy = [xy[i][0] for i in front], [xy[i][1] for i in front]
-    ax.plot(fx, fy, color="#d62728", linewidth=1.4, zorder=4)
+    ax.plot([xy[i][0] for i in front], [xy[i][1] for i in front], color="#999999", linewidth=1.0, zorder=4)
     for i in front:
         x, y, r = pts[i]
-        n = numbers.get((r["doc_rep"], r["query_rep"]))
-        ax.scatter([x], [y], s=210 if n else 40, color="#d62728", linewidth=0, zorder=5)
-        if n:
-            ax.annotate(str(n), (x, y), ha="center", va="center", color="white", fontsize=7, fontweight="bold", zorder=6)
-
+        length, nostop = doc_style(r["doc_rep"])
+        color = colors[length]
+        ax.scatter([x], [y], s=90, marker=markers[r["query_rep"]], zorder=5, linewidth=1.6,
+                   facecolor=color if nostop else "white", edgecolor=color)
     ax.set_xlabel(COSTS[cost][1])
     ax.set_ylabel(METRICS.get(metric, metric))
     ax.set_axisbelow(True)
@@ -126,10 +132,8 @@ def draw(ax, pts, metric, cost, numbers):
 @click.option("--mode", type=click.Choice(["isolated", "cached"]), default="isolated", show_default=True,
               help="Which query mode the transfer and latency numbers come from.")
 @click.option("--host", help="Host whose results are plotted [default: the only one].")
-@click.option("--top", type=int, default=8, show_default=True,
-              help="Number only the TOP (document, query) pairs found on most frontiers.")
 @click.option("-o", "--output", type=click.Path(file_okay=False), help="Output directory [default: <experiment>/<host>/plots].")
-def main(experiment, metrics, costs, mode, host, output, top):
+def main(experiment, metrics, costs, mode, host, output):
     """Plot Pareto frontiers of the runs in EXPERIMENT (the mean over its repetitions)."""
     experiment = Path(experiment)
     host, repetitions, rows = read_experiment(experiment, host)
@@ -139,15 +143,12 @@ def main(experiment, metrics, costs, mode, host, output, top):
     plt.rcParams.update({"font.size": 10, "font.family": "DejaVu Sans"})
     panels = {(m, c): points(rows, m, c, mode) for m in metrics for c in costs}
     fronts = {k: [pts[i] for i in pareto_front([(x, y) for x, y, _ in pts])] for k, pts in panels.items() if pts}
-    # number the pairs that are on the most frontiers (ties: best first metric); the rest stay small unnumbered dots
-    count, best = {}, {}
-    for (metric, _), front in fronts.items():
-        for _, y, r in front:
-            key = (r["doc_rep"], r["query_rep"])
-            count[key] = count.get(key, 0) + 1
-            best[key] = max(best.get(key, 0), y if metric == metrics[0] else 0)
-    ranked = sorted(count, key=lambda k: (-count[k], -best[k], k))
-    numbers = {key: n for n, key in enumerate(ranked[:top], 1)}
+    lengths = sorted({doc_style(r["doc_rep"])[0] or 10**9 for r in rows}, reverse=True)
+    lengths = [None if n == 10**9 else n for n in lengths]
+    cmap = plt.get_cmap("viridis")
+    colors = {n: cmap(0.9 * i / max(len(lengths) - 1, 1)) for i, n in enumerate(lengths)}
+    query_reps = sorted({r["query_rep"] for r in rows})
+    markers = {q: m for q, m in zip(query_reps, "osD^vP*X")}
 
     fig, axes = plt.subplots(len(metrics), len(costs), figsize=(4.4 * len(costs) + 3.9, 3.6 * len(metrics) + 0.8),
                              squeeze=False)
@@ -158,18 +159,27 @@ def main(experiment, metrics, costs, mode, host, output, top):
             if not panels[(metric, cost)]:
                 ax.set_visible(False)
                 continue
-            for x, y, r in draw(ax, panels[(metric, cost)], metric, cost, numbers):
+            for x, y, r in draw(ax, panels[(metric, cost)], metric, cost, colors, markers):
                 frontier.append({"metric": metric, "cost": cost, "doc_rep": r["doc_rep"], "query_rep": r["query_rep"],
                                  "config": r["config"], "cost_value": x, "metric_value": y})
 
-    key = "\n".join(f"{n:>2}  {d}  |  {q}" for (d, q), n in numbers.items())
     fig.suptitle(f"{experiment.name} on {host}: effectiveness vs. cost ({mode} mode, {repetitions} repetition{'s' * (repetitions > 1)})",
                  fontsize=12, x=0.02, ha="left")
-    fig.tight_layout(rect=(0, 0, 1 - 3.7 / fig.get_figwidth(), 0.95))
-    fig.text(1 - 3.6 / fig.get_figwidth(), 0.88, "Most frequent frontier runs\ndocuments  |  queries", fontsize=9,
-             fontweight="bold", va="top")
-    fig.text(1 - 3.6 / fig.get_figwidth(), 0.82, key, fontsize=8, va="top", family="DejaVu Sans Mono", linespacing=1.5)
-    fig.text(1 - 3.6 / fig.get_figwidth(), 0.03, "small red: other frontier runs, grey: not on a frontier", fontsize=8, color="#888888")
+    fig.tight_layout(rect=(0, 0, 1 - 2.6 / fig.get_figwidth(), 0.95))
+    lax = fig.add_axes((1 - 2.5 / fig.get_figwidth(), 0.1, 2.4 / fig.get_figwidth(), 0.8))
+    lax.axis("off")
+    kw = {"frameon": False, "loc": "upper left", "fontsize": 8, "title_fontproperties": {"weight": "bold", "size": 9},
+          "alignment": "left", "labelspacing": 0.7}
+    first = lax.legend([Line2D([], [], marker="o", ls="", ms=8, color=colors[n]) for n in lengths],
+                       ["all terms" if n is None else f"first {n} terms" for n in lengths],
+                       title="Documents: colour", bbox_to_anchor=(0, 1), **kw)
+    second = lax.legend([Line2D([], [], marker="o", ls="", ms=8, color="#555555", mfc=f, mew=1.6) for f in ("#555555", "white")],
+                        ["stopwords removed", "stopwords kept"], title="Documents: fill",
+                        bbox_to_anchor=(0, 0.62), **kw)
+    lax.add_artist(first)
+    lax.add_artist(second)
+    lax.legend([Line2D([], [], marker=markers[q], ls="", ms=8, color="#555555") for q in query_reps], query_reps,
+               title="Queries: shape", bbox_to_anchor=(0, 0.38), **kw)
 
     out = Path(output) if output else experiment / host / "plots"
     out.mkdir(parents=True, exist_ok=True)
