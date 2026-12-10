@@ -26,4 +26,4 @@ ranking:
   termSaturation: [0.8]
 
 eval:
-  metrics: [map, ndcg, ndcg_cut_10, recall_100]
+  metrics: [map, ndcg, ndcg_cut_10, recall_100, recip_rank]

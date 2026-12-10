@@ -31,6 +31,7 @@ METRICS = {
     "ndcg": "nDCG",
     "ndcg_cut_10": "nDCG@10",
     "recall_100": "Recall@100",
+    "recip_rank": "MRR",
 }
 MARKERS = "osD^vP*X<>"
 
@@ -122,7 +123,7 @@ def draw(ax, rows, metric, cost, mode, colors, markers):
 @click.command()
 @click.argument("experiment", type=click.Path(exists=True, file_okay=False))
 @click.option("-m", "--metric", "metrics", multiple=True, type=click.Choice(list(METRICS)),
-              help="Effectiveness metric (one row each) [default: ndcg_cut_10, recall_100].")
+              help="Effectiveness metric (one row each) [default: ndcg_cut_10, recip_rank].")
 @click.option("-c", "--cost", "costs", multiple=True, type=click.Choice(list(COSTS)),
               help="Cost measure (one column each) [default: index-size, transfer, latency-p50].")
 @click.option("--mode", type=click.Choice(["isolated", "cached"]), default="isolated", show_default=True,
@@ -133,7 +134,7 @@ def main(experiment, metrics, costs, mode, host, output):
     """Plot Pareto frontiers of the runs in EXPERIMENT (the mean over its repetitions)."""
     experiment = Path(experiment)
     host, repetitions, rows = read_experiment(experiment, host)
-    metrics = metrics or ("ndcg_cut_10", "recall_100")
+    metrics = metrics or ("ndcg_cut_10", "recip_rank")
     costs = costs or ("index-size", "transfer", "latency-p50")
 
     doc_reps = sorted({r["doc_rep"] for r in rows})
