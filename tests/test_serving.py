@@ -50,18 +50,37 @@ def test_serve_requires_a_built_index(tmp_path):
     assert r.exit_code != 0 and "forkbench build" in r.output
 
 
-def test_find_site_picks_the_only_or_the_named_representation(site):
-    assert serving.find_site(site) == site / "raw" / "site"
-    (site / "first" / "site" / "pagefind").mkdir(parents=True)
+def experiment_with_sites(tmp_path, *reps):
+    """An experiment whose doc representations point to sites in a shared directory."""
+    import json
+
+    exp = tmp_path / "exp"
+    for rep in reps:
+        shared = tmp_path / "sites" / f"{rep}-abc" / "site"
+        (shared / "pagefind").mkdir(parents=True, exist_ok=True)
+        (exp / rep).mkdir(parents=True, exist_ok=True)
+        (exp / rep / "index.json").write_text(json.dumps({"site": str(shared)}))
+    return exp
+
+
+def test_find_site_accepts_site_directories_and_shared_entries(site, tmp_path):
+    assert serving.find_site(site / "raw" / "site") == site / "raw" / "site"
+    assert serving.find_site(site / "raw") == site / "raw" / "site"
+
+
+def test_find_site_picks_the_only_or_the_named_representation(tmp_path):
+    exp = experiment_with_sites(tmp_path, "raw")
+    assert serving.find_site(exp) == tmp_path / "sites" / "raw-abc" / "site"
+    exp = experiment_with_sites(tmp_path, "raw", "first")
     with pytest.raises(ValueError, match="first, raw"):
-        serving.find_site(site)
-    assert serving.find_site(site, "first") == site / "first" / "site"
+        serving.find_site(exp)
+    assert serving.find_site(exp, "first") == tmp_path / "sites" / "first-abc" / "site"
     with pytest.raises(ValueError, match="'nope'"):
-        serving.find_site(site, "nope")
+        serving.find_site(exp, "nope")
 
 
 def test_serve_rejects_bad_ranking(site):
-    r = CliRunner().invoke(main, ["serve", str(site), "-r", "oops"])
+    r = CliRunner().invoke(main, ["serve", str(site / "raw"), "-r", "oops"])
     assert r.exit_code != 0 and "KEY=NUMBER" in r.output
 
 

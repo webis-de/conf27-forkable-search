@@ -61,7 +61,12 @@ def _run_cmd(*, interactive=False, mounts=(), entrypoint=None):
 def run_in_image(*args, entrypoint=None):
     """Run a command in the image as the current user; returns (ok, output)."""
     r = subprocess.run(_run_cmd(entrypoint=entrypoint) + [IMAGE, *args], capture_output=True, text=True)
-    return r.returncode == 0, (r.stdout + r.stderr).strip()
+    output = (r.stdout + r.stderr).strip()
+    if r.returncode != 0:
+        # a native binary killed by a signal prints nothing; the exit code is then the only hint
+        reason = f"killed by signal {-r.returncode}" if r.returncode < 0 else f"exit code {r.returncode}"
+        output = f"{output}\n({reason})".strip()
+    return r.returncode == 0, output
 
 
 def run_forkbench(args, ports=()):

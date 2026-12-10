@@ -1,11 +1,14 @@
 """On-disk layout of one experiment.
 
+<sites>/<dataset>/<doc_rep>-<hash>/ one per document representation, shared by all experiments
+  site/                            generated HTML + Pagefind index (site/pagefind)
+  index.json                       index stats and the hash it was built with
+
 <output>/<name>/
   manifest.json                    config + environment of the last invocation
   summary.csv                      one row per (document rep, query rep, ranking config)
-  <doc_rep>/                       one index per document representation
-    site/                          generated HTML + Pagefind index (site/pagefind)
-    index.json                     index stats and the hash it was built with
+  <doc_rep>/
+    index.json                     copy of the index stats, plus the path of the site
     <query_rep>/
       runs/<cfg>.trec              TREC run file per ranking config
       metrics/<cfg>.json           efficiency + effectiveness metrics per ranking config
@@ -23,16 +26,17 @@ from . import __version__
 class RunStore:
     """The experiment directory, optionally narrowed to one (document rep, query rep) pair."""
 
-    def __init__(self, root, doc_rep="raw", query_rep="raw"):
+    def __init__(self, root, doc_rep="raw", query_rep="raw", site_of=None):
         self.root = Path(root)
         self.doc_rep, self.query_rep = doc_rep, query_rep
+        self.site_of = site_of or (lambda rep: self.root / rep / "site")
         self.index_root = self.root / doc_rep
-        self.site = self.index_root / "site"
+        self.site = Path(self.site_of(doc_rep))
         self.runs = self.index_root / query_rep / "runs"
         self.metrics = self.index_root / query_rep / "metrics"
 
     def variant(self, doc_rep, query_rep="raw"):
-        return RunStore(self.root, doc_rep, query_rep)
+        return RunStore(self.root, doc_rep, query_rep, self.site_of)
 
     def ensure(self):
         for d in (self.runs, self.metrics):
@@ -50,8 +54,7 @@ class RunStore:
     def clear_results(self):
         """Drop all query results of this document representation (its index changed)."""
         for d in self.index_root.glob("*/"):
-            if d.name != "site":
-                shutil.rmtree(d)
+            shutil.rmtree(d)
 
     def run_path(self, name):
         return self.runs / f"{name}.trec"
@@ -74,7 +77,11 @@ class RunStore:
         return self.read_json(self.index_root / "index.json")
 
     def write_index_info(self, info):
-        self.write_json(self.index_root / "index.json", info)
+        """Written next to the site (shared) and into the experiment, where it also points to the site."""
+        self.site.parent.mkdir(parents=True, exist_ok=True)
+        self.write_json(self.site.parent / "index.json", info)
+        self.index_root.mkdir(parents=True, exist_ok=True)
+        self.write_json(self.index_root / "index.json", {**info, "site": str(self.site)})
 
     def write_manifest(self, cfg):
         self.write_json(

@@ -91,17 +91,27 @@ def make_server(site, host, port, ranking=None):
     return http.server.ThreadingHTTPServer((host, port), handler)
 
 
-def find_site(run_dir, doc_rep=None):
-    """The site directory of a built document representation inside an experiment directory."""
-    run_dir = Path(run_dir)
-    built = sorted(p.parent.parent.name for p in run_dir.glob("*/site/pagefind"))
+def find_site(path, doc_rep=None):
+    """The site to serve: a site directory, a shared site entry (<sites>/<dataset>/<rep>-<hash>) or an experiment.
+
+    For an experiment, `doc_rep` selects the document representation (optional if there is only one)."""
+    path = Path(path)
+    if (path / "pagefind").is_dir():
+        return path
+    if (path / "site" / "pagefind").is_dir():
+        return path / "site"
+    built = {}
+    for info in sorted(path.glob("*/index.json")):
+        site = (json.loads(info.read_text(encoding="utf-8")) or {}).get("site")
+        if site and (Path(site) / "pagefind").is_dir():
+            built[info.parent.name] = Path(site)
     if doc_rep is None:
         if len(built) > 1:
-            raise ValueError(f"{run_dir} has several document representations ({', '.join(built)}); choose one with --docs")
-        doc_rep = built[0] if built else None
+            raise ValueError(f"{path} has several document representations ({', '.join(sorted(built))}); choose one with --docs")
+        doc_rep = next(iter(built), None)
     if doc_rep is None or doc_rep not in built:
-        raise ValueError(f"No built index in {run_dir}" + (f" for '{doc_rep}'" if doc_rep else "") + "; run `forkbench build` first")
-    return run_dir / doc_rep / "site"
+        raise ValueError(f"No built index in {path}" + (f" for '{doc_rep}'" if doc_rep else "") + "; run `forkbench build` first")
+    return built[doc_rep]
 
 
 def parse_ranking(pairs):

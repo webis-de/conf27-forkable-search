@@ -171,7 +171,7 @@ def run(cfg, force, dry_run):
 
     if dry_run:
         grid = C.ranking_grid(cfg)
-        click.echo(f"run dir : {C.run_dir(cfg)}")
+        click.echo(f"run dir : {C.run_dir(cfg)}\nsites   : {cfg['sites']}")
         docs = {k: v for k, v in cfg["docs"].items() if k != "representations"}
         click.echo(f"dataset : {cfg['dataset']}  docs: {json.dumps(docs)}")
         click.echo(f"modes   : {', '.join(cfg['query']['modes'])}  limit: {cfg['query']['limit']}")
@@ -188,12 +188,16 @@ def run(cfg, force, dry_run):
 
 
 @main.command()
-@click.argument("run_dir", type=click.Path(exists=True, file_okay=False))
+@click.argument("path", type=click.Path(exists=True, file_okay=False))
 @click.option("-d", "--docs", "doc_rep", help="Document representation to serve [default: the only one].")
 @click.option("-p", "--port", default=8000, show_default=True, help="Port on localhost.")
 @click.option("-r", "--ranking", multiple=True, metavar="KEY=NUMBER", help="Pagefind ranking option, e.g. -r pageLength=0.5.")
-def serve(run_dir, doc_rep, port, ranking):
-    """Serve the search engine of a built run, to try it in your browser."""
+def serve(path, doc_rep, port, ranking):
+    """Serve a built search engine in your browser.
+
+    PATH is an experiment directory (choose the document representation with -d) or a site
+    directory under experiments/sites.
+    """
     from . import serving
 
     if not docker.inside_container():
@@ -203,7 +207,7 @@ def serve(run_dir, doc_rep, port, ranking):
             raise click.ClickException(str(e))
         sys.exit(code)
     try:
-        site = serving.find_site(run_dir, doc_rep)
+        site = serving.find_site(path, doc_rep)
     except ValueError as e:
         raise click.ClickException(str(e))
     try:

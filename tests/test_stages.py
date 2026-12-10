@@ -122,7 +122,7 @@ def test_each_document_representation_gets_its_own_index(pipeline):
     args = ("docs.representations.raw=[]", "docs.representations.first=[{first: 3}]")
     store = stages.query(pipeline["cfg"](*args), log=quiet)
     assert pipeline["steps"] == [("raw", []), ("first", [{"first": 3}])]
-    assert {run["site"].parent.name for run in pipeline["run_all"]} == {"raw", "first"}
+    assert {run["site"].parent.name.rsplit("-", 1)[0] for run in pipeline["run_all"]} == {"raw", "first"}
     assert store.variants() == [("first", "raw"), ("raw", "raw")]
 
     # changing one document representation rebuilds only that index and drops only its results
@@ -151,3 +151,12 @@ def test_run_evaluates_and_writes_summary(pipeline):
     assert (data["doc_rep"], data["query_rep"]) == ("raw", "raw")
     assert (store.root / "summary.csv").exists()
     assert (store.root / "manifest.json").exists()
+
+
+def test_experiments_share_sites_with_identical_setups(pipeline, tmp_path):
+    stages.build(pipeline["cfg"](), log=quiet)
+    other = C.load_config(None, [f"output={tmp_path / 'other'}"], dataset="x", name="second")
+    stages.build(other, log=quiet)
+    assert pipeline["prepare"] == 1  # the second experiment reuses the site
+    assert stages.open_store(other).index_info()["site"] == str(C.site_dir(other, "raw"))
+    assert C.site_dir(other, "raw") != C.site_dir(pipeline["cfg"]("docs.max_docs=5"), "raw")

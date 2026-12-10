@@ -15,6 +15,7 @@ DEFAULTS = {
     "name": None,
     "dataset": None,
     "output": "experiments/data",
+    "sites": "experiments/sites",  # generated sites + Pagefind indexes, shared by experiments
     "docs": {
         "max_docs": None,
         "title_weight": 2.0,
@@ -224,3 +225,9 @@ def query_hash(cfg, doc_rep, query_rep, ranking):
 
 def run_dir(cfg):
     return Path(cfg["output"]) / cfg["name"]
+
+
+def site_dir(cfg, doc_rep):
+    """Where the site of a document representation lives; the hash makes it shared by identical setups."""
+    slug = cfg["dataset"].replace("/", "-")
+    return Path(cfg["sites"]) / slug / f"{doc_rep}-{index_hash(cfg, doc_rep)[:8]}" / "site"

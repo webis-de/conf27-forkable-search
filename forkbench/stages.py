@@ -15,32 +15,41 @@ from .runstore import RunStore
 from .transforms import make_query_pipeline
 
 
+def open_store(cfg, doc_rep="raw", query_rep="raw"):
+    """The experiment directory narrowed to one variant; its sites live in the shared sites directory."""
+    return RunStore(C.run_dir(cfg), doc_rep, query_rep, lambda rep: C.site_dir(cfg, rep))
+
+
 def build_one(cfg, doc_rep, force=False, log=print):
     """Build the index of one document representation; returns its store."""
-    store = RunStore(C.run_dir(cfg), doc_rep)
+    store = open_store(cfg, doc_rep)
     wanted = C.index_hash(cfg, doc_rep)
-    info = store.index_info()
-    if not force and info and info.get("hash") == wanted and (store.site / "pagefind").exists():
-        log(f"[{doc_rep}] index up to date")
+    store.root.mkdir(parents=True, exist_ok=True)
+    shared = store.read_json(store.site.parent / "index.json")
+    if not force and shared and shared.get("hash") == wanted and (store.site / "pagefind").exists():
+        mine = store.index_info()
+        if not mine or mine.get("hash") != wanted:
+            store.clear_results()  # results of an earlier index of this representation are stale
+            store.write_index_info(shared)
+        log(f"[{doc_rep}] index up to date ({store.site})")
         return store
     log(f"[{doc_rep}] building index")
-    store.root.mkdir(parents=True, exist_ok=True)
     store.write_manifest(cfg)
     counts = prepare(cfg, store, cfg["docs"]["representations"][doc_rep], log)
     stats = build_index(store, log)
-    store.write_index_info({"hash": wanted, **counts, **stats})
     store.clear_results()  # a new index invalidates earlier query results
+    store.write_index_info({"hash": wanted, **counts, **stats})
     return store
 
 
 def build(cfg, force=False, log=print):
     for doc_rep, _ in C.doc_reps(cfg):
         build_one(cfg, doc_rep, force, log)
-    return RunStore(C.run_dir(cfg))
+    return open_store(cfg)
 
 
 def query(cfg, force=False, rebuild=False, log=print):
-    root = RunStore(C.run_dir(cfg))
+    root = open_store(cfg)
     queries = load_queries(cfg)
     if cfg["query"]["limit"] is not None:
         queries = queries[: cfg["query"]["limit"]]
@@ -98,7 +107,7 @@ def _query_variant(cfg, store, queries, steps, force, log):
 
 
 def evaluate(cfg, log=print):
-    return evaluate_run_dir(RunStore(C.run_dir(cfg)), load_qrels(cfg), cfg["eval"]["metrics"], log)
+    return evaluate_run_dir(open_store(cfg), load_qrels(cfg), cfg["eval"]["metrics"], log)
 
 
 def run(cfg, force=False, log=print):

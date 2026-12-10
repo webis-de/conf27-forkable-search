@@ -74,11 +74,14 @@ Every document representation gets its own index; every query representation is 
 ```
 experiments/data/<name>/
   manifest.json, summary.csv
-  <doc_rep>/index.json, site/             # site/ holds the HTML and the Pagefind index
+  <doc_rep>/index.json                    # points to the site in experiments/sites
   <doc_rep>/<query_rep>/runs/, metrics/   # TREC run files and metrics per ranking config
+
+experiments/sites/<dataset>/<doc_rep>-<hash>/
+  index.json, site/                       # site/ holds the HTML and the Pagefind index
 ```
 
-`forkbench serve experiments/data/<name> -d <doc_rep>` serves one document representation (`-d` can be omitted if there is only one).
+All sites live in `experiments/sites` (config key `sites`). The hash covers everything that influences the index, so experiments with the same dataset and document setup share one site. `forkbench serve experiments/sites/<dataset>/<doc_rep>-<hash>` serves a site directly; `forkbench serve experiments/data/<name> -d <doc_rep>` serves one document representation (`-d` can be omitted if there is only one).
 
 ## Plots
 
