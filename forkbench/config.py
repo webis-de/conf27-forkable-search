@@ -12,7 +12,7 @@ from .strategies import STRATEGIES
 DEFAULTS = {
     "name": None,
     "dataset": None,
-    "output": "runs",
+    "output": "experiments/data",
     "docs": {
         "max_docs": None,
         "preprocess": "none",  # none | spacy

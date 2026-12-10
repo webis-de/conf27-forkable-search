@@ -5,40 +5,36 @@
 
 **Attention:** The paper associated to this repository is currently under review.
 
-This repository contains `forkbench`, the evaluation harness of the paper. It evaluates a static, client-side search engine ([Pagefind](https://pagefind.app)) in a real browser: it turns a corpus into a static site, builds the index, drives it with headless Chromium, and reports effectiveness (MAP, nDCG, ...), bytes transferred, and latency.
-
-## Repository organization
+The repository is organized as follows:
 
 | Path | Content |
 |---|---|
-| `forkbench/` | The Python (Click) CLI and its pipeline stages |
-| `experiments/` | Experiment definitions (YAML), e.g., `cranfield.yaml` |
+| `forkbench/` | An CLI to run the efficiency/effectiveness experiments reported in the paper |
+| `experiments/` | Experiment definitions , data, etc. |
+| `analysis/` | Standalone analysis scripts |
 | `tests/` | Unit tests (run in CI, with coverage) |
-| `paper/` | LaTeX sources of the paper |
-| `desires-prototyping/` | Call for papers and story notes for the submission |
-| `Dockerfile` | Image with Pagefind, Chromium/Playwright, and `forkbench` |
-| `.github/workflows/` | CI: runs the tests and publishes the coverage badge |
-| `runs/` | Results of experiments (generated, git-ignored) |
-
-The remaining top-level files (`runQueries.py`, `evaluate.py`, `pipeline.py`, `plotter.py`, `generateHtml.*`, ...) are the original scripts the harness grew out of. `forkbench` supersedes them.
 
 ## Installation
 
-`forkbench` needs Pagefind, Chromium and Playwright, which the Docker image ships. We recommend using the image:
+The CLI `forkbench` that we use to run our experiments can be installed via:
 
 ```
-docker build -t thesis-pagefind .
+pip3 install -e .
 ```
 
-Inside the image (or a dev container based on it) `forkbench` is on the `PATH`. Outside, install it with `pip install -e .`, provide Pagefind (`FORKBENCH_PAGEFIND`) and Playwright's Chromium yourself.
+Please next check that everything is available on your machine via:
+
+```
+forkbench verify-installation
+```
 
 ## Usage
 
-Run a command through Docker (results land in `runs/`):
+Run a command through Docker (results land in `experiments/data/`):
 
 ```
 docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD:/work" -v forkbench-cache:/cache \
-    thesis-pagefind run experiments/cranfield.yaml
+    forkbench run experiments/cranfield.yaml
 ```
 
 Inside the container, this is just `forkbench run experiments/cranfield.yaml`. The commands are:
@@ -49,9 +45,9 @@ Inside the container, this is just `forkbench run experiments/cranfield.yaml`. T
 | `forkbench query` | run the queries in headless Chromium → TREC run files and efficiency metrics |
 | `forkbench eval` | score the run files → metrics and `summary.csv` |
 | `forkbench run` | `build` + `query` + `eval` |
-| `forkbench report runs/<name>` | compare results (`-f table\|csv\|md`) |
+| `forkbench report experiments/data/<name>` | compare results (`-f table\|csv\|md`) |
 
-Every stage is cached in `runs/<name>/` and only recomputed if its configuration changed (`--force` overrides this).
+Every stage is cached in `experiments/data/<name>/` and only recomputed if its configuration changed (`--force` overrides this).
 
 ### Configuration
 
@@ -87,6 +83,6 @@ forkbench run -d cranfield -n cranfield-stop -s query.strategy=stopwords
 Tests run in Docker, like everything else:
 
 ```
-docker run --rm --entrypoint python3 -v "$PWD:/work" -w /work thesis-pagefind \
+docker run --rm --entrypoint python3 -v "$PWD:/work" -w /work forkbench \
     -m pytest --cov=forkbench --cov-report=term-missing
 ```

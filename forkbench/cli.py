@@ -19,7 +19,7 @@ def experiment_options(fn):
         click.argument("experiment", required=False, type=click.Path(exists=True, dir_okay=False)),
         click.option("-d", "--dataset", help="ir_datasets id, e.g. cranfield or nfcorpus/test."),
         click.option("-n", "--name", help="Run name (directory under --output)."),
-        click.option("-o", "--output", help="Parent directory for runs [default: runs]."),
+        click.option("-o", "--output", help="Parent directory for runs [default: experiments/data]."),
         click.option(
             "-s", "--set", "overrides", multiple=True, metavar="KEY=VALUE",
             help="Override any config key, e.g. -s ranking.pageLength=0.5,0.85 -s query.limit=20.",
@@ -49,7 +49,7 @@ force_option = click.option("--force", is_flag=True, help="Ignore cached results
 def main():
     """Run and evaluate Pagefind retrieval experiments.
 
-    Stages (each is cached under runs/<name>/ and can be run alone):
+    Stages (each is cached under experiments/data/<name>/ and can be run alone):
 
     \b
       build   dataset -> static HTML -> Pagefind index
@@ -58,6 +58,34 @@ def main():
       run     build + query + eval
       report  compare results across runs
     """
+
+
+@main.command("verify-installation")
+@click.option("--rebuild", is_flag=True, help="Rebuild the Docker image even if it already exists.")
+def verify_installation(rebuild):
+    """Check Docker, build the forkbench image if needed, and test its components."""
+    from . import docker
+
+    try:
+        docker.require_docker()
+        click.echo("ok  docker is available")
+        if rebuild or not docker.image_exists():
+            log(f"Building Docker image '{docker.IMAGE}' (this takes a few minutes the first time)")
+            docker.build_image()
+        click.echo(f"ok  docker image '{docker.IMAGE}' is available")
+    except docker.DockerError as e:
+        raise click.ClickException(str(e))
+
+    failed = False
+    for description, args, entrypoint in docker.self_checks():
+        ok, output = docker.run_in_image(*args, entrypoint=entrypoint)
+        click.echo(f"{'ok ' if ok else 'FAIL'} {description}")
+        if not ok:
+            failed = True
+            log(output)
+    if failed:
+        raise click.ClickException("Installation verification failed")
+    click.echo("Everything is set up.")
 
 
 @main.command()

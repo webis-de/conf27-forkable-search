@@ -28,6 +28,6 @@ pagefind/data/
 # Test output
 coverage.json
 .coverage
-runs/
+experiments/data/
 __pycache__/
 *.pyc

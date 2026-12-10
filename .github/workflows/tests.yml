@@ -21,7 +21,7 @@ jobs:
         with:
           context: .
           load: true
-          tags: thesis-pagefind
+          tags: forkbench
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -29,7 +29,7 @@ jobs:
         run: |
           docker run --rm --entrypoint python3 --user "$(id -u):$(id -g)" \
             -e HOME=/tmp -e COVERAGE_FILE=/tmp/.coverage \
-            -v "$PWD:/work" -w /work thesis-pagefind \
+            -v "$PWD:/work" -w /work forkbench \
             -m pytest -p no:cacheprovider \
             --cov=forkbench --cov-report=term-missing --cov-report=json:/work/coverage.json
 
