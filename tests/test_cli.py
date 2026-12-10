@@ -41,3 +41,15 @@ def test_eval_and_report_without_runs_fail_cleanly(tmp_path):
     (tmp_path / "empty").mkdir()
     r = invoke("report", str(tmp_path / "empty"))
     assert r.exit_code == 1 and "No metrics found" in r.stderr
+
+
+def test_tira_datasets_are_downloaded_on_the_host_before_delegating(monkeypatch, tmp_path):
+    seen = {}
+    monkeypatch.setattr("forkbench.tira.materialize", lambda cfg, log=None: seen.update(cfg=cfg))
+    monkeypatch.setattr("forkbench.docker.run_forkbench", lambda argv, ports=(): seen.update(argv=argv) or 0)
+    monkeypatch.setattr("forkbench.docker.inside_container", lambda: False)
+    argv = ["forkbench", "build", "-d", "lsr-benchmark/x", "-o", str(tmp_path)]
+    monkeypatch.setattr("sys.argv", argv)
+    invoke("build", "-d", "lsr-benchmark/x", "-o", str(tmp_path))
+    assert seen["cfg"]["dataset"] == "lsr-benchmark/x"
+    assert seen["argv"] == argv[1:]

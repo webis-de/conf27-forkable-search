@@ -1,0 +1,25 @@
+name: trec-18-web
+dataset: lsr-benchmark/trec-18-web-20251008-test
+
+docs:
+  representations:
+    raw: []
+    nostop: [stopwords]
+    first100: [{first: 100}]
+    first100-nostop: [stopwords, {first: 100}]
+
+query:
+  representations:
+    raw: []
+    nostop: [strip_punct, stopwords, {min_length: 2}]
+  modes: [isolated, cached]
+  limit: null
+
+ranking:
+  termFrequency: [0.4]
+  pageLength: [0.85]
+  termSimilarity: [2.0]
+  termSaturation: [0.8]
+
+eval:
+  metrics: [map, ndcg, ndcg_cut_10, recall_100]

@@ -15,6 +15,8 @@ dependencies = [
 [project.optional-dependencies]
 # needed to execute experiments; installed in the Docker image, not on the host
 engine = ["ir_datasets", "pytrec_eval", "playwright"]
+# needed on the host to download lsr-benchmark datasets from TIRA
+tira = ["tira"]
 spacy = ["spacy"]
 tracking = ["tirex-tracker"]
 dev = ["pytest", "pytest-cov"]

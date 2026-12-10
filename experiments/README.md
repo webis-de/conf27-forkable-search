@@ -27,7 +27,7 @@ forkbench run experiments/cranfield.yaml -n cranfield-pl -s ranking.pageLength=0
 
 ## Datasets
 
-Any [ir_datasets](https://ir-datasets.com) id works, e.g. `-d cranfield`. Datasets of the [lsr-benchmark](https://github.com/reneuir/lsr-benchmark) are downloaded from TIRA with the prefix `lsr-benchmark/`:
+Any [ir_datasets](https://ir-datasets.com) id works, e.g. `-d cranfield`. Datasets of the [lsr-benchmark](https://github.com/reneuir/lsr-benchmark) use the prefix `lsr-benchmark/`. They are downloaded from TIRA on the host, where you are logged in (`pip install tira`, `tira-cli login`; private test datasets require this), and cached in `experiments/data/.datasets/`, which the container reads:
 
 ```
 forkbench run -d lsr-benchmark/trec-28-deep-learning-passages-20250926-training

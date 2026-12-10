@@ -8,6 +8,7 @@ import click
 from . import __version__
 from . import config as C
 from . import docker
+from . import tira
 
 
 def log(msg):
@@ -48,6 +49,24 @@ force_option = click.option("--force", is_flag=True, help="Ignore cached results
 DELEGATED = {"build", "query", "eval", "run", "report"}
 
 
+def _download_on_host(command, args):
+    """TIRA datasets are downloaded here, where the user is logged in; the container reads the local copy."""
+    if command == "report":
+        return
+    cmd = main.commands[command]
+    params = cmd.make_context(command, list(args), resilient_parsing=True).params
+    if not params.get("dataset") and not params.get("experiment") and not params.get("overrides"):
+        return
+    try:
+        cfg = C.load_config(
+            params["experiment"], params["overrides"], dataset=params["dataset"], name=params["name"], output=params["output"]
+        )
+    except (C.ConfigError, OSError):
+        return  # the command reports the problem itself
+    if "--dry-run" not in args:
+        tira.materialize(cfg, log=log)
+
+
 @click.group(context_settings={"help_option_names": ["-h", "--help"]})
 @click.version_option(__version__, prog_name="forkbench")
 @click.pass_context
@@ -71,8 +90,9 @@ def main(ctx):
     argv = sys.argv[1:]
     if ctx.invoked_subcommand in DELEGATED and not docker.inside_container() and not {"-h", "--help"} & set(argv):
         try:
+            _download_on_host(ctx.invoked_subcommand, argv[argv.index(ctx.invoked_subcommand) + 1:])
             code = docker.run_forkbench(argv)
-        except docker.DockerError as e:
+        except (docker.DockerError, tira.TiraError) as e:
             raise click.ClickException(str(e))
         ctx.exit(code)
 

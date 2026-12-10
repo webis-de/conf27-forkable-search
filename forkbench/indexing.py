@@ -34,7 +34,12 @@ def build_index(store, log=print):
         shutil.rmtree(out)
 
     start, stop = _tracker()
-    handle = start() if start else None
+    handle = None
+    if start:
+        try:
+            handle = start()
+        except Exception as e:  # e.g. the tracker cannot install its signal handler; tracking is optional
+            log(f"warning: TIREx tracking disabled: {e}")
     t0 = time.perf_counter()
     proc = subprocess.run(
         [pagefind_binary(), "--site", str(store.site)],

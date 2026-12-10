@@ -5,6 +5,7 @@ import shutil
 from collections import defaultdict
 from urllib.parse import quote, unquote
 
+from . import tira
 from .transforms import make_pipeline
 
 LANDING_PAGE = (
@@ -22,13 +23,19 @@ def query_text(q):
 
 
 def load(cfg):
-    """The ir_datasets collection of an experiment (lsr-benchmark datasets are fetched from TIRA first)."""
+    """The ir_datasets collection of an experiment (lsr-benchmark datasets must have been downloaded on the host)."""
     import ir_datasets
 
-    if cfg["dataset"].startswith("lsr-benchmark/"):
+    if tira.dataset_id(cfg):
         from lsr_benchmark import register_to_ir_datasets
 
-        register_to_ir_datasets(cfg["dataset"].split("/", 1)[1])
+        if tira.is_materialized(cfg):
+            local = str(tira.local_dir(cfg))
+            register_to_ir_datasets(local)
+            return ir_datasets.load(local)
+        raise tira.TiraError(
+            f"{cfg['dataset']} has not been downloaded from TIRA; run the command from the host (not inside the container)"
+        )
     return ir_datasets.load(cfg["dataset"])
 
 

@@ -5,7 +5,7 @@ from unittest import mock
 import pytest
 
 from forkbench import config as C
-from forkbench import datasets
+from forkbench import datasets, tira
 from forkbench.runstore import RunStore
 
 
@@ -76,14 +76,24 @@ def test_plain_ids_do_not_import_lsr_benchmark(tmp_path):
     assert "lsr_benchmark" not in sys.modules
 
 
-def test_lsr_ids_are_registered_with_the_tira_id(tmp_path):
+def test_lsr_datasets_are_read_from_the_local_copy_made_on_the_host(tmp_path):
     cfg, store = make(tmp_path, "lsr-benchmark/trec-28-x-training")
+    local = tira.local_dir(cfg)
+    local.mkdir(parents=True)
+    for name in tira.FILES:
+        (local / name).write_text("")
     fake = mock.Mock()
     with mock.patch.dict(sys.modules, {"lsr_benchmark": fake}), \
          mock.patch("ir_datasets.load", return_value=fake_dataset()) as load:
         datasets.prepare(cfg, store, [], log=lambda m: None)
-    fake.register_to_ir_datasets.assert_called_once_with("trec-28-x-training")
-    load.assert_called_with("lsr-benchmark/trec-28-x-training")
+    fake.register_to_ir_datasets.assert_called_once_with(str(local))
+    load.assert_called_with(str(local))
+
+
+def test_lsr_datasets_are_never_downloaded_inside_the_container(tmp_path):
+    cfg, store = make(tmp_path, "lsr-benchmark/trec-28-x-training")
+    with mock.patch.dict(sys.modules, {"lsr_benchmark": mock.Mock()}), pytest.raises(tira.TiraError, match="host"):
+        datasets.prepare(cfg, store, [], log=lambda m: None)
 
 
 @pytest.mark.parametrize("doc_id", ["plain", "with/slash", "sp ace"])
