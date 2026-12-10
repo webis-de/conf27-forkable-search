@@ -2,8 +2,8 @@
 
     python3 analysis/pareto.py experiments/data/trec-28-deep-learning-passages   # needs click and matplotlib, no Docker
 
-Reads <experiment>/summary.csv (written by `forkbench eval`) and writes pareto.png/pdf and pareto_frontier.csv
-(the runs on each frontier) to <experiment>/plots/.
+Reads <experiment>/<host>/rep-*/summary.csv (written by `forkbench eval`), averages the repetitions and writes
+pareto.png/pdf and pareto_frontier.csv (the runs on each frontier) to <experiment>/<host>/plots/.
 Every point is one (document representation, query representation, ranking config) run; colour encodes the
 document representation, the marker the query representation. The frontier (black line, bold points) connects
 the runs for which no other run is both at least as effective and at most as expensive.
@@ -48,6 +48,31 @@ def pareto_front(points):
 def read_rows(path):
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
+
+
+def read_experiment(experiment, host=None):
+    """Rows averaged over the repetitions of one host; returns (host, number of repetitions, rows)."""
+    summaries = sorted(experiment.glob("*/rep-*/summary.csv"))
+    hosts = sorted({s.parents[1].name for s in summaries})
+    if host is None and len(hosts) > 1:
+        raise click.ClickException(f"{experiment} has results from several hosts ({', '.join(hosts)}); choose one with --host")
+    host = host or next(iter(hosts), None)
+    summaries = [s for s in summaries if s.parents[1].name == host]
+    if not summaries:
+        raise click.ClickException(f"No <host>/rep-N/summary.csv in {experiment}; run `forkbench eval` first")
+    groups = {}
+    for s in summaries:
+        for r in read_rows(s):
+            groups.setdefault((r["doc_rep"], r["query_rep"], r["config"]), []).append(r)
+    rows = []
+    for members in groups.values():
+        row = dict(members[0])
+        for key in row:
+            values = [number(m, key) for m in members]
+            if key not in ("doc_rep", "query_rep", "config") and None not in values:
+                row[key] = sum(values) / len(values)
+        rows.append(row)
+    return host, len(summaries), rows
 
 
 def number(row, column):
@@ -102,14 +127,12 @@ def draw(ax, rows, metric, cost, mode, colors, markers):
               help="Cost measure (one column each) [default: index-size, transfer, latency-p50].")
 @click.option("--mode", type=click.Choice(["isolated", "cached"]), default="isolated", show_default=True,
               help="Which query mode the transfer and latency numbers come from.")
-@click.option("-o", "--output", type=click.Path(file_okay=False), help="Output directory [default: <experiment>/plots].")
-def main(experiment, metrics, costs, mode, output):
-    """Plot Pareto frontiers of the runs in EXPERIMENT."""
+@click.option("--host", help="Host whose results are plotted [default: the only one].")
+@click.option("-o", "--output", type=click.Path(file_okay=False), help="Output directory [default: <experiment>/<host>/plots].")
+def main(experiment, metrics, costs, mode, host, output):
+    """Plot Pareto frontiers of the runs in EXPERIMENT (the mean over its repetitions)."""
     experiment = Path(experiment)
-    summary = experiment / "summary.csv"
-    if not summary.exists():
-        raise click.ClickException(f"{summary} not found; run `forkbench eval` first")
-    rows = read_rows(summary)
+    host, repetitions, rows = read_experiment(experiment, host)
     metrics = metrics or ("ndcg_cut_10", "recall_100")
     costs = costs or ("index-size", "transfer", "latency-p50")
 
@@ -136,11 +159,11 @@ def main(experiment, metrics, costs, mode, output):
                ncol=min(len(doc_reps), 6), frameon=False, bbox_to_anchor=(0.02, 0.0))
     fig.legend(handles=handles[len(doc_reps):], title="Query representation / frontier", loc="lower right",
                ncol=len(query_reps) + 1, frameon=False, bbox_to_anchor=(0.98, 0.0))
-    fig.suptitle(f"{experiment.name}: effectiveness vs. cost ({mode} mode)", fontsize=13)
+    fig.suptitle(f"{experiment.name} on {host}: effectiveness vs. cost ({mode} mode, {repetitions} repetition{'s' * (repetitions > 1)})", fontsize=13)
     legend_rows = -(-len(doc_reps) // 6)
     fig.tight_layout(rect=(0, 0.06 + 0.035 * legend_rows, 1, 0.97))
 
-    out = Path(output) if output else experiment / "plots"
+    out = Path(output) if output else experiment / host / "plots"
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "pareto_frontier.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(frontier[0]) if frontier else ["metric"])

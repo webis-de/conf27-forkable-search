@@ -3,7 +3,9 @@
 import copy
 import hashlib
 import json
+import os
 import re
+import socket
 from itertools import product
 from pathlib import Path
 
@@ -15,6 +17,8 @@ DEFAULTS = {
     "name": None,
     "dataset": None,
     "output": "experiments/data",
+    "host": None,  # names this machine in the results; default: $FORKBENCH_HOST or the hostname
+    "repetitions": 1,  # complete query runs per host, each in its own rep-N directory
     "sites": "experiments/sites",  # generated sites + Pagefind indexes, shared by experiments
     "docs": {
         "max_docs": None,
@@ -153,7 +157,16 @@ def load_config(experiment_file=None, overrides=(), **flags):
     return cfg
 
 
+def host_name(value=None):
+    """A directory-safe name for this machine; inside Docker the host's name is passed via FORKBENCH_HOST."""
+    name = value or os.environ.get("FORKBENCH_HOST") or socket.gethostname() or "localhost"
+    return re.sub(r"^[^A-Za-z0-9]+", "", re.sub(r"[^A-Za-z0-9._-]+", "-", str(name))) or "localhost"
+
+
 def _validate(cfg):
+    cfg["host"] = host_name(cfg["host"])
+    if isinstance(cfg["repetitions"], bool) or not isinstance(cfg["repetitions"], int) or cfg["repetitions"] < 1:
+        raise ConfigError("repetitions must be a positive integer")
     for section, key in (("query", "modes"), ("eval", "metrics")):
         if not isinstance(cfg[section][key], list):
             cfg[section][key] = [cfg[section][key]]
@@ -225,6 +238,17 @@ def query_hash(cfg, doc_rep, query_rep, ranking):
 
 def run_dir(cfg):
     return Path(cfg["output"]) / cfg["name"]
+
+
+def rep_dir(cfg, repetition=1):
+    """Results of one repetition on this host: <output>/<name>/<host>/rep-<N>."""
+    return run_dir(cfg) / cfg["host"] / f"rep-{repetition}"
+
+
+def existing_reps(cfg):
+    """Numbers of the repetitions that have a directory on this host."""
+    host_dir = run_dir(cfg) / cfg["host"]
+    return sorted(int(p.name[4:]) for p in host_dir.glob("rep-*") if p.is_dir() and p.name[4:].isdigit())
 
 
 def site_dir(cfg, doc_rep):

@@ -101,10 +101,10 @@ def find_site(path, doc_rep=None):
     if (path / "site" / "pagefind").is_dir():
         return path / "site"
     built = {}
-    for info in sorted(path.glob("*/index.json")):
+    for info in sorted([*path.glob("*/index.json"), *path.glob("*/rep-*/*/index.json")]):
         site = (json.loads(info.read_text(encoding="utf-8")) or {}).get("site")
         if site and (Path(site) / "pagefind").is_dir():
-            built[info.parent.name] = Path(site)
+            built.setdefault(info.parent.name, Path(site))
     if doc_rep is None:
         if len(built) > 1:
             raise ValueError(f"{path} has several document representations ({', '.join(sorted(built))}); choose one with --docs")

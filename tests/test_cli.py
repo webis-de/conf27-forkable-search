@@ -53,3 +53,20 @@ def test_tira_datasets_are_downloaded_on_the_host_before_delegating(monkeypatch,
     invoke("build", "-d", "lsr-benchmark/x", "-o", str(tmp_path))
     assert seen["cfg"]["dataset"] == "lsr-benchmark/x"
     assert seen["argv"] == argv[1:]
+
+
+def test_several_experiment_files_are_all_run(tmp_path):
+    files = []
+    for name in ("a", "b"):
+        f = tmp_path / f"{name}.yaml"
+        f.write_text(f"name: {name}\ndataset: cranfield\n")
+        files.append(str(f))
+    r = invoke("run", *files, "-o", str(tmp_path), "--dry-run")
+    assert r.exit_code == 0 and r.output.count("=== ") == 2
+    assert f"{tmp_path}/a" in r.output and f"{tmp_path}/b" in r.output
+    assert invoke("run", *files, "-n", "x", "--dry-run").exit_code != 0
+
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("dataset: cranfield\nnonsense: 1\n")
+    r = invoke("run", files[0], str(bad), "--dry-run")
+    assert r.exit_code != 0 and "1 of 2 experiments failed" in r.output and r.output.count("=== ") == 2

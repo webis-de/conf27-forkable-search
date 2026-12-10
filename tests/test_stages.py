@@ -141,7 +141,7 @@ def test_run_evaluates_and_writes_summary(pipeline):
     cfg = pipeline["cfg"]()
     stages.run(cfg, log=quiet)
 
-    store = stages.RunStore(C.run_dir(cfg)).variant("raw", "raw")
+    store = stages.open_store(cfg)
     data = store.read_json(store.metrics_path("default"))
     # q1 perfect, q2 empty, q3 never returned -> 1/3
     assert data["effectiveness"]["map"] == pytest.approx(1 / 3)
@@ -151,6 +151,7 @@ def test_run_evaluates_and_writes_summary(pipeline):
     assert (data["doc_rep"], data["query_rep"]) == ("raw", "raw")
     assert (store.root / "summary.csv").exists()
     assert (store.root / "manifest.json").exists()
+    assert store.root == C.run_dir(cfg) / cfg["host"] / "rep-1"
 
 
 def test_experiments_share_sites_with_identical_setups(pipeline, tmp_path):
@@ -160,3 +161,19 @@ def test_experiments_share_sites_with_identical_setups(pipeline, tmp_path):
     assert pipeline["prepare"] == 1  # the second experiment reuses the site
     assert stages.open_store(other).index_info()["site"] == str(C.site_dir(other, "raw"))
     assert C.site_dir(other, "raw") != C.site_dir(pipeline["cfg"]("docs.max_docs=5"), "raw")
+
+
+def test_repetitions_get_their_own_directories_and_extend_incrementally(pipeline):
+    stages.run(pipeline["cfg"]("repetitions=2", "host=box"), log=quiet)
+    assert len(pipeline["run_all"]) == 2 and pipeline["prepare"] == 1  # the site is built once
+    cfg = pipeline["cfg"]("repetitions=3", "host=box")
+    assert C.existing_reps(cfg) == [1, 2]
+    assert [r for r in stages.run(cfg, log=quiet)] and C.existing_reps(cfg) == [1, 2, 3]
+    assert len(pipeline["run_all"]) == 3  # only the new repetition was measured
+    assert (C.run_dir(cfg) / "box" / "rep-3" / "summary.csv").exists()
+
+
+def test_host_defaults_to_the_forkbench_host_variable(monkeypatch):
+    monkeypatch.setenv("FORKBENCH_HOST", "my server/1")
+    assert C.load_config(None, [], dataset="x")["host"] == "my-server-1"
+    assert C.load_config(None, ["host=other"], dataset="x")["host"] == "other"

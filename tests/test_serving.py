@@ -54,13 +54,13 @@ def experiment_with_sites(tmp_path, *reps):
     """An experiment whose doc representations point to sites in a shared directory."""
     import json
 
-    exp = tmp_path / "exp"
+    exp = tmp_path / "exp" / "host" / "rep-1"
     for rep in reps:
         shared = tmp_path / "sites" / f"{rep}-abc" / "site"
         (shared / "pagefind").mkdir(parents=True, exist_ok=True)
         (exp / rep).mkdir(parents=True, exist_ok=True)
         (exp / rep / "index.json").write_text(json.dumps({"site": str(shared)}))
-    return exp
+    return tmp_path / "exp"
 
 
 def test_find_site_accepts_site_directories_and_shared_entries(site, tmp_path):

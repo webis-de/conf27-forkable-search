@@ -4,7 +4,7 @@
   site/                            generated HTML + Pagefind index (site/pagefind)
   index.json                       index stats and the hash it was built with
 
-<output>/<name>/
+<output>/<name>/<host>/rep-<N>/    one repetition on one machine (this class' root)
   manifest.json                    config + environment of the last invocation
   summary.csv                      one row per (document rep, query rep, ranking config)
   <doc_rep>/
@@ -24,7 +24,7 @@ from . import __version__
 
 
 class RunStore:
-    """The experiment directory, optionally narrowed to one (document rep, query rep) pair."""
+    """One repetition's directory, optionally narrowed to one (document rep, query rep) pair."""
 
     def __init__(self, root, doc_rep="raw", query_rep="raw", site_of=None):
         self.root = Path(root)

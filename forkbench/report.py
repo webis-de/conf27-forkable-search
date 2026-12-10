@@ -2,6 +2,9 @@
 
 import csv
 import io
+import statistics
+
+from pathlib import Path
 
 from .evaluation import collect_rows
 from .runstore import RunStore
@@ -22,25 +25,61 @@ DEFAULT_COLUMNS = [
 ]
 
 
-def gather(run_dirs):
+def gather(run_dirs, host=None, per_repetition=False):
+    """Rows of every experiment in `run_dirs` (<host>/rep-<N> below each); repetitions are averaged unless asked not to."""
     rows = []
     for d in run_dirs:
-        store = RunStore(d)
-        for row in collect_rows(store):
-            rows.append({"run": store.root.name, **row})
-    return rows
+        d = Path(d)
+        for rep in sorted(p for p in d.glob("*/rep-*") if p.is_dir() and p.name[4:].isdigit()):
+            if host and rep.parent.name != host:
+                continue
+            for row in collect_rows(RunStore(rep)):
+                rows.append({"run": d.name, "host": rep.parent.name, "repetition": int(rep.name[4:]), **row})
+    return rows if per_repetition else aggregate(rows)
+
+
+def _numeric(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def aggregate(rows):
+    """Mean over repetitions per (run, host, doc rep, query rep, config); `<column>_std` once there are several."""
+    groups = {}
+    for r in rows:
+        groups.setdefault((r["run"], r["host"], r["doc_rep"], r["query_rep"], r["config"]), []).append(r)
+    out = []
+    for members in groups.values():
+        row = {k: v for k, v in members[0].items() if k != "repetition"}
+        row["repetitions"] = len(members)
+        for key in members[0]:
+            values = [m[key] for m in members if _numeric(m.get(key))]
+            if key == "repetition" or not values or len(values) != len(members):
+                continue
+            row[key] = statistics.fmean(values)
+            if len(values) > 1:
+                row[f"{key}_std"] = statistics.stdev(values)
+        out.append(row)
+    return out
 
 
 def pick_columns(rows, columns):
     if columns:
         return columns
     present = {k for r in rows for k in r}
-    fixed = {"run", "doc_rep", "query_rep", "config", "index_time_ms", "index_size_bytes"}
+    fixed = {"run", "host", "repetition", "repetitions", "doc_rep", "query_rep", "config", "index_time_ms", "index_size_bytes"}
     effectiveness = sorted(
         k for k in present
-        if k not in fixed and "." not in k and not k.startswith("queries_")
+        if k not in fixed and "." not in k and not k.startswith("queries_") and not k.endswith("_std")
     )
-    cols = ["run", "doc_rep", "query_rep", "config"] + effectiveness
+    cols = ["run"]
+    if len({r["host"] for r in rows}) > 1:
+        cols.append("host")
+    cols += ["doc_rep", "query_rep", "config"]
+    if "repetition" in present:
+        cols.append("repetition")
+    elif any(r.get("repetitions", 1) > 1 for r in rows):
+        cols.append("repetitions")
+    cols += effectiveness
     cols += [c for c in DEFAULT_COLUMNS[4:] if c in present and c not in cols]
     return cols
 

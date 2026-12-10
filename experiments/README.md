@@ -13,6 +13,8 @@ The commands are:
 | `forkbench report experiments/data/<name>` | compare results (`-f table\|csv\|md`) |
 | `forkbench serve experiments/data/<name>` | try the search engine of a built run in your browser (`-p` port, `-r pageLength=0.5` ranking) |
 
+`build`, `query`, `eval` and `run` accept several experiment files, e.g. `forkbench run experiments/*.yaml` runs all experiments one after another (a failing one is reported at the end and does not stop the others).
+
 Every stage is cached in `experiments/data/<name>/` and only recomputed if its configuration changed (`--force` overrides this).
 
 ## Configuration
@@ -72,7 +74,7 @@ docs:
 Every document representation gets its own index; every query representation is run against every index (documents × queries × ranking). Representations are best defined in YAML, as `-s` is awkward for lists. Results are written to:
 
 ```
-experiments/data/<name>/
+experiments/data/<name>/<host>/rep-<N>/
   manifest.json, summary.csv
   <doc_rep>/index.json                    # points to the site in experiments/sites
   <doc_rep>/<query_rep>/runs/, metrics/   # TREC run files and metrics per ranking config
@@ -80,6 +82,8 @@ experiments/data/<name>/
 experiments/sites/<dataset>/<doc_rep>-<hash>/
   index.json, site/                       # site/ holds the HTML and the Pagefind index
 ```
+
+`<host>` names the machine (`--host`, or `$FORKBENCH_HOST`, or the hostname; the CLI passes the host's name into Docker). `--repetitions N` (default 1) repeats the query runs N times, as `rep-1` … `rep-N`; effectiveness is identical, timings and transfer vary. Existing repetitions are kept, so rerunning with a larger N only adds the missing ones. `forkbench report` and `analysis/pareto.py` average the repetitions of a host (`report --per-repetition` lists them separately, `--host` selects a machine; `<column>_std` holds the standard deviation). Results from before this layout (without `<host>/rep-N`) are not found.
 
 All sites live in `experiments/sites` (config key `sites`). The hash covers everything that influences the index, so experiments with the same dataset and document setup share one site. `forkbench serve experiments/sites/<dataset>/<doc_rep>-<hash>` serves a site directly; `forkbench serve experiments/data/<name> -d <doc_rep>` serves one document representation (`-d` can be omitted if there is only one).
 
@@ -91,4 +95,4 @@ Pareto frontiers (effectiveness vs. index size, data transfer and latency) of a 
 python3 analysis/pareto.py experiments/data/trec-28-deep-learning-passages
 ```
 
-The plots and the runs on each frontier are written to `<experiment>/plots/`; see `--help` for the metrics and costs.
+The plots and the runs on each frontier are written to `<experiment>/<host>/plots/` (`--host` if there are several); see `--help` for the metrics and costs.

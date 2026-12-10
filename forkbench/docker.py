@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from . import config
+
 IMAGE = os.environ.get("FORKBENCH_IMAGE", "forkbench")
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -78,6 +80,7 @@ def run_forkbench(args, ports=()):
         raise DockerError(f"Docker image '{IMAGE}' not found; run `forkbench verify-installation` first")
     mounts = [f"{Path.cwd()}:/work", f"{CACHE_VOLUME}:/cache"]
     cmd = _run_cmd(interactive=sys.stdin.isatty(), mounts=mounts)
+    cmd += ["-e", f"FORKBENCH_HOST={config.host_name()}"]  # the container's own hostname is random
     for port in ports:
         cmd += ["-p", f"127.0.0.1:{port}:{port}"]
     return subprocess.run(cmd + [IMAGE, *args]).returncode

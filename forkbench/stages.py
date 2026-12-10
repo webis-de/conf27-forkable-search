@@ -15,14 +15,14 @@ from .runstore import RunStore
 from .transforms import make_query_pipeline
 
 
-def open_store(cfg, doc_rep="raw", query_rep="raw"):
-    """The experiment directory narrowed to one variant; its sites live in the shared sites directory."""
-    return RunStore(C.run_dir(cfg), doc_rep, query_rep, lambda rep: C.site_dir(cfg, rep))
+def open_store(cfg, doc_rep="raw", query_rep="raw", repetition=1):
+    """One repetition's directory narrowed to one variant; its sites live in the shared sites directory."""
+    return RunStore(C.rep_dir(cfg, repetition), doc_rep, query_rep, lambda rep: C.site_dir(cfg, rep))
 
 
-def build_one(cfg, doc_rep, force=False, log=print):
+def build_one(cfg, doc_rep, force=False, log=print, repetition=1):
     """Build the index of one document representation; returns its store."""
-    store = open_store(cfg, doc_rep)
+    store = open_store(cfg, doc_rep, repetition=repetition)
     wanted = C.index_hash(cfg, doc_rep)
     store.root.mkdir(parents=True, exist_ok=True)
     shared = store.read_json(store.site.parent / "index.json")
@@ -43,8 +43,9 @@ def build_one(cfg, doc_rep, force=False, log=print):
 
 
 def build(cfg, force=False, log=print):
-    for doc_rep, _ in C.doc_reps(cfg):
-        build_one(cfg, doc_rep, force, log)
+    for repetition in range(1, cfg["repetitions"] + 1):
+        for doc_rep, _ in C.doc_reps(cfg):
+            build_one(cfg, doc_rep, force and repetition == 1, log, repetition)
     return open_store(cfg)
 
 
@@ -54,10 +55,14 @@ def query(cfg, force=False, rebuild=False, log=print):
     if cfg["query"]["limit"] is not None:
         queries = queries[: cfg["query"]["limit"]]
 
-    for doc_rep, _ in C.doc_reps(cfg):
-        index = build_one(cfg, doc_rep, force=rebuild, log=log)
-        for query_rep, steps in C.query_reps(cfg):
-            _query_variant(cfg, index.variant(doc_rep, query_rep), queries, steps, force, log)
+    for repetition in range(1, cfg["repetitions"] + 1):
+        if cfg["repetitions"] > 1:
+            log(f"[repetition {repetition}/{cfg['repetitions']}]")
+        for doc_rep, _ in C.doc_reps(cfg):
+            # the shared site is rebuilt at most once, in the first repetition
+            index = build_one(cfg, doc_rep, rebuild and repetition == 1, log, repetition)
+            for query_rep, steps in C.query_reps(cfg):
+                _query_variant(cfg, index.variant(doc_rep, query_rep), queries, steps, force, log)
     return root
 
 
@@ -107,7 +112,12 @@ def _query_variant(cfg, store, queries, steps, force, log):
 
 
 def evaluate(cfg, log=print):
-    return evaluate_run_dir(open_store(cfg), load_qrels(cfg), cfg["eval"]["metrics"], log)
+    """Score every existing repetition of this host; returns the evaluated (doc rep, query rep, config) triples."""
+    qrels = load_qrels(cfg)
+    rows = []
+    for repetition in C.existing_reps(cfg):
+        rows += evaluate_run_dir(open_store(cfg, repetition=repetition), qrels, cfg["eval"]["metrics"], log)
+    return rows
 
 
 def run(cfg, force=False, log=print):

@@ -18,10 +18,12 @@ def log(msg):
 def experiment_options(fn):
     """Options shared by every command that needs an experiment config."""
     opts = [
-        click.argument("experiment", required=False, type=click.Path(exists=True, dir_okay=False)),
+        click.argument("experiments", nargs=-1, type=click.Path(exists=True, dir_okay=False)),
         click.option("-d", "--dataset", help="ir_datasets id, e.g. cranfield or nfcorpus/test."),
         click.option("-n", "--name", help="Run name (directory under --output)."),
         click.option("-o", "--output", help="Parent directory for runs [default: experiments/data]."),
+        click.option("--host", help="Name of this machine in the results [default: $FORKBENCH_HOST or the hostname]."),
+        click.option("--repetitions", type=click.IntRange(min=1), help="Repeat the query runs N times, each in its own rep-N directory [default: 1]."),
         click.option(
             "-s", "--set", "overrides", multiple=True, metavar="KEY=VALUE",
             help="Override any config key, e.g. -s ranking.pageLength=0.5,0.85 -s query.limit=20.",
@@ -31,14 +33,28 @@ def experiment_options(fn):
         fn = opt(fn)
 
     @functools.wraps(fn)
-    def wrapper(*args, experiment, dataset, name, output, overrides, **kwargs):
-        try:
-            cfg = C.load_config(
-                experiment, overrides, dataset=dataset, name=name, output=output
-            )
-        except (C.ConfigError, OSError) as e:
-            raise click.ClickException(str(e))
-        return fn(*args, cfg=cfg, **kwargs)
+    def wrapper(*args, experiments, dataset, name, output, host, repetitions, overrides, **kwargs):
+        if len(experiments) > 1 and (name or dataset):
+            raise click.UsageError("--name and --dataset cannot be combined with several experiment files")
+        failed = []
+        for experiment in experiments or [None]:
+            if len(experiments) > 1:
+                log(f"=== {experiment}")
+            try:
+                try:
+                    cfg = C.load_config(
+                        experiment, overrides, dataset=dataset, name=name, output=output, host=host, repetitions=repetitions
+                    )
+                except (C.ConfigError, OSError) as e:
+                    raise click.ClickException(str(e))
+                fn(*args, cfg=cfg, **kwargs)
+            except click.ClickException as e:
+                if len(experiments) < 2:
+                    raise
+                log(f"Error: {e.format_message()}")
+                failed.append(experiment)
+        if failed:
+            raise click.ClickException(f"{len(failed)} of {len(experiments)} experiments failed: {', '.join(failed)}")
 
     return wrapper
 
@@ -55,16 +71,17 @@ def _download_on_host(command, args):
         return
     cmd = main.commands[command]
     params = cmd.make_context(command, list(args), resilient_parsing=True).params
-    if not params.get("dataset") and not params.get("experiment") and not params.get("overrides"):
+    if not params.get("dataset") and not params.get("experiments") and not params.get("overrides"):
         return
-    try:
-        cfg = C.load_config(
-            params["experiment"], params["overrides"], dataset=params["dataset"], name=params["name"], output=params["output"]
-        )
-    except (C.ConfigError, OSError):
-        return  # the command reports the problem itself
-    if "--dry-run" not in args:
-        tira.materialize(cfg, log=log)
+    for experiment in params["experiments"] or [None]:
+        try:
+            cfg = C.load_config(
+                experiment, params["overrides"], dataset=params["dataset"], name=params["name"], output=params["output"]
+            )
+        except (C.ConfigError, OSError):
+            return  # the command reports the problem itself
+        if "--dry-run" not in args:
+            tira.materialize(cfg, log=log)
 
 
 @click.group(context_settings={"help_option_names": ["-h", "--help"]})
@@ -73,7 +90,7 @@ def _download_on_host(command, args):
 def main(ctx):
     """Run and evaluate Pagefind retrieval experiments.
 
-    Stages (each is cached under experiments/data/<name>/ and can be run alone):
+    Stages (each is cached under experiments/data/<name>/<host>/rep-<N>/ and can be run alone):
 
     \b
       build   dataset -> static HTML -> Pagefind index
@@ -97,6 +114,20 @@ def main(ctx):
         ctx.exit(code)
 
 
+def ensure_sites_dir():
+    """Make sure the sites directory exists, linking it to a temporary directory if not."""
+    sites = Path(C.DEFAULTS["sites"])
+    if sites.exists():
+        return f"sites directory {sites}"
+    import tempfile
+
+    target = tempfile.mkdtemp(prefix="forkbench-sites-")
+    sites.parent.mkdir(parents=True, exist_ok=True)
+    sites.unlink(missing_ok=True)  # a dangling symlink
+    sites.symlink_to(target, target_is_directory=True)
+    return f"sites directory {sites} (new symlink to temporary directory {target})"
+
+
 @main.command("verify-installation")
 @click.option("--rebuild", is_flag=True, help="Rebuild the Docker image even if it already exists.")
 def verify_installation(rebuild):
@@ -110,6 +141,11 @@ def verify_installation(rebuild):
         click.echo(f"ok  docker image '{docker.IMAGE}' is available")
     except docker.DockerError as e:
         raise click.ClickException(str(e))
+
+    try:
+        click.echo(f"ok  {ensure_sites_dir()}")
+    except OSError as e:
+        raise click.ClickException(f"Cannot create the sites directory: {e}")
 
     failed = False
     for description, args, entrypoint in docker.self_checks():
@@ -130,8 +166,8 @@ def build(cfg, force):
     """Generate HTML from the dataset and build the Pagefind index."""
     from . import stages
 
-    store = stages.build(cfg, force=force, log=log)
-    click.echo(store.root)
+    stages.build(cfg, force=force, log=log)
+    click.echo(C.run_dir(cfg))
 
 
 @main.command()
@@ -142,8 +178,8 @@ def query(cfg, force, rebuild):
     """Run the queries against the index (builds it first if needed)."""
     from . import stages
 
-    store = stages.query(cfg, force=force, rebuild=rebuild, log=log)
-    click.echo(store.root)
+    stages.query(cfg, force=force, rebuild=rebuild, log=log)
+    click.echo(C.run_dir(cfg))
 
 
 @main.command("eval")
@@ -171,7 +207,7 @@ def run(cfg, force, dry_run):
 
     if dry_run:
         grid = C.ranking_grid(cfg)
-        click.echo(f"run dir : {C.run_dir(cfg)}\nsites   : {cfg['sites']}")
+        click.echo(f"run dir : {C.run_dir(cfg)}\nhost    : {cfg['host']}  repetitions: {cfg['repetitions']}\nsites   : {cfg['sites']}")
         docs = {k: v for k, v in cfg["docs"].items() if k != "representations"}
         click.echo(f"dataset : {cfg['dataset']}  docs: {json.dumps(docs)}")
         click.echo(f"modes   : {', '.join(cfg['query']['modes'])}  limit: {cfg['query']['limit']}")
@@ -180,7 +216,7 @@ def run(cfg, force, dry_run):
         click.echo(f"ranking configs: {len(grid)}")
         for ranking in grid:
             click.echo(f"  {C.ranking_name(ranking)}")
-        n = len(C.doc_reps(cfg)) * len(C.query_reps(cfg)) * len(grid)
+        n = len(C.doc_reps(cfg)) * len(C.query_reps(cfg)) * len(grid) * cfg["repetitions"]
         click.echo(f"{len(C.doc_reps(cfg))} indexes, {n} query runs")
         return
     stages.run(cfg, force=force, log=log)
@@ -225,11 +261,16 @@ def serve(path, doc_rep, port, ranking):
 @click.argument("run_dirs", nargs=-1, required=True, type=click.Path(exists=True, file_okay=False))
 @click.option("-f", "--format", "fmt", type=click.Choice(["table", "csv", "md"]), default="table")
 @click.option("-c", "--columns", help="Comma-separated column names [default: key metrics].")
-def report(run_dirs, fmt, columns):
-    """Compare results of one or more run directories."""
+@click.option("--host", "only_host", help="Only report results measured on this host.")
+@click.option("--per-repetition", is_flag=True, help="One row per repetition instead of the mean over repetitions.")
+def report(run_dirs, fmt, columns, only_host, per_repetition):
+    """Compare results of one or more run directories.
+
+    Repetitions on the same host are averaged (columns named <metric>_std hold the standard deviation).
+    """
     from . import report as R
 
-    rows = R.gather(run_dirs)
+    rows = R.gather(run_dirs, host=only_host, per_repetition=per_repetition)
     if not rows:
         raise click.ClickException("No metrics found; run `forkbench run` first")
     cols = R.pick_columns(rows, [c.strip() for c in columns.split(",")] if columns else None)

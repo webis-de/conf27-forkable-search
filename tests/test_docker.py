@@ -104,3 +104,15 @@ def test_help_and_verify_are_not_delegated(monkeypatch):
     calls, r = delegate(monkeypatch, ["run", "--help"])
     assert r.exit_code == 0 and "Build, query and evaluate" in r.output
     assert not [c for c in calls if c[:2] == ["docker", "run"]]
+
+
+def test_missing_sites_directory_is_linked_to_a_temporary_one(monkeypatch, tmp_path):
+    from forkbench import config
+
+    fake_docker(monkeypatch)
+    sites = tmp_path / "experiments" / "sites"
+    monkeypatch.setitem(config.DEFAULTS, "sites", str(sites))
+    r = verify()
+    assert r.exit_code == 0 and sites.is_symlink() and sites.resolve().is_dir()
+    target = sites.resolve()
+    assert verify().exit_code == 0 and sites.resolve() == target

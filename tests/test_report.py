@@ -1,12 +1,14 @@
 import json
 
+import pytest
+
 from forkbench import report
 from forkbench.evaluation import flatten
 from forkbench.runstore import RunStore
 
 
-def make_run(root, name, map_value):
-    root_store = RunStore(root)
+def make_run(root, name, map_value, repetition=1):
+    root_store = RunStore(root / "host" / f"rep-{repetition}")
     store = root_store.variant("raw", "raw")
     store.ensure()
     root_store.variant("raw", "raw").write_index_info({"hash": "h", "index_time_ms": 5, "index_size_bytes": 7})
@@ -62,6 +64,18 @@ def test_report_compares_runs_in_all_formats(tmp_path):
 
     table = report.render(rows, ["run", "map"], "table").splitlines()
     assert table[0].split() == ["run", "map"] and len(table) == 4
+
+
+def test_repetitions_are_averaged_unless_asked_not_to(tmp_path):
+    make_run(tmp_path / "a", "a", 0.2, repetition=1)
+    make_run(tmp_path / "a", "a", 0.4, repetition=2)
+    (row,) = report.gather([tmp_path / "a"])
+    assert row["map"] == pytest.approx(0.3) and row["repetitions"] == 2 and row["map_std"] > 0
+    assert "repetitions" in report.pick_columns([row], None)
+    assert "map_std" not in report.pick_columns([row], None)
+    rows = report.gather([tmp_path / "a"], per_repetition=True)
+    assert [r["repetition"] for r in rows] == [1, 2]
+    assert report.gather([tmp_path / "a"], host="other") == []
 
 
 def test_explicit_columns_are_respected(tmp_path):
