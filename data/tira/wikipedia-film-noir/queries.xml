@@ -1,0 +1,377 @@
+<topics>
+ <topic number="1">
+  <query>
+   femme fatale character in film noir
+  </query>
+  <original_query>
+   <query_id>
+     1
+   </query_id>  <description>What is the femme fatale archetype and which noir films feature one?</description>
+  <narrative>Relevant: documents discussing the femme fatale as a noir character type or describing a specific film centered on a seductive, dangerous woman. Not relevant: passing mentions in cast lists or unrelated biographies.</narrative>
+
+   <text>
+     femme fatale character in film noir
+   </text>
+  </original_query>
+ </topic>
+ <topic number="2">
+  <query>
+   neo-noir films
+  </query>
+  <original_query>
+   <query_id>
+     2
+   </query_id>  <description>Which films are described as neo-noir, i.e. modern revivals of the noir style?</description>
+  <narrative>Relevant: pages on neo-noir as a genre or on films explicitly called neo-noir. Not relevant: classic-era noir films without neo-noir discussion, or pages merely listing titles.</narrative>
+
+   <text>
+     neo-noir films
+   </text>
+  </original_query>
+ </topic>
+ <topic number="3">
+  <query>
+   Double Indemnity
+  </query>
+  <original_query>
+   <query_id>
+     3
+   </query_id>  <description>What is the film Double Indemnity and its story, creators, and background?</description>
+  <narrative>Relevant: pages about the 1944 film, its novel, characters (e.g. Phyllis Dietrichson) or plot. Not relevant: pages that only mention it in a filmography.</narrative>
+
+   <text>
+     Double Indemnity
+   </text>
+  </original_query>
+ </topic>
+ <topic number="4">
+  <query>
+   The Maltese Falcon
+  </query>
+  <original_query>
+   <query_id>
+     4
+   </query_id>  <description>Information on The Maltese Falcon, its story and adaptations.</description>
+  <narrative>Relevant: pages about the novel or film versions, plot, characters, production. Not relevant: pages merely listing it among an actor&#x27;s credits.</narrative>
+
+   <text>
+     The Maltese Falcon
+   </text>
+  </original_query>
+ </topic>
+ <topic number="5">
+  <query>
+   influence of German Expressionism on film noir
+  </query>
+  <original_query>
+   <query_id>
+     5
+   </query_id>  <description>How did German Expressionism and émigré filmmakers shape noir visuals and themes?</description>
+  <narrative>Relevant: pages that explain German Expressionist influence or émigré directors/cinematographers on noir style. Not relevant: unrelated German history or bare filmographies.</narrative>
+
+   <text>
+     influence of German Expressionism on film noir
+   </text>
+  </original_query>
+ </topic>
+ <topic number="6">
+  <query>
+   Hays Code censorship of crime films
+  </query>
+  <original_query>
+   <query_id>
+     6
+   </query_id>  <description>How did the Hays Production Code affect Hollywood crime and noir films?</description>
+  <narrative>Relevant: pages discussing censorship or the Code&#x27;s effect on plots and endings. Not relevant: pages mentioning the Code without discussing its impact.</narrative>
+
+   <text>
+     Hays Code censorship of crime films
+   </text>
+  </original_query>
+ </topic>
+ <topic number="7">
+  <query>
+   Raymond Chandler novels and film adaptations
+  </query>
+  <original_query>
+   <query_id>
+     7
+   </query_id>  <description>Which Raymond Chandler works were adapted into films and how?</description>
+  <narrative>Relevant: pages about Chandler&#x27;s novels, screenplay work, or adaptations of them. Not relevant: pages that merely mention his name.</narrative>
+
+   <text>
+     Raymond Chandler novels and film adaptations
+   </text>
+  </original_query>
+ </topic>
+ <topic number="8">
+  <query>
+   Philip Marlowe private detective
+  </query>
+  <original_query>
+   <query_id>
+     8
+   </query_id>  <description>Who is Philip Marlowe and which films or actors portrayed him?</description>
+  <narrative>Relevant: pages about the character or films featuring him. Not relevant: other fictional detectives with no Marlowe link.</narrative>
+
+   <text>
+     Philip Marlowe private detective
+   </text>
+  </original_query>
+ </topic>
+ <topic number="9">
+  <query>
+   Who directed film noir? Fritz Lang
+  </query>
+  <original_query>
+   <query_id>
+     9
+   </query_id>  <description>What noir films did Fritz Lang direct?</description>
+  <narrative>Relevant: pages about Fritz Lang&#x27;s American noir films or his noir career. Not relevant: pages naming him only in passing.</narrative>
+
+   <text>
+     Who directed film noir? Fritz Lang
+   </text>
+  </original_query>
+ </topic>
+ <topic number="10">
+  <query>
+   Humphrey Bogart noir roles
+  </query>
+  <original_query>
+   <query_id>
+     10
+   </query_id>  <description>Which film noir movies starred Humphrey Bogart?</description>
+  <narrative>Relevant: pages about Bogart&#x27;s noir films or his persona in them. Not relevant: non-noir Bogart items or one-word mentions.</narrative>
+
+   <text>
+     Humphrey Bogart noir roles
+   </text>
+  </original_query>
+ </topic>
+ <topic number="11">
+  <query>
+   Orson Welles film noir
+  </query>
+  <original_query>
+   <query_id>
+     11
+   </query_id>  <description>What is Orson Welles&#x27;s contribution to film noir?</description>
+  <narrative>Relevant: pages about Welles&#x27;s noir films (e.g. Touch of Evil, The Lady from Shanghai) or his noir work. Not relevant: his radio or theater work without noir connection.</narrative>
+
+   <text>
+     Orson Welles film noir
+   </text>
+  </original_query>
+ </topic>
+ <topic number="12">
+  <query>
+   Billy Wilder films
+  </query>
+  <original_query>
+   <query_id>
+     12
+   </query_id>  <description>Which films did Billy Wilder direct or write, particularly noir ones?</description>
+  <narrative>Relevant: pages about Wilder&#x27;s films or career. Not relevant: pages only listing him as a cast or credit entry.</narrative>
+
+   <text>
+     Billy Wilder films
+   </text>
+  </original_query>
+ </topic>
+ <topic number="13">
+  <query>
+   cinematography low-key lighting noir
+  </query>
+  <original_query>
+   <query_id>
+     13
+   </query_id>  <description>How do noir cinematographers use low-key lighting, shadows, and camera angles?</description>
+  <narrative>Relevant: pages on noir cinematographers (e.g. John Alton) or describing noir visual style. Not relevant: pages on cinematography unrelated to noir or only listing credits.</narrative>
+
+   <text>
+     cinematography low-key lighting noir
+   </text>
+  </original_query>
+ </topic>
+ <topic number="14">
+  <query>
+   voice-over narration and flashback in noir
+  </query>
+  <original_query>
+   <query_id>
+     14
+   </query_id>  <description>How are voice-over narration and flashback structures used in noir films?</description>
+  <narrative>Relevant: pages describing films or analysis that use narration/flashback as a noir device. Not relevant: pages mentioning narrators without discussing the technique.</narrative>
+
+   <text>
+     voice-over narration and flashback in noir
+   </text>
+  </original_query>
+ </topic>
+ <topic number="15">
+  <query>
+   Cornell Woolrich adaptations
+  </query>
+  <original_query>
+   <query_id>
+     15
+   </query_id>  <description>Which films are based on stories by Cornell Woolrich?</description>
+  <narrative>Relevant: pages on Woolrich or films adapted from his works. Not relevant: pages that mention him only in a list.</narrative>
+
+   <text>
+     Cornell Woolrich adaptations
+   </text>
+  </original_query>
+ </topic>
+ <topic number="16">
+  <query>
+   heist and robbery caper films
+  </query>
+  <original_query>
+   <query_id>
+     16
+   </query_id>  <description>Which noir films revolve around a planned heist or robbery?</description>
+  <narrative>Relevant: pages on films whose plot centers on a heist or robbery. Not relevant: films with only an incidental robbery.</narrative>
+
+   <text>
+     heist and robbery caper films
+   </text>
+  </original_query>
+ </topic>
+ <topic number="17">
+  <query>
+   Robert Mitchum
+  </query>
+  <original_query>
+   <query_id>
+     17
+   </query_id>  <description>What noir films did Robert Mitchum appear in?</description>
+  <narrative>Relevant: pages about Mitchum or his noir films such as Out of the Past. Not relevant: pages with a passing mention.</narrative>
+
+   <text>
+     Robert Mitchum
+   </text>
+  </original_query>
+ </topic>
+ <topic number="18">
+  <query>
+   Barbara Stanwyck
+  </query>
+  <original_query>
+   <query_id>
+     18
+   </query_id>  <description>What is Barbara Stanwyck&#x27;s career in noir and crime films?</description>
+  <narrative>Relevant: pages about Stanwyck or her noir films. Not relevant: pages just listing her in a cast.</narrative>
+
+   <text>
+     Barbara Stanwyck
+   </text>
+  </original_query>
+ </topic>
+ <topic number="19">
+  <query>
+   Ida Lupino as director
+  </query>
+  <original_query>
+   <query_id>
+     19
+   </query_id>  <description>What films did Ida Lupino direct and act in?</description>
+  <narrative>Relevant: pages about Lupino&#x27;s directing or her noir roles. Not relevant: passing cast mentions.</narrative>
+
+   <text>
+     Ida Lupino as director
+   </text>
+  </original_query>
+ </topic>
+ <topic number="20">
+  <query>
+   Hollywood blacklist and noir filmmakers
+  </query>
+  <original_query>
+   <query_id>
+     20
+   </query_id>  <description>How did the Hollywood blacklist affect noir directors, writers and actors?</description>
+  <narrative>Relevant: pages describing blacklisting or HUAC affecting the film people of the era. Not relevant: unrelated political history.</narrative>
+
+   <text>
+     Hollywood blacklist and noir filmmakers
+   </text>
+  </original_query>
+ </topic>
+ <topic number="21">
+  <query>
+   Sin City
+  </query>
+  <original_query>
+   <query_id>
+     21
+   </query_id>  <description>What is Sin City, the comic and film, and who are its characters?</description>
+  <narrative>Relevant: pages on the Sin City comics, film, or characters. Not relevant: other places nicknamed Sin City.</narrative>
+
+   <text>
+     Sin City
+   </text>
+  </original_query>
+ </topic>
+ <topic number="22">
+  <query>
+   Blade Runner tech noir
+  </query>
+  <original_query>
+   <query_id>
+     22
+   </query_id>  <description>How does Blade Runner or tech noir mix science fiction with noir?</description>
+  <narrative>Relevant: pages on Blade Runner or on tech noir as a hybrid genre. Not relevant: general sci-fi without noir link.</narrative>
+
+   <text>
+     Blade Runner tech noir
+   </text>
+  </original_query>
+ </topic>
+ <topic number="23">
+  <query>
+   French term film noir origin Nino Frank
+  </query>
+  <original_query>
+   <query_id>
+     23
+   </query_id>  <description>Who coined the term film noir and where did the term come from?</description>
+  <narrative>Relevant: pages on Nino Frank, Série noire, or the origin and definition of &#x27;film noir&#x27;. Not relevant: pages merely using the term.</narrative>
+
+   <text>
+     French term film noir origin Nino Frank
+   </text>
+  </original_query>
+ </topic>
+ <topic number="24">
+  <query>
+   film noir scholars and critics
+  </query>
+  <original_query>
+   <query_id>
+     24
+   </query_id>  <description>Which critics and academics wrote about film noir (e.g. Foster Hirsch, Alain Silver, Vivian Sobchack, Mary Ann Doane)?</description>
+  <narrative>Relevant: pages about these scholars and their noir writings. Not relevant: pages about noir films that do not discuss scholarship.</narrative>
+
+   <text>
+     film noir scholars and critics
+   </text>
+  </original_query>
+ </topic>
+ <topic number="25">
+  <query>
+   British crime films of the 1940s and 1950s
+  </query>
+  <original_query>
+   <query_id>
+     25
+   </query_id>  <description>Which British crime or noir-style films were made in this period, such as Brighton Rock?</description>
+  <narrative>Relevant: pages on British films with a crime/noir style from the 1940s-50s. Not relevant: American films or non-crime British films.</narrative>
+
+   <text>
+     British crime films of the 1940s and 1950s
+   </text>
+  </original_query>
+ </topic>
+</topics>

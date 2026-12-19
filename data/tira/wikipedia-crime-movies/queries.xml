@@ -1,0 +1,377 @@
+<topics>
+ <topic number="1">
+  <query>
+   bank heist film
+  </query>
+  <original_query>
+   <query_id>
+     1
+   </query_id>  <description>Films whose plot centers on planning and carrying out a bank robbery or heist.</description>
+  <narrative>Relevant: film articles whose main plot is a bank robbery/heist. Not relevant: pages that merely mention a robbery in passing, disambiguation pages, list pages, or people pages.</narrative>
+
+   <text>
+     bank heist film
+   </text>
+  </original_query>
+ </topic>
+ <topic number="2">
+  <query>
+   Italian poliziotteschi crime films
+  </query>
+  <original_query>
+   <query_id>
+     2
+   </query_id>  <description>What are poliziotteschi and which Italian crime action films belong to this genre?</description>
+  <narrative>Relevant: articles on the poliziotteschi genre or specific Italian police/crime action films of the 1970s. Not relevant: non-Italian crime films, general lists.</narrative>
+
+   <text>
+     Italian poliziotteschi crime films
+   </text>
+  </original_query>
+ </topic>
+ <topic number="3">
+  <query>
+   Hong Kong triad movies
+  </query>
+  <original_query>
+   <query_id>
+     3
+   </query_id>  <description>Hong Kong films about triad gangs and organized crime.</description>
+  <narrative>Relevant: films or articles about triad societies in Hong Kong cinema. Not relevant: unrelated Hong Kong films without triad themes, or passing mentions.</narrative>
+
+   <text>
+     Hong Kong triad movies
+   </text>
+  </original_query>
+ </topic>
+ <topic number="4">
+  <query>
+   yakuza gangster film Japan
+  </query>
+  <original_query>
+   <query_id>
+     4
+   </query_id>  <description>Japanese films depicting yakuza organized crime.</description>
+  <narrative>Relevant: Japanese films centered on yakuza. Not relevant: Western gangster films, passing mentions of Japan.</narrative>
+
+   <text>
+     yakuza gangster film Japan
+   </text>
+  </original_query>
+ </topic>
+ <topic number="5">
+  <query>
+   Mafia family crime drama
+  </query>
+  <original_query>
+   <query_id>
+     5
+   </query_id>  <description>Films depicting Italian-American Mafia families and their internal conflicts.</description>
+  <narrative>Relevant: films about Mafia/crime families. Not relevant: pages about unrelated crime, actor biographies, disambiguation pages.</narrative>
+
+   <text>
+     Mafia family crime drama
+   </text>
+  </original_query>
+ </topic>
+ <topic number="6">
+  <query>
+   Al Capone and Prohibition-era gangsters
+  </query>
+  <original_query>
+   <query_id>
+     6
+   </query_id>  <description>Films portraying Al Capone or gangsters of the Prohibition era.</description>
+  <narrative>Relevant: films about Capone or Prohibition-era bootleggers/gangsters. Not relevant: modern gang films, passing mentions.</narrative>
+
+   <text>
+     Al Capone and Prohibition-era gangsters
+   </text>
+  </original_query>
+ </topic>
+ <topic number="7">
+  <query>
+   Pre-Code gangster films of the 1930s
+  </query>
+  <original_query>
+   <query_id>
+     7
+   </query_id>  <description>Which gangster films were made in the early 1930s before strict censorship?</description>
+  <narrative>Relevant: 1930s American gangster films or pages about their censorship context. Not relevant: later decades, unrelated genres.</narrative>
+
+   <text>
+     Pre-Code gangster films of the 1930s
+   </text>
+  </original_query>
+ </topic>
+ <topic number="8">
+  <query>
+   Quentin Tarantino crime films
+  </query>
+  <original_query>
+   <query_id>
+     8
+   </query_id>  <description>Crime films directed or written by Quentin Tarantino, and films influenced by them.</description>
+  <narrative>Relevant: Tarantino&#x27;s crime films (e.g., Reservoir Dogs, Pulp Fiction) and articles on his style. Not relevant: pages that only list him in a cast or credit.</narrative>
+
+   <text>
+     Quentin Tarantino crime films
+   </text>
+  </original_query>
+ </topic>
+ <topic number="9">
+  <query>
+   Sherlock Holmes film adaptations
+  </query>
+  <original_query>
+   <query_id>
+     9
+   </query_id>  <description>Film adaptations featuring the detective Sherlock Holmes.</description>
+  <narrative>Relevant: films based on Sherlock Holmes stories. Not relevant: other detectives, passing references.</narrative>
+
+   <text>
+     Sherlock Holmes film adaptations
+   </text>
+  </original_query>
+ </topic>
+ <topic number="10">
+  <query>
+   prison escape movie
+  </query>
+  <original_query>
+   <query_id>
+     10
+   </query_id>  <description>Films whose story revolves around escaping from prison.</description>
+  <narrative>Relevant: films whose main plot is a prison break. Not relevant: prison dramas without an escape, passing mentions.</narrative>
+
+   <text>
+     prison escape movie
+   </text>
+  </original_query>
+ </topic>
+ <topic number="11">
+  <query>
+   serial killer thriller
+  </query>
+  <original_query>
+   <query_id>
+     11
+   </query_id>  <description>Thriller films about the hunt for or the actions of a serial killer.</description>
+  <narrative>Relevant: films centered on a serial killer. Not relevant: single-murder plots, disambiguation pages, passing mentions.</narrative>
+
+   <text>
+     serial killer thriller
+   </text>
+  </original_query>
+ </topic>
+ <topic number="12">
+  <query>
+   What is neo-noir?
+  </query>
+  <original_query>
+   <query_id>
+     12
+   </query_id>  <description>What defines the neo-noir style and which films are examples of it?</description>
+  <narrative>Relevant: articles about neo-noir films or the genre itself. Not relevant: classic noir only, pages that mention the term only in passing.</narrative>
+
+   <text>
+     What is neo-noir?
+   </text>
+  </original_query>
+ </topic>
+ <topic number="13">
+  <query>
+   undercover cop infiltrates gang
+  </query>
+  <original_query>
+   <query_id>
+     13
+   </query_id>  <description>Films where a police officer goes undercover to infiltrate a criminal organization.</description>
+  <narrative>Relevant: films with an undercover infiltration plot. Not relevant: ordinary police procedurals, passing mentions.</narrative>
+
+   <text>
+     undercover cop infiltrates gang
+   </text>
+  </original_query>
+ </topic>
+ <topic number="14">
+  <query>
+   hitman contract killer movie
+  </query>
+  <original_query>
+   <query_id>
+     14
+   </query_id>  <description>Films about professional assassins or hitmen.</description>
+  <narrative>Relevant: films in which a hitman/contract killer is a main character. Not relevant: incidental killers, disambiguation pages.</narrative>
+
+   <text>
+     hitman contract killer movie
+   </text>
+  </original_query>
+ </topic>
+ <topic number="15">
+  <query>
+   kidnapping and ransom plot
+  </query>
+  <original_query>
+   <query_id>
+     15
+   </query_id>  <description>Films whose plot involves a kidnapping for ransom.</description>
+  <narrative>Relevant: films centered on kidnapping with ransom demands. Not relevant: unrelated abductions mentioned briefly.</narrative>
+
+   <text>
+     kidnapping and ransom plot
+   </text>
+  </original_query>
+ </topic>
+ <topic number="16">
+  <query>
+   drug trafficking and cartel films
+  </query>
+  <original_query>
+   <query_id>
+     16
+   </query_id>  <description>Films about drug dealing, smuggling, or drug cartels.</description>
+  <narrative>Relevant: films whose central plot is the drug trade. Not relevant: films with only incidental drug use, music or soundtrack pages.</narrative>
+
+   <text>
+     drug trafficking and cartel films
+   </text>
+  </original_query>
+ </topic>
+ <topic number="17">
+  <query>
+   Bollywood crime and underworld films
+  </query>
+  <original_query>
+   <query_id>
+     17
+   </query_id>  <description>Hindi-language films about the Mumbai underworld or crime.</description>
+  <narrative>Relevant: Hindi/Bollywood crime films. Not relevant: crime films from other industries, passing mentions.</narrative>
+
+   <text>
+     Bollywood crime and underworld films
+   </text>
+  </original_query>
+ </topic>
+ <topic number="18">
+  <query>
+   Tamil crime action films
+  </query>
+  <original_query>
+   <query_id>
+     18
+   </query_id>  <description>Tamil-language crime or gangster films.</description>
+  <narrative>Relevant: Tamil-language crime films. Not relevant: other Indian languages unless also Tamil, passing mentions.</narrative>
+
+   <text>
+     Tamil crime action films
+   </text>
+  </original_query>
+ </topic>
+ <topic number="19">
+  <query>
+   Danish Olsen Gang films
+  </query>
+  <original_query>
+   <query_id>
+     19
+   </query_id>  <description>Which films belong to the Danish Olsen Gang series?</description>
+  <narrative>Relevant: Olsen Gang films and articles about the series. Not relevant: other Danish films, non-related heist films.</narrative>
+
+   <text>
+     Danish Olsen Gang films
+   </text>
+  </original_query>
+ </topic>
+ <topic number="20">
+  <query>
+   blaxploitation crime films
+  </query>
+  <original_query>
+   <query_id>
+     20
+   </query_id>  <description>Crime films of the blaxploitation genre featuring Black protagonists in 1970s urban settings.</description>
+  <narrative>Relevant: blaxploitation crime films or the genre. Not relevant: generic urban crime films not associated with the genre.</narrative>
+
+   <text>
+     blaxploitation crime films
+   </text>
+  </original_query>
+ </topic>
+ <topic number="21">
+  <query>
+   Bonnie and Clyde outlaw couple
+  </query>
+  <original_query>
+   <query_id>
+     21
+   </query_id>  <description>Films about Bonnie Parker and Clyde Barrow or similar outlaw couples on the run.</description>
+  <narrative>Relevant: films about Bonnie and Clyde or couples-on-the-run crime. Not relevant: unrelated gangster films.</narrative>
+
+   <text>
+     Bonnie and Clyde outlaw couple
+   </text>
+  </original_query>
+ </topic>
+ <topic number="22">
+  <query>
+   hostage situation thriller
+  </query>
+  <original_query>
+   <query_id>
+     22
+   </query_id>  <description>Films about hostage-taking and sieges.</description>
+  <narrative>Relevant: films whose central plot is a hostage situation. Not relevant: passing mentions.</narrative>
+
+   <text>
+     hostage situation thriller
+   </text>
+  </original_query>
+ </topic>
+ <topic number="23">
+  <query>
+   con artists and swindlers films
+  </query>
+  <original_query>
+   <query_id>
+     23
+   </query_id>  <description>Films about confidence tricksters, scams, and fraud.</description>
+  <narrative>Relevant: films centered on con artists or swindles. Not relevant: violent crimes without a con, passing mentions.</narrative>
+
+   <text>
+     con artists and swindlers films
+   </text>
+  </original_query>
+ </topic>
+ <topic number="24">
+  <query>
+   Martin Scorsese gangster movies
+  </query>
+  <original_query>
+   <query_id>
+     24
+   </query_id>  <description>Gangster films directed by Martin Scorsese, such as Goodfellas.</description>
+  <narrative>Relevant: Scorsese&#x27;s crime films and pages about them. Not relevant: pages that only mention him in credits.</narrative>
+
+   <text>
+     Martin Scorsese gangster movies
+   </text>
+  </original_query>
+ </topic>
+ <topic number="25">
+  <query>
+   Which crime films feature a police detective investigating a murder?
+  </query>
+  <original_query>
+   <query_id>
+     25
+   </query_id>  <description>Police procedural or detective films that follow an investigation of a murder.</description>
+  <narrative>Relevant: films centered on a detective investigating a murder. Not relevant: gangster films without investigation, disambiguation pages.</narrative>
+
+   <text>
+     Which crime films feature a police detective investigating a murder?
+   </text>
+  </original_query>
+ </topic>
+</topics>

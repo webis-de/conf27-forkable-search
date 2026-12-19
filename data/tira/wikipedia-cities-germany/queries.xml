@@ -1,0 +1,377 @@
+<topics>
+ <topic number="1">
+  <query>
+   Bauhaus architecture in German cities
+  </query>
+  <original_query>
+   <query_id>
+     1
+   </query_id>  <description>Which German towns are associated with the Bauhaus movement?</description>
+  <narrative>Relevant: pages describing a Bauhaus school, building or architect tied to the town. Not relevant: passing mentions in lists or unrelated modern architecture.</narrative>
+
+   <text>
+     Bauhaus architecture in German cities
+   </text>
+  </original_query>
+ </topic>
+ <topic number="2">
+  <query>
+   Goethe and Schiller in Weimar and Jena
+  </query>
+  <original_query>
+   <query_id>
+     2
+   </query_id>  <description>Which towns were places where Goethe or Schiller lived and worked?</description>
+  <narrative>Relevant: documents stating Goethe or Schiller lived, studied or worked in the town. Not relevant: streets or schools merely named after them.</narrative>
+
+   <text>
+     Goethe and Schiller in Weimar and Jena
+   </text>
+  </original_query>
+ </topic>
+ <topic number="3">
+  <query>
+   German spa towns
+  </query>
+  <original_query>
+   <query_id>
+     3
+   </query_id>  <description>Which German towns are known as spa or health resorts?</description>
+  <narrative>Relevant: towns described as a spa town (Kurort) with thermal baths or spa tradition. Not relevant: towns with only a name prefix Bad but no spa discussion, or general list pages.</narrative>
+
+   <text>
+     German spa towns
+   </text>
+  </original_query>
+ </topic>
+ <topic number="4">
+  <query>
+   Hanseatic League member cities
+  </query>
+  <original_query>
+   <query_id>
+     4
+   </query_id>  <description>Which cities were members of the Hanseatic League?</description>
+  <narrative>Relevant: documents stating a city belonged to the Hanse or was a Hanseatic trade city. Not relevant: only modern titles such as Hanseatic City in a name without history.</narrative>
+
+   <text>
+     Hanseatic League member cities
+   </text>
+  </original_query>
+ </topic>
+ <topic number="5">
+  <query>
+   Destruction of cities in World War II bombing
+  </query>
+  <original_query>
+   <query_id>
+     5
+   </query_id>  <description>Which cities were heavily damaged by Allied air raids in World War II?</description>
+  <narrative>Relevant: descriptions of bombing raids and resulting destruction or rebuilding. Not relevant: mere mentions of the war or war memorials without bombing.</narrative>
+
+   <text>
+     Destruction of cities in World War II bombing
+   </text>
+  </original_query>
+ </topic>
+ <topic number="6">
+  <query>
+   Thirty Years&#x27; War sieges and destruction
+  </query>
+  <original_query>
+   <query_id>
+     6
+   </query_id>  <description>Which towns were besieged, plundered or destroyed during the Thirty Years&#x27; War?</description>
+  <narrative>Relevant: concrete events of the war in the town. Not relevant: only the date range in a timeline.</narrative>
+
+   <text>
+     Thirty Years&#x27; War sieges and destruction
+   </text>
+  </original_query>
+ </topic>
+ <topic number="7">
+  <query>
+   Jewish history and synagogues
+  </query>
+  <original_query>
+   <query_id>
+     7
+   </query_id>  <description>How did Jewish communities live in German towns and what happened to their synagogues?</description>
+  <narrative>Relevant: Jewish community history, synagogues, persecution, Kristallnacht. Not relevant: lists of notable people that merely include a Jewish person.</narrative>
+
+   <text>
+     Jewish history and synagogues
+   </text>
+  </original_query>
+ </topic>
+ <topic number="8">
+  <query>
+   UNESCO World Heritage sites in German towns
+  </query>
+  <original_query>
+   <query_id>
+     8
+   </query_id>  <description>Which towns contain UNESCO World Heritage sites?</description>
+  <narrative>Relevant: towns with a listed World Heritage site or part of one. Not relevant: tentative lists or only nearby sites.</narrative>
+
+   <text>
+     UNESCO World Heritage sites in German towns
+   </text>
+  </original_query>
+ </topic>
+ <topic number="9">
+  <query>
+   Universities founded in German cities
+  </query>
+  <original_query>
+   <query_id>
+     9
+   </query_id>  <description>Which German cities host a university and when was it founded?</description>
+  <narrative>Relevant: documents on a university in the city with history or profile. Not relevant: universities merely listed as alma mater of a person.</narrative>
+
+   <text>
+     Universities founded in German cities
+   </text>
+  </original_query>
+ </topic>
+ <topic number="10">
+  <query>
+   The Settlers video game series
+  </query>
+  <original_query>
+   <query_id>
+     10
+   </query_id>  <description>What is the Settlers game series and its relationship to German places?</description>
+  <narrative>Relevant: pages about Settlers games. Not relevant: pages that mention settlers as historical colonists.</narrative>
+
+   <text>
+     The Settlers video game series
+   </text>
+  </original_query>
+ </topic>
+ <topic number="11">
+  <query>
+   Which towns are known for wine production?
+  </query>
+  <original_query>
+   <query_id>
+     11
+   </query_id>  <description>Which German towns are centers of viticulture and wine festivals?</description>
+  <narrative>Relevant: towns with notable vineyards, wine growing or wine festivals. Not relevant: towns where wine is only mentioned once in passing.</narrative>
+
+   <text>
+     Which towns are known for wine production?
+   </text>
+  </original_query>
+ </topic>
+ <topic number="12">
+  <query>
+   Medieval half-timbered old towns
+  </query>
+  <original_query>
+   <query_id>
+     12
+   </query_id>  <description>Which towns have well-preserved half-timbered houses in their old town?</description>
+  <narrative>Relevant: descriptions of half-timbered buildings as a feature. Not relevant: general mentions of old town without half-timbering.</narrative>
+
+   <text>
+     Medieval half-timbered old towns
+   </text>
+  </original_query>
+ </topic>
+ <topic number="13">
+  <query>
+   Castles and palaces as landmarks
+  </query>
+  <original_query>
+   <query_id>
+     13
+   </query_id>  <description>What notable castles or palaces dominate German towns?</description>
+  <narrative>Relevant: a specific named castle or palace described. Not relevant: castle ruins only listed in a name or one-word mention.</narrative>
+
+   <text>
+     Castles and palaces as landmarks
+   </text>
+  </original_query>
+ </topic>
+ <topic number="14">
+  <query>
+   Brewing tradition and breweries
+  </query>
+  <original_query>
+   <query_id>
+     14
+   </query_id>  <description>Which towns are known for beer brewing and breweries?</description>
+  <narrative>Relevant: documents on notable breweries or brewing history. Not relevant: beer festivals mentioned without brewing context.</narrative>
+
+   <text>
+     Brewing tradition and breweries
+   </text>
+  </original_query>
+ </topic>
+ <topic number="15">
+  <query>
+   Reformation and Martin Luther
+  </query>
+  <original_query>
+   <query_id>
+     15
+   </query_id>  <description>Which towns are linked to Martin Luther and the Protestant Reformation?</description>
+  <narrative>Relevant: Luther&#x27;s stay or Reformation events in the town. Not relevant: churches named after Luther only.</narrative>
+
+   <text>
+     Reformation and Martin Luther
+   </text>
+  </original_query>
+ </topic>
+ <topic number="16">
+  <query>
+   How did the Napoleonic era change German towns?
+  </query>
+  <original_query>
+   <query_id>
+     16
+   </query_id>  <description>What impact did French occupation and Napoleon have on towns?</description>
+  <narrative>Relevant: French rule, Confederation of the Rhine, territorial changes. Not relevant: Napoleon mentioned only in a person&#x27;s biography.</narrative>
+
+   <text>
+     How did the Napoleonic era change German towns?
+   </text>
+  </original_query>
+ </topic>
+ <topic number="17">
+  <query>
+   Cathedrals and major churches
+  </query>
+  <original_query>
+   <query_id>
+     17
+   </query_id>  <description>Which towns have a cathedral or other famous large church?</description>
+  <narrative>Relevant: a named cathedral/minster described. Not relevant: generic parish churches only listed.</narrative>
+
+   <text>
+     Cathedrals and major churches
+   </text>
+  </original_query>
+ </topic>
+ <topic number="18">
+  <query>
+   Cities in Thuringia with Bach family connections
+  </query>
+  <original_query>
+   <query_id>
+     18
+   </query_id>  <description>Which towns are connected to Johann Sebastian Bach?</description>
+  <narrative>Relevant: Bach born, working or performing in the town. Not relevant: places with Bach as a name component (e.g. Bad).</narrative>
+
+   <text>
+     Cities in Thuringia with Bach family connections
+   </text>
+  </original_query>
+ </topic>
+ <topic number="19">
+  <query>
+   Airports and air traffic
+  </query>
+  <original_query>
+   <query_id>
+     19
+   </query_id>  <description>Which cities have an airport or airfield, including historic ones?</description>
+  <narrative>Relevant: airport or airfield located in or serving the town. Not relevant: distance to airports given only as travel directions.</narrative>
+
+   <text>
+     Airports and air traffic
+   </text>
+  </original_query>
+ </topic>
+ <topic number="20">
+  <query>
+   Tram and light rail systems
+  </query>
+  <original_query>
+   <query_id>
+     20
+   </query_id>  <description>Which cities operate a tram or light rail network?</description>
+  <narrative>Relevant: description of tram/Stadtbahn system. Not relevant: ordinary bus or regional train station mentions.</narrative>
+
+   <text>
+     Tram and light rail systems
+   </text>
+  </original_query>
+ </topic>
+ <topic number="21">
+  <query>
+   Coal mining and steel industry history
+  </query>
+  <original_query>
+   <query_id>
+     21
+   </query_id>  <description>Which towns developed around coal mining or steelworks?</description>
+  <narrative>Relevant: mining or steel industry as important history or economy. Not relevant: a single factory mention.</narrative>
+
+   <text>
+     Coal mining and steel industry history
+   </text>
+  </original_query>
+ </topic>
+ <topic number="22">
+  <query>
+   Famous scientists and inventors born in German cities
+  </query>
+  <original_query>
+   <query_id>
+     22
+   </query_id>  <description>Which famous scientists or inventors came from these towns?</description>
+  <narrative>Relevant: documents naming a scientist/inventor tied to the town. Not relevant: unspecified lists of notable people with no scientific role.</narrative>
+
+   <text>
+     Famous scientists and inventors born in German cities
+   </text>
+  </original_query>
+ </topic>
+ <topic number="23">
+  <query>
+   Medieval Free Imperial Cities
+  </query>
+  <original_query>
+   <query_id>
+     23
+   </query_id>  <description>Which towns held the status of Free Imperial City?</description>
+  <narrative>Relevant: documents stating Imperial City status. Not relevant: towns merely under a bishop or count.</narrative>
+
+   <text>
+     Medieval Free Imperial Cities
+   </text>
+  </original_query>
+ </topic>
+ <topic number="24">
+  <query>
+   Population growth caused by refugees after 1945
+  </query>
+  <original_query>
+   <query_id>
+     24
+   </query_id>  <description>How did expellees and refugees affect town populations after World War II?</description>
+  <narrative>Relevant: refugee/expellee influx with effects. Not relevant: modern migration statistics without that period.</narrative>
+
+   <text>
+     Population growth caused by refugees after 1945
+   </text>
+  </original_query>
+ </topic>
+ <topic number="25">
+  <query>
+   Roman origins of German cities
+  </query>
+  <original_query>
+   <query_id>
+     25
+   </query_id>  <description>Which cities were founded as Roman settlements or have Roman remains?</description>
+  <narrative>Relevant: Roman foundation, fort, or archaeological remains. Not relevant: Roman Catholic references or Roman numerals.</narrative>
+
+   <text>
+     Roman origins of German cities
+   </text>
+  </original_query>
+ </topic>
+</topics>

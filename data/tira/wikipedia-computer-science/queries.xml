@@ -1,0 +1,377 @@
+<topics>
+ <topic number="1">
+  <query>
+   quicksort algorithm
+  </query>
+  <original_query>
+   <query_id>
+     1
+   </query_id>  <description>How does the quicksort sorting algorithm work and what is its complexity?</description>
+  <narrative>Relevant: pages describing quicksort or comparing it in detail with other sorting algorithms. Not relevant: pages that merely mention sorting in passing, or generic lists of algorithms.</narrative>
+
+   <text>
+     quicksort algorithm
+   </text>
+  </original_query>
+ </topic>
+ <topic number="2">
+  <query>
+   public-key cryptography RSA
+  </query>
+  <original_query>
+   <query_id>
+     2
+   </query_id>  <description>How does RSA public-key encryption work?</description>
+  <narrative>Relevant: documents explaining RSA or public-key cryptography principles (key pairs, factoring). Not relevant: pages mentioning encryption only in passing or about symmetric ciphers only.</narrative>
+
+   <text>
+     public-key cryptography RSA
+   </text>
+  </original_query>
+ </topic>
+ <topic number="3">
+  <query>
+   garbage collection memory management
+  </query>
+  <original_query>
+   <query_id>
+     3
+   </query_id>  <description>What is automatic garbage collection in programming languages?</description>
+  <narrative>Relevant: documents explaining garbage collection techniques or languages/runtimes relying on them in substance. Not relevant: pages that only list GC as a feature.</narrative>
+
+   <text>
+     garbage collection memory management
+   </text>
+  </original_query>
+ </topic>
+ <topic number="4">
+  <query>
+   Turing machine
+  </query>
+  <original_query>
+   <query_id>
+     4
+   </query_id>  <description>What is a Turing machine and why is it important for computability?</description>
+  <narrative>Relevant: pages on Turing machines, universal machines, or the halting problem. Not relevant: biographical pages that only briefly mention them, or unrelated machines.</narrative>
+
+   <text>
+     Turing machine
+   </text>
+  </original_query>
+ </topic>
+ <topic number="5">
+  <query>
+   relational database model
+  </query>
+  <original_query>
+   <query_id>
+     5
+   </query_id>  <description>What is the relational model of databases?</description>
+  <narrative>Relevant: documents on the relational model, relational DBMS, normalization or relational algebra. Not relevant: pages that only mention a database product in passing.</narrative>
+
+   <text>
+     relational database model
+   </text>
+  </original_query>
+ </topic>
+ <topic number="6">
+  <query>
+   TCP/IP protocol suite
+  </query>
+  <original_query>
+   <query_id>
+     6
+   </query_id>  <description>How do TCP and IP work in networking?</description>
+  <narrative>Relevant: pages describing TCP, IP, or the Internet protocol suite. Not relevant: pages on unrelated protocols or only brief mentions of the Internet.</narrative>
+
+   <text>
+     TCP/IP protocol suite
+   </text>
+  </original_query>
+ </topic>
+ <topic number="7">
+  <query>
+   deadlock in operating systems
+  </query>
+  <original_query>
+   <query_id>
+     7
+   </query_id>  <description>What causes deadlocks and how can they be prevented or detected?</description>
+  <narrative>Relevant: documents explaining deadlock, its conditions, avoidance, or related concurrency issues. Not relevant: pages mentioning deadlock only in passing.</narrative>
+
+   <text>
+     deadlock in operating systems
+   </text>
+  </original_query>
+ </topic>
+ <topic number="8">
+  <query>
+   Linux kernel development
+  </query>
+  <original_query>
+   <query_id>
+     8
+   </query_id>  <description>Who develops the Linux kernel and how is it organized?</description>
+  <narrative>Relevant: documents about the Linux kernel, its history, architecture or development. Not relevant: pages on distributions only, or other Unix systems.</narrative>
+
+   <text>
+     Linux kernel development
+   </text>
+  </original_query>
+ </topic>
+ <topic number="9">
+  <query>
+   Edsger Dijkstra
+  </query>
+  <original_query>
+   <query_id>
+     9
+   </query_id>  <description>Who was Edsger Dijkstra and what did he contribute to computer science?</description>
+  <narrative>Relevant: pages about Dijkstra or his algorithms and contributions. Not relevant: pages that only cite him in a list.</narrative>
+
+   <text>
+     Edsger Dijkstra
+   </text>
+  </original_query>
+ </topic>
+ <topic number="10">
+  <query>
+   hash table implementation
+  </query>
+  <original_query>
+   <query_id>
+     10
+   </query_id>  <description>How do hash tables store and retrieve data, and how are collisions handled?</description>
+  <narrative>Relevant: documents on hash tables, hash functions, collision resolution. Not relevant: pages about cryptographic hashing only, or passing mentions.</narrative>
+
+   <text>
+     hash table implementation
+   </text>
+  </original_query>
+ </topic>
+ <topic number="11">
+  <query>
+   artificial neural networks
+  </query>
+  <original_query>
+   <query_id>
+     11
+   </query_id>  <description>What are artificial neural networks and how are they trained?</description>
+  <narrative>Relevant: documents explaining neural network models or learning. Not relevant: biological neuroscience pages, or passing mentions of AI.</narrative>
+
+   <text>
+     artificial neural networks
+   </text>
+  </original_query>
+ </topic>
+ <topic number="12">
+  <query>
+   how does a compiler work
+  </query>
+  <original_query>
+   <query_id>
+     12
+   </query_id>  <description>What are the stages of compiling source code into machine code?</description>
+  <narrative>Relevant: pages on compiler design, parsing, code generation, optimization. Not relevant: pages about a single language that mention a compiler only incidentally.</narrative>
+
+   <text>
+     how does a compiler work
+   </text>
+  </original_query>
+ </topic>
+ <topic number="13">
+  <query>
+   virtual memory paging
+  </query>
+  <original_query>
+   <query_id>
+     13
+   </query_id>  <description>How does virtual memory and paging work?</description>
+  <narrative>Relevant: documents on virtual memory, paging, page tables, swapping. Not relevant: pages about physical RAM hardware only.</narrative>
+
+   <text>
+     virtual memory paging
+   </text>
+  </original_query>
+ </topic>
+ <topic number="14">
+  <query>
+   object-oriented programming concepts
+  </query>
+  <original_query>
+   <query_id>
+     14
+   </query_id>  <description>What are the core concepts of object-oriented programming?</description>
+  <narrative>Relevant: documents on OOP concepts such as classes, inheritance, polymorphism, encapsulation. Not relevant: pages for a specific language that do not discuss the concepts.</narrative>
+
+   <text>
+     object-oriented programming concepts
+   </text>
+  </original_query>
+ </topic>
+ <topic number="15">
+  <query>
+   Unix history and philosophy
+  </query>
+  <original_query>
+   <query_id>
+     15
+   </query_id>  <description>How did the Unix operating system originate and what is its design philosophy?</description>
+  <narrative>Relevant: documents on the history, design, or philosophy of Unix and its origin at Bell Labs. Not relevant: pages on Unix-like systems that only mention Unix as a side note.</narrative>
+
+   <text>
+     Unix history and philosophy
+   </text>
+  </original_query>
+ </topic>
+ <topic number="16">
+  <query>
+   P versus NP problem
+  </query>
+  <original_query>
+   <query_id>
+     16
+   </query_id>  <description>What is the P versus NP problem and NP-completeness?</description>
+  <narrative>Relevant: pages on P vs NP, NP-complete problems, or complexity classes. Not relevant: pages mentioning computational complexity only in passing.</narrative>
+
+   <text>
+     P versus NP problem
+   </text>
+  </original_query>
+ </topic>
+ <topic number="17">
+  <query>
+   regular expressions pattern matching
+  </query>
+  <original_query>
+   <query_id>
+     17
+   </query_id>  <description>What are regular expressions and how are they used for text matching?</description>
+  <narrative>Relevant: documents explaining regular expressions or tools centred on them. Not relevant: pages that only list regex support.</narrative>
+
+   <text>
+     regular expressions pattern matching
+   </text>
+  </original_query>
+ </topic>
+ <topic number="18">
+  <query>
+   Python programming language
+  </query>
+  <original_query>
+   <query_id>
+     18
+   </query_id>  <description>What is the Python programming language and what are its features?</description>
+  <narrative>Relevant: documents about Python itself, its design and features. Not relevant: pages where Python is only one of many listed languages.</narrative>
+
+   <text>
+     Python programming language
+   </text>
+  </original_query>
+ </topic>
+ <topic number="19">
+  <query>
+   binary search tree balancing
+  </query>
+  <original_query>
+   <query_id>
+     19
+   </query_id>  <description>How are binary search trees balanced?</description>
+  <narrative>Relevant: pages on binary search trees, AVL, red-black or other self-balancing trees. Not relevant: unrelated tree structures or passing mentions.</narrative>
+
+   <text>
+     binary search tree balancing
+   </text>
+  </original_query>
+ </topic>
+ <topic number="20">
+  <query>
+   Mandelbrot set fractals
+  </query>
+  <original_query>
+   <query_id>
+     20
+   </query_id>  <description>What is the Mandelbrot set and how are fractals generated?</description>
+  <narrative>Relevant: documents on the Mandelbrot set, fractals, or fractal generation. Not relevant: pages that only mention fractal compression in passing.</narrative>
+
+   <text>
+     Mandelbrot set fractals
+   </text>
+  </original_query>
+ </topic>
+ <topic number="21">
+  <query>
+   functional programming languages
+  </query>
+  <original_query>
+   <query_id>
+     21
+   </query_id>  <description>What characterizes functional programming and which languages support it?</description>
+  <narrative>Relevant: documents on functional programming concepts or functional languages (Haskell, Lisp, ML). Not relevant: pages that merely list a lambda feature.</narrative>
+
+   <text>
+     functional programming languages
+   </text>
+  </original_query>
+ </topic>
+ <topic number="22">
+  <query>
+   SQL query language
+  </query>
+  <original_query>
+   <query_id>
+     22
+   </query_id>  <description>What is SQL and how is it used to query databases?</description>
+  <narrative>Relevant: documents on SQL language, standards, or queries. Not relevant: pages on database products that mention SQL only as a side note.</narrative>
+
+   <text>
+     SQL query language
+   </text>
+  </original_query>
+ </topic>
+ <topic number="23">
+  <query>
+   CPU cache memory
+  </query>
+  <original_query>
+   <query_id>
+     23
+   </query_id>  <description>How do CPU caches speed up memory access?</description>
+  <narrative>Relevant: documents on CPU/memory caches, cache coherence, replacement policies. Not relevant: web caches or browser caches unless they discuss cache principles broadly.</narrative>
+
+   <text>
+     CPU cache memory
+   </text>
+  </original_query>
+ </topic>
+ <topic number="24">
+  <query>
+   Huffman coding data compression
+  </query>
+  <original_query>
+   <query_id>
+     24
+   </query_id>  <description>How does Huffman coding compress data?</description>
+  <narrative>Relevant: pages on Huffman coding or lossless compression algorithms. Not relevant: pages on lossy media codecs or passing mentions.</narrative>
+
+   <text>
+     Huffman coding data compression
+   </text>
+  </original_query>
+ </topic>
+ <topic number="25">
+  <query>
+   Lisp dialects history
+  </query>
+  <original_query>
+   <query_id>
+     25
+   </query_id>  <description>Which Lisp dialects exist and how did Lisp develop?</description>
+  <narrative>Relevant: documents on Lisp, its dialects (Scheme, Common Lisp) and history. Not relevant: pages that only mention Lisp in a language list.</narrative>
+
+   <text>
+     Lisp dialects history
+   </text>
+  </original_query>
+ </topic>
+</topics>

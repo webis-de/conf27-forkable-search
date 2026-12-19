@@ -1,0 +1,377 @@
+<topics>
+ <topic number="1">
+  <query>
+   Okapi BM25 ranking function
+  </query>
+  <original_query>
+   <query_id>
+     1
+   </query_id>  <description>How does the BM25 ranking function score documents for a query?</description>
+  <narrative>Relevant: documents explaining BM25 / Okapi weighting, its formula or parameters. Not relevant: pages that only mention BM25 in passing in a list, or disambiguation pages.</narrative>
+
+   <text>
+     Okapi BM25 ranking function
+   </text>
+  </original_query>
+ </topic>
+ <topic number="2">
+  <query>
+   tf-idf term weighting
+  </query>
+  <original_query>
+   <query_id>
+     2
+   </query_id>  <description>How is term frequency–inverse document frequency used to weight terms?</description>
+  <narrative>Relevant: documents that define or explain tf-idf or closely related term weighting. Not relevant: pages merely listing tf-idf among many techniques.</narrative>
+
+   <text>
+     tf-idf term weighting
+   </text>
+  </original_query>
+ </topic>
+ <topic number="3">
+  <query>
+   how does an inverted index work
+  </query>
+  <original_query>
+   <query_id>
+     3
+   </query_id>  <description>What is an inverted index and how is it used to speed up text search?</description>
+  <narrative>Relevant: documents describing inverted indexes or search engine index construction and data structures. Not relevant: book indexes, or database indexing unrelated to text search, and passing mentions.</narrative>
+
+   <text>
+     how does an inverted index work
+   </text>
+  </original_query>
+ </topic>
+ <topic number="4">
+  <query>
+   vector space model cosine similarity
+  </query>
+  <original_query>
+   <query_id>
+     4
+   </query_id>  <description>How are documents and queries represented as vectors and compared with cosine similarity?</description>
+  <narrative>Relevant: documents on the vector space model, cosine similarity, or document-term matrices used for ranking. Not relevant: pages where these are only named in passing.</narrative>
+
+   <text>
+     vector space model cosine similarity
+   </text>
+  </original_query>
+ </topic>
+ <topic number="5">
+  <query>
+   Boolean retrieval model
+  </query>
+  <original_query>
+   <query_id>
+     5
+   </query_id>  <description>What is the Boolean model of retrieval and how do extensions like extended Boolean or fuzzy retrieval relax it?</description>
+  <narrative>Relevant: documents on the Boolean, extended Boolean or fuzzy retrieval models. Not relevant: general search engine pages that merely allow Boolean operators.</narrative>
+
+   <text>
+     Boolean retrieval model
+   </text>
+  </original_query>
+ </topic>
+ <topic number="6">
+  <query>
+   evaluating retrieval effectiveness precision recall
+  </query>
+  <original_query>
+   <query_id>
+     6
+   </query_id>  <description>Which measures are used to evaluate the effectiveness of an information retrieval system?</description>
+  <narrative>Relevant: documents on precision, recall, F-score, nDCG/discounted cumulative gain, or other evaluation measures and search engine evaluation. Not relevant: documents using &quot;precision&quot; in a non-retrieval sense or only mentioning evaluation in passing.</narrative>
+
+   <text>
+     evaluating retrieval effectiveness precision recall
+   </text>
+  </original_query>
+ </topic>
+ <topic number="7">
+  <query>
+   Cranfield experiments and TREC test collections
+  </query>
+  <original_query>
+   <query_id>
+     7
+   </query_id>  <description>How were test collections and evaluation campaigns such as Cranfield and TREC established?</description>
+  <narrative>Relevant: documents about the Cranfield experiments, Cyril Cleverdon, or the Text Retrieval Conference. Not relevant: pages that mention TREC only as a citation.</narrative>
+
+   <text>
+     Cranfield experiments and TREC test collections
+   </text>
+  </original_query>
+ </topic>
+ <topic number="8">
+  <query>
+   relevance feedback and query expansion
+  </query>
+  <original_query>
+   <query_id>
+     8
+   </query_id>  <description>How can a search system improve a query using user feedback or automatic term expansion?</description>
+  <narrative>Relevant: documents about relevance feedback, Rocchio, or query expansion. Not relevant: pages on search suggestion UIs only, or passing mentions.</narrative>
+
+   <text>
+     relevance feedback and query expansion
+   </text>
+  </original_query>
+ </topic>
+ <topic number="9">
+  <query>
+   Who invented stemming algorithms?
+  </query>
+  <original_query>
+   <query_id>
+     9
+   </query_id>  <description>What is stemming, and who developed well-known stemming approaches?</description>
+  <narrative>Relevant: documents about stemming or the people who developed stemmers, and related normalization like stop words. Not relevant: pages not concerned with word-form normalization.</narrative>
+
+   <text>
+     Who invented stemming algorithms?
+   </text>
+  </original_query>
+ </topic>
+ <topic number="10">
+  <query>
+   learning to rank
+  </query>
+  <original_query>
+   <query_id>
+     10
+   </query_id>  <description>How are machine-learning methods used to learn ranking functions for search?</description>
+  <narrative>Relevant: documents on learning to rank, Ranking SVM, or machine-learned ranking. Not relevant: generic machine learning pages without a ranking focus.</narrative>
+
+   <text>
+     learning to rank
+   </text>
+  </original_query>
+ </topic>
+ <topic number="11">
+  <query>
+   PageRank link analysis
+  </query>
+  <original_query>
+   <query_id>
+     11
+   </query_id>  <description>How does PageRank rank web pages using the link structure, and what variants exist?</description>
+  <narrative>Relevant: documents explaining PageRank, CheiRank, TrustRank, or link-based ranking. Not relevant: biographies or company pages that only mention PageRank briefly.</narrative>
+
+   <text>
+     PageRank link analysis
+   </text>
+  </original_query>
+ </topic>
+ <topic number="12">
+  <query>
+   web crawler architecture
+  </query>
+  <original_query>
+   <query_id>
+     12
+   </query_id>  <description>How do web crawlers discover and fetch pages, including focused and distributed crawling?</description>
+  <narrative>Relevant: documents about crawlers, crawl frontiers, focused or distributed crawling, and specific crawlers. Not relevant: pages about robots.txt rules alone or scraping tools for one-off extraction.</narrative>
+
+   <text>
+     web crawler architecture
+   </text>
+  </original_query>
+ </topic>
+ <topic number="13">
+  <query>
+   open source search engine software
+  </query>
+  <original_query>
+   <query_id>
+     13
+   </query_id>  <description>Which open-source libraries or servers can be used to build a search application?</description>
+  <narrative>Relevant: documents describing open-source search software such as Lucene, Solr, Elasticsearch, Terrier, Lemur, Xapian, Nutch. Not relevant: proprietary products only, or lists without description.</narrative>
+
+   <text>
+     open source search engine software
+   </text>
+  </original_query>
+ </topic>
+ <topic number="14">
+  <query>
+   search engine optimization and spam
+  </query>
+  <original_query>
+   <query_id>
+     14
+   </query_id>  <description>How do website owners manipulate search rankings, and how do search engines fight it?</description>
+  <narrative>Relevant: documents on SEO, spamdexing, cloaking, Google bombing, adversarial information retrieval. Not relevant: general advertising pages or e-mail spam unrelated to search rankings.</narrative>
+
+   <text>
+     search engine optimization and spam
+   </text>
+  </original_query>
+ </topic>
+ <topic number="15">
+  <query>
+   metasearch engines
+  </query>
+  <original_query>
+   <query_id>
+     15
+   </query_id>  <description>What are metasearch engines that combine results from multiple search engines?</description>
+  <narrative>Relevant: documents describing metasearch engines or multisearch and examples. Not relevant: single-source search engines.</narrative>
+
+   <text>
+     metasearch engines
+   </text>
+  </original_query>
+ </topic>
+ <topic number="16">
+  <query>
+   music information retrieval
+  </query>
+  <original_query>
+   <query_id>
+     16
+   </query_id>  <description>How can music be searched by content, e.g. by humming or audio fingerprints?</description>
+  <narrative>Relevant: documents on music information retrieval, query by humming, audio search or song recognition. Not relevant: general music history or text-only search.</narrative>
+
+   <text>
+     music information retrieval
+   </text>
+  </original_query>
+ </topic>
+ <topic number="17">
+  <query>
+   content-based image retrieval
+  </query>
+  <original_query>
+   <query_id>
+     17
+   </query_id>  <description>How do systems search for images by visual content or by an example image?</description>
+  <narrative>Relevant: documents on image retrieval, reverse image search, image meta search, visual words. Not relevant: photo organizing software without search, or text-only search.</narrative>
+
+   <text>
+     content-based image retrieval
+   </text>
+  </original_query>
+ </topic>
+ <topic number="18">
+  <query>
+   question answering systems
+  </query>
+  <original_query>
+   <query_id>
+     18
+   </query_id>  <description>How do systems answer natural-language questions directly instead of returning document lists?</description>
+  <narrative>Relevant: documents on question answering, knowledge retrieval, WolframAlpha-like answer engines, natural-language interfaces. Not relevant: pages on conventional keyword search only.</narrative>
+
+   <text>
+     question answering systems
+   </text>
+  </original_query>
+ </topic>
+ <topic number="19">
+  <query>
+   semantic search and entity linking
+  </query>
+  <original_query>
+   <query_id>
+     19
+   </query_id>  <description>How do search systems use meaning, ontologies, or linked entities rather than only keywords?</description>
+  <narrative>Relevant: documents on semantic search, concept search, entity linking, explicit semantic analysis, semantic similarity. Not relevant: pages that only mention the term &quot;semantic&quot; in a product slogan.</narrative>
+
+   <text>
+     semantic search and entity linking
+   </text>
+  </original_query>
+ </topic>
+ <topic number="20">
+  <query>
+   recommender systems collaborative filtering
+  </query>
+  <original_query>
+   <query_id>
+     20
+   </query_id>  <description>How do recommender systems suggest items, and what is the cold-start problem?</description>
+  <narrative>Relevant: documents on recommender systems, collaborative filtering, cold start, location-based recommendation. Not relevant: shopping sites that only show recommendations.</narrative>
+
+   <text>
+     recommender systems collaborative filtering
+   </text>
+  </original_query>
+ </topic>
+ <topic number="21">
+  <query>
+   Karen Spärck Jones and pioneers of information retrieval
+  </query>
+  <original_query>
+   <query_id>
+     21
+   </query_id>  <description>Who were the pioneers of information retrieval and what did they contribute?</description>
+  <narrative>Relevant: biographies of IR pioneers such as Karen Spärck Jones, Gerard Salton, Hans Peter Luhn, Stephen Robertson, W. Bruce Croft. Not relevant: biographies of search-company founders or executives without IR research contributions.</narrative>
+
+   <text>
+     Karen Spärck Jones and pioneers of information retrieval
+   </text>
+  </original_query>
+ </topic>
+ <topic number="22">
+  <query>
+   history of Google and its founders
+  </query>
+  <original_query>
+   <query_id>
+     22
+   </query_id>  <description>How did Google start and develop, and who founded it?</description>
+  <narrative>Relevant: documents on Google&#x27;s history, Larry Page, Sergey Brin, Google products and infrastructure such as crawling or data centers. Not relevant: other search companies unless they discuss Google substantially.</narrative>
+
+   <text>
+     history of Google and its founders
+   </text>
+  </original_query>
+ </topic>
+ <topic number="23">
+  <query>
+   web archiving and the Wayback Machine
+  </query>
+  <original_query>
+   <query_id>
+     23
+   </query_id>  <description>Which organizations preserve websites for the future and how?</description>
+  <narrative>Relevant: documents on web archiving, the Internet Archive, Wayback Machine, IIPC, national web archives. Not relevant: backup of local files or general web history.</narrative>
+
+   <text>
+     web archiving and the Wayback Machine
+   </text>
+  </original_query>
+ </topic>
+ <topic number="24">
+  <query>
+   how people search for information
+  </query>
+  <original_query>
+   <query_id>
+     24
+   </query_id>  <description>How do users behave when seeking information, individually or collaboratively, including exploratory search?</description>
+  <narrative>Relevant: documents on information seeking/behavior, exploratory search, collaborative or social search, human–computer information retrieval, cognitive models. Not relevant: purely technical indexing pages.</narrative>
+
+   <text>
+     how people search for information
+   </text>
+  </original_query>
+ </topic>
+ <topic number="25">
+  <query>
+   enterprise and desktop search products
+  </query>
+  <original_query>
+   <query_id>
+     25
+   </query_id>  <description>What software lets organizations or individuals search their own documents and internal data?</description>
+  <narrative>Relevant: documents on enterprise search, desktop search, search appliances, and specific products. Not relevant: public web search engines and lists with no product description.</narrative>
+
+   <text>
+     enterprise and desktop search products
+   </text>
+  </original_query>
+ </topic>
+</topics>

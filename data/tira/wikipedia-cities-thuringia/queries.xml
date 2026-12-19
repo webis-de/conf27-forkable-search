@@ -1,0 +1,377 @@
+<topics>
+ <topic number="1">
+  <query>
+   Bauhaus Weimar
+  </query>
+  <original_query>
+   <query_id>
+     1
+   </query_id>  <description>Where and how did the Bauhaus movement develop in Weimar?</description>
+  <narrative>Relevant: passages about the Bauhaus school/art movement in Weimar (founding, buildings, people). Not relevant: pages only listing Weimar facts without Bauhaus content or passing mentions.</narrative>
+
+   <text>
+     Bauhaus Weimar
+   </text>
+  </original_query>
+ </topic>
+ <topic number="2">
+  <query>
+   Thomas Müntzer and the Peasants&#x27; War in Mühlhausen
+  </query>
+  <original_query>
+   <query_id>
+     2
+   </query_id>  <description>What role did Thomas Müntzer play in the German Peasants&#x27; War in Thuringian towns?</description>
+  <narrative>Relevant: documents describing Müntzer, the 1525 Peasants&#x27; War and its events in Thuringia. Not relevant: pages that merely list him as a notable person without detail.</narrative>
+
+   <text>
+     Thomas Müntzer and the Peasants&#x27; War in Mühlhausen
+   </text>
+  </original_query>
+ </topic>
+ <topic number="3">
+  <query>
+   Carl Zeiss optics Jena
+  </query>
+  <original_query>
+   <query_id>
+     3
+   </query_id>  <description>How is the city of Jena connected to Carl Zeiss and the optical industry?</description>
+  <narrative>Relevant: documents on Zeiss, Schott or the optical/precision instruments industry in Jena. Not relevant: pages only mentioning Jena&#x27;s university or battle.</narrative>
+
+   <text>
+     Carl Zeiss optics Jena
+   </text>
+  </original_query>
+ </topic>
+ <topic number="4">
+  <query>
+   Wartburg castle history
+  </query>
+  <original_query>
+   <query_id>
+     4
+   </query_id>  <description>What is the history of the Wartburg castle above Eisenach?</description>
+  <narrative>Relevant: documents describing the Wartburg&#x27;s history, buildings, or events held there. Not relevant: pages merely stating a town is near Wartburg or belongs to the Wartburgkreis district.</narrative>
+
+   <text>
+     Wartburg castle history
+   </text>
+  </original_query>
+ </topic>
+ <topic number="5">
+  <query>
+   Martin Luther in Thuringia
+  </query>
+  <original_query>
+   <query_id>
+     5
+   </query_id>  <description>Which Thuringian places are associated with Martin Luther and the Reformation?</description>
+  <narrative>Relevant: documents describing Luther&#x27;s stays, translation of the Bible, or the Reformation in a Thuringian town. Not relevant: passing mentions of Lutheran churches without Luther or Reformation content.</narrative>
+
+   <text>
+     Martin Luther in Thuringia
+   </text>
+  </original_query>
+ </topic>
+ <topic number="6">
+  <query>
+   Johann Sebastian Bach birthplace and family
+  </query>
+  <original_query>
+   <query_id>
+     6
+   </query_id>  <description>Which towns in Thuringia are connected to Johann Sebastian Bach and the Bach family?</description>
+  <narrative>Relevant: documents stating Bach or members of his family lived, worked, or were born in the town. Not relevant: places named &#x27;Bach&#x27; or pages unrelated to the composer.</narrative>
+
+   <text>
+     Johann Sebastian Bach birthplace and family
+   </text>
+  </original_query>
+ </topic>
+ <topic number="7">
+  <query>
+   Goethe and Schiller in Weimar
+  </query>
+  <original_query>
+   <query_id>
+     7
+   </query_id>  <description>What was the role of Goethe and Schiller in Weimar and nearby places?</description>
+  <narrative>Relevant: documents describing Goethe or Schiller living, working or being commemorated in a town. Not relevant: lists of famous people without context.</narrative>
+
+   <text>
+     Goethe and Schiller in Weimar
+   </text>
+  </original_query>
+ </topic>
+ <topic number="8">
+  <query>
+   Mittelbau-Dora concentration camp Nordhausen
+  </query>
+  <original_query>
+   <query_id>
+     8
+   </query_id>  <description>What was the Mittelbau-Dora camp and how did it affect Nordhausen?</description>
+  <narrative>Relevant: documents on the camp, forced labour, V-2 rocket production or bombing of Nordhausen. Not relevant: general Nordhausen history without the camp period.</narrative>
+
+   <text>
+     Mittelbau-Dora concentration camp Nordhausen
+   </text>
+  </original_query>
+ </topic>
+ <topic number="9">
+  <query>
+   Buchenwald concentration camp
+  </query>
+  <original_query>
+   <query_id>
+     9
+   </query_id>  <description>Which documents discuss Buchenwald concentration camp or its victims and consequences?</description>
+  <narrative>Relevant: documents with substantial information about Buchenwald, near Weimar. Not relevant: one-word mentions in lists.</narrative>
+
+   <text>
+     Buchenwald concentration camp
+   </text>
+  </original_query>
+ </topic>
+ <topic number="10">
+  <query>
+   Glassblowing in Lauscha Christmas baubles
+  </query>
+  <original_query>
+   <query_id>
+     10
+   </query_id>  <description>Where is traditional glassblowing and the making of Christmas ornaments located?</description>
+  <narrative>Relevant: documents on glassmaking, glassblowing, Christmas tree decorations. Not relevant: documents only mentioning glass in unrelated contexts like glass buildings.</narrative>
+
+   <text>
+     Glassblowing in Lauscha Christmas baubles
+   </text>
+  </original_query>
+ </topic>
+ <topic number="11">
+  <query>
+   Porcelain manufacturing Thuringia
+  </query>
+  <original_query>
+   <query_id>
+     11
+   </query_id>  <description>Which towns or companies are known for porcelain production in Thuringia?</description>
+  <narrative>Relevant: documents describing porcelain factories or the porcelain industry. Not relevant: mere mentions of porcelain in a list of products.</narrative>
+
+   <text>
+     Porcelain manufacturing Thuringia
+   </text>
+  </original_query>
+ </topic>
+ <topic number="12">
+  <query>
+   Altenburg playing cards Skat
+  </query>
+  <original_query>
+   <query_id>
+     12
+   </query_id>  <description>What is the connection between Altenburg, playing cards and the game of Skat?</description>
+  <narrative>Relevant: documents on playing card manufacturing or Skat in Altenburg. Not relevant: other Altenburg history without cards or Skat.</narrative>
+
+   <text>
+     Altenburg playing cards Skat
+   </text>
+  </original_query>
+ </topic>
+ <topic number="13">
+  <query>
+   Suhl firearms industry
+  </query>
+  <original_query>
+   <query_id>
+     13
+   </query_id>  <description>How did arms and weapon manufacturing shape the city of Suhl?</description>
+  <narrative>Relevant: documents on firearms, hunting weapons or arms production in Suhl or the nearby region. Not relevant: general town descriptions without weapons.</narrative>
+
+   <text>
+     Suhl firearms industry
+   </text>
+  </original_query>
+ </topic>
+ <topic number="14">
+  <query>
+   winter sports Oberhof biathlon
+  </query>
+  <original_query>
+   <query_id>
+     14
+   </query_id>  <description>Which Thuringian places are known for winter sports such as biathlon, skiing or bobsleigh?</description>
+  <narrative>Relevant: documents describing winter sport facilities, events or training centres. Not relevant: towns only noting that skiing is possible nearby without detail.</narrative>
+
+   <text>
+     winter sports Oberhof biathlon
+   </text>
+  </original_query>
+ </topic>
+ <topic number="15">
+  <query>
+   Krämerbrücke Erfurt
+  </query>
+  <original_query>
+   <query_id>
+     15
+   </query_id>  <description>What is the Krämerbrücke and why is it special?</description>
+  <narrative>Relevant: documents describing the Krämerbrücke bridge with its houses in Erfurt. Not relevant: other bridges or generic Erfurt pages with no bridge details.</narrative>
+
+   <text>
+     Krämerbrücke Erfurt
+   </text>
+  </original_query>
+ </topic>
+ <topic number="16">
+  <query>
+   medieval imperial free cities
+  </query>
+  <original_query>
+   <query_id>
+     16
+   </query_id>  <description>Which Thuringian towns were Free Imperial Cities or Hanseatic League members?</description>
+  <narrative>Relevant: documents stating a town was a Free Imperial City or in the Hanseatic League. Not relevant: towns that only had market rights or are merely near such a city.</narrative>
+
+   <text>
+     medieval imperial free cities
+   </text>
+  </original_query>
+ </topic>
+ <topic number="17">
+  <query>
+   Kyffhäuser monument and Barbarossa legend
+  </query>
+  <original_query>
+   <query_id>
+     17
+   </query_id>  <description>What is the Kyffhäuser and which legends and monuments are associated with it?</description>
+  <narrative>Relevant: documents on the Kyffhäuser mountains, monument, Barbarossa legend, and Bad Frankenhausen nearby. Not relevant: pages only listing it as a district name.</narrative>
+
+   <text>
+     Kyffhäuser monument and Barbarossa legend
+   </text>
+  </original_query>
+ </topic>
+ <topic number="18">
+  <query>
+   Bad Frankenhausen Peasants&#x27; War panorama
+  </query>
+  <original_query>
+   <query_id>
+     18
+   </query_id>  <description>What is the panorama painting at Bad Frankenhausen about?</description>
+  <narrative>Relevant: documents on the Panorama museum or the 1525 Battle of Frankenhausen. Not relevant: pages only about the spa or salt works with no battle or panorama.</narrative>
+
+   <text>
+     Bad Frankenhausen Peasants&#x27; War panorama
+   </text>
+  </original_query>
+ </topic>
+ <topic number="19">
+  <query>
+   Napoleonic wars battle of Jena-Auerstedt
+  </query>
+  <original_query>
+   <query_id>
+     19
+   </query_id>  <description>What happened in the 1806 battles of Jena and Auerstedt and in Thuringia during the Napoleonic wars?</description>
+  <narrative>Relevant: documents on the 1806 battles, or the occupation or events in a town during the Napoleonic period. Not relevant: unrelated &#x27;Napoleon&#x27; mentions.</narrative>
+
+   <text>
+     Napoleonic wars battle of Jena-Auerstedt
+   </text>
+  </original_query>
+ </topic>
+ <topic number="20">
+  <query>
+   potash mining and salt mines
+  </query>
+  <original_query>
+   <query_id>
+     20
+   </query_id>  <description>Where in Thuringia is potash or salt mining carried out, and what is its history?</description>
+  <narrative>Relevant: documents about potash, salt mines, or mining sites and consequences. Not relevant: mining of other minerals unless mentioned beside potash or salt.</narrative>
+
+   <text>
+     potash mining and salt mines
+   </text>
+  </original_query>
+ </topic>
+ <topic number="21">
+  <query>
+   Meiningen court theatre
+  </query>
+  <original_query>
+   <query_id>
+     21
+   </query_id>  <description>What is the Meiningen Court Theatre and Meiningen&#x27;s Saxe-Meiningen ducal court culture?</description>
+  <narrative>Relevant: documents about the theatre, its theatre reforms, or the court orchestra in Meiningen. Not relevant: generic Meiningen facts.</narrative>
+
+   <text>
+     Meiningen court theatre
+   </text>
+  </original_query>
+ </topic>
+ <topic number="22">
+  <query>
+   spa towns and health resorts
+  </query>
+  <original_query>
+   <query_id>
+     22
+   </query_id>  <description>Which Thuringian towns are spa towns (Bad ...) with health treatments and thermal springs?</description>
+  <narrative>Relevant: documents describing mineral springs, spa facilities, or health resort status. Not relevant: towns whose names start with Bad but without spa information.</narrative>
+
+   <text>
+     spa towns and health resorts
+   </text>
+  </original_query>
+ </topic>
+ <topic number="23">
+  <query>
+   railway stations and train lines
+  </query>
+  <original_query>
+   <query_id>
+     23
+   </query_id>  <description>What railway stations and rail lines serve Thuringian towns?</description>
+  <narrative>Relevant: documents describing stations, rail lines, or train operators. Not relevant: passing mention that a road or highway passes through.</narrative>
+
+   <text>
+     railway stations and train lines
+   </text>
+  </original_query>
+ </topic>
+ <topic number="24">
+  <query>
+   Which university towns are in Thuringia?
+  </query>
+  <original_query>
+   <query_id>
+     24
+   </query_id>  <description>Which Thuringian towns have universities or colleges, and what do they offer?</description>
+  <narrative>Relevant: documents on universities, technical universities or colleges, schools of higher education. Not relevant: mentions of ordinary primary or secondary schools.</narrative>
+
+   <text>
+     Which university towns are in Thuringia?
+   </text>
+  </original_query>
+ </topic>
+ <topic number="25">
+  <query>
+   Ernestine duchies Saxe-Coburg Saxe-Meiningen history
+  </query>
+  <original_query>
+   <query_id>
+     25
+   </query_id>  <description>How did the Ernestine duchies and their ducal residences shape Thuringian towns?</description>
+  <narrative>Relevant: documents on towns as residences or parts of Saxe-Weimar, Saxe-Meiningen, Saxe-Altenburg, Saxe-Gotha or Saxe-Coburg duchies. Not relevant: pages merely noting the town was part of Saxony or Thuringia.</narrative>
+
+   <text>
+     Ernestine duchies Saxe-Coburg Saxe-Meiningen history
+   </text>
+  </original_query>
+ </topic>
+</topics>
