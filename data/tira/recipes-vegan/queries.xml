@@ -1,0 +1,377 @@
+<topics>
+ <topic number="1">
+  <query>
+   vegan chili with meat substitute
+  </query>
+  <original_query>
+   <query_id>
+     1
+   </query_id>  <description>Hearty chili made vegan, using beans or a meat substitute such as TVP.</description>
+  <narrative>Relevant: chili recipes without meat or dairy, using beans, TVP or veggie crumbles. Not relevant: chili that uses meat, cheese or sour cream as a required ingredient, or non-chili stews and soups.</narrative>
+
+   <text>
+     vegan chili with meat substitute
+   </text>
+  </original_query>
+ </topic>
+ <topic number="2">
+  <query>
+   tofu scramble
+  </query>
+  <original_query>
+   <query_id>
+     2
+   </query_id>  <description>How to make scrambled tofu as an egg replacement for breakfast.</description>
+  <narrative>Relevant: recipes whose main dish is crumbled/scrambled tofu seasoned like eggs. Not relevant: recipes that only use tofu in other dishes (stir fry, desserts) or that include eggs.</narrative>
+
+   <text>
+     tofu scramble
+   </text>
+  </original_query>
+ </topic>
+ <topic number="3">
+  <query>
+   lentil soup
+  </query>
+  <original_query>
+   <query_id>
+     3
+   </query_id>  <description>Recipes for soups whose main ingredient is lentils.</description>
+  <narrative>Relevant: soups with lentils as a central ingredient. Not relevant: lentil salads or sides, soups without lentils, or soups with meat, meat stock or dairy.</narrative>
+
+   <text>
+     lentil soup
+   </text>
+  </original_query>
+ </topic>
+ <topic number="4">
+  <query>
+   easy vegetable curry with coconut milk
+  </query>
+  <original_query>
+   <query_id>
+     4
+   </query_id>  <description>Curry recipes that use coconut milk and vegetables.</description>
+  <narrative>Relevant: vegetable curries with a coconut milk sauce. Not relevant: curries with meat, fish, yogurt or ghee, plain curry powder mentions in unrelated dishes, or curry-flavored dips.</narrative>
+
+   <text>
+     easy vegetable curry with coconut milk
+   </text>
+  </original_query>
+ </topic>
+ <topic number="5">
+  <query>
+   chickpea recipes
+  </query>
+  <original_query>
+   <query_id>
+     5
+   </query_id>  <description>Main dishes or snacks in which chickpeas are the central ingredient.</description>
+  <narrative>Relevant: recipes built around chickpeas (stews, patties, roasted chickpeas, curries). Not relevant: recipes with chickpeas only as a minor garnish, and hummus (covered by another topic).</narrative>
+
+   <text>
+     chickpea recipes
+   </text>
+  </original_query>
+ </topic>
+ <topic number="6">
+  <query>
+   how to bake a cake without eggs
+  </query>
+  <original_query>
+   <query_id>
+     6
+   </query_id>  <description>Egg-free vegan cakes and the egg substitutes they use.</description>
+  <narrative>Relevant: cake or cupcake recipes without eggs or dairy, using substitutes like applesauce, vinegar or flax. Not relevant: cookies, breads, puddings, or cakes that contain eggs, butter or milk.</narrative>
+
+   <text>
+     how to bake a cake without eggs
+   </text>
+  </original_query>
+ </topic>
+ <topic number="7">
+  <query>
+   vegan pancakes
+  </query>
+  <original_query>
+   <query_id>
+     7
+   </query_id>  <description>Pancake or waffle recipes with no eggs or dairy.</description>
+  <narrative>Relevant: pancakes, crepes or waffles made with plant milk and no animal products. Not relevant: other breakfast items, or pancakes with egg, milk or butter.</narrative>
+
+   <text>
+     vegan pancakes
+   </text>
+  </original_query>
+ </topic>
+ <topic number="8">
+  <query>
+   breakfast oatmeal or granola
+  </query>
+  <original_query>
+   <query_id>
+     8
+   </query_id>  <description>Vegan breakfast dishes based on oats or granola.</description>
+  <narrative>Relevant: oatmeal, porridge, granola and oat bars for breakfast. Not relevant: oat cookies or desserts not meant for breakfast, and recipes with honey, milk or yogurt.</narrative>
+
+   <text>
+     breakfast oatmeal or granola
+   </text>
+  </original_query>
+ </topic>
+ <topic number="9">
+  <query>
+   tempeh dishes
+  </query>
+  <original_query>
+   <query_id>
+     9
+   </query_id>  <description>Recipes that cook with tempeh.</description>
+  <narrative>Relevant: recipes where tempeh is a main ingredient. Not relevant: tofu or seitan recipes without tempeh, and recipes mentioning tempeh only in passing.</narrative>
+
+   <text>
+     tempeh dishes
+   </text>
+  </original_query>
+ </topic>
+ <topic number="10">
+  <query>
+   seitan wheat meat
+  </query>
+  <original_query>
+   <query_id>
+     10
+   </query_id>  <description>Making or cooking with seitan as a meat substitute.</description>
+  <narrative>Relevant: recipes that make seitan or use it as the main protein. Not relevant: tofu, tempeh or TVP dishes without seitan.</narrative>
+
+   <text>
+     seitan wheat meat
+   </text>
+  </original_query>
+ </topic>
+ <topic number="11">
+  <query>
+   vegan cheese substitute from cashews or nutritional yeast
+  </query>
+  <original_query>
+   <query_id>
+     11
+   </query_id>  <description>Dairy-free cheese, cheese sauce or cheese-like spreads.</description>
+  <narrative>Relevant: recipes that imitate cheese or cheese sauce using cashews, nutritional yeast or similar. Not relevant: recipes using real cheese, or just listing nutritional yeast as a minor seasoning in other dishes.</narrative>
+
+   <text>
+     vegan cheese substitute from cashews or nutritional yeast
+   </text>
+  </original_query>
+ </topic>
+ <topic number="12">
+  <query>
+   homemade hummus
+  </query>
+  <original_query>
+   <query_id>
+     12
+   </query_id>  <description>Recipes for hummus and similar bean dips.</description>
+  <narrative>Relevant: hummus or chickpea/bean dips and spreads. Not relevant: other dips like guacamole or salsa, and main dishes with chickpeas.</narrative>
+
+   <text>
+     homemade hummus
+   </text>
+  </original_query>
+ </topic>
+ <topic number="13">
+  <query>
+   veggie burgers
+  </query>
+  <original_query>
+   <query_id>
+     13
+   </query_id>  <description>Patties or burgers made without meat.</description>
+  <narrative>Relevant: bean, grain, mushroom or vegetable burger and patty recipes. Not relevant: meatloaf-type dishes, burgers with meat or egg binders, and sandwich fillings that are not patties.</narrative>
+
+   <text>
+     veggie burgers
+   </text>
+  </original_query>
+ </topic>
+ <topic number="14">
+  <query>
+   vegan chocolate dessert
+  </query>
+  <original_query>
+   <query_id>
+     14
+   </query_id>  <description>Chocolate desserts free of animal products.</description>
+  <narrative>Relevant: chocolate cakes, brownies, puddings, mousses and truffles without eggs, dairy or honey. Not relevant: non-chocolate desserts, and chocolate desserts with butter, milk or eggs.</narrative>
+
+   <text>
+     vegan chocolate dessert
+   </text>
+  </original_query>
+ </topic>
+ <topic number="15">
+  <query>
+   vegan cookies
+  </query>
+  <original_query>
+   <query_id>
+     15
+   </query_id>  <description>Cookie recipes with no animal products.</description>
+  <narrative>Relevant: cookie recipes that are egg-free and dairy-free. Not relevant: cakes, bars, brownies, or cookies containing butter, eggs, milk or honey.</narrative>
+
+   <text>
+     vegan cookies
+   </text>
+  </original_query>
+ </topic>
+ <topic number="16">
+  <query>
+   non-dairy ice cream or sorbet
+  </query>
+  <original_query>
+   <query_id>
+     16
+   </query_id>  <description>Frozen desserts made without dairy.</description>
+  <narrative>Relevant: sorbets, fruit ices and non-dairy ice cream recipes. Not relevant: ice cream with cream or eggs, and frozen drinks or smoothies.</narrative>
+
+   <text>
+     non-dairy ice cream or sorbet
+   </text>
+  </original_query>
+ </topic>
+ <topic number="17">
+  <query>
+   smoothie with plant milk
+  </query>
+  <original_query>
+   <query_id>
+     17
+   </query_id>  <description>Smoothies and shakes made with non-dairy milk.</description>
+  <narrative>Relevant: smoothie or shake recipes using soy, almond, rice or other plant milk or fruit juice. Not relevant: smoothies with yogurt, milk or honey, and hot beverages.</narrative>
+
+   <text>
+     smoothie with plant milk
+   </text>
+  </original_query>
+ </topic>
+ <topic number="18">
+  <query>
+   stir fry with tofu and vegetables
+  </query>
+  <original_query>
+   <query_id>
+     18
+   </query_id>  <description>Quick wok dishes with tofu.</description>
+  <narrative>Relevant: stir-fries using tofu with vegetables. Not relevant: stir-fries without tofu, stir-fries with meat, fish or oyster sauce, and tofu baked dishes.</narrative>
+
+   <text>
+     stir fry with tofu and vegetables
+   </text>
+  </original_query>
+ </topic>
+ <topic number="19">
+  <query>
+   high protein vegan meals
+  </query>
+  <original_query>
+   <query_id>
+     19
+   </query_id>  <description>Meals offering a lot of plant protein.</description>
+  <narrative>Relevant: dishes built on protein-rich ingredients such as beans, lentils, tofu, tempeh, seitan or quinoa, intended as a filling main dish. Not relevant: sweets, drinks, light sides and dishes with meat or dairy protein.</narrative>
+
+   <text>
+     high protein vegan meals
+   </text>
+  </original_query>
+ </topic>
+ <topic number="20">
+  <query>
+   quinoa salad or main dish
+  </query>
+  <original_query>
+   <query_id>
+     20
+   </query_id>  <description>Recipes featuring quinoa.</description>
+  <narrative>Relevant: recipes in which quinoa is a key ingredient. Not relevant: recipes with other grains only, and recipes with feta, chicken or other animal products.</narrative>
+
+   <text>
+     quinoa salad or main dish
+   </text>
+  </original_query>
+ </topic>
+ <topic number="21">
+  <query>
+   vegan mayonnaise or creamy sauce
+  </query>
+  <original_query>
+   <query_id>
+     21
+   </query_id>  <description>Dairy- and egg-free mayonnaise, creamy dressings and sauces.</description>
+  <narrative>Relevant: vegan mayo, cream sauces and creamy dressings made from tofu, nuts or plant milk. Not relevant: vinaigrettes, sauces using dairy or eggs, and tomato-based sauces.</narrative>
+
+   <text>
+     vegan mayonnaise or creamy sauce
+   </text>
+  </original_query>
+ </topic>
+ <topic number="22">
+  <query>
+   mushroom gravy
+  </query>
+  <original_query>
+   <query_id>
+     22
+   </query_id>  <description>Gravy or savory sauces without meat stock.</description>
+  <narrative>Relevant: vegan gravies, especially mushroom-based, for pouring over dishes. Not relevant: gravies with meat drippings or butter, and sweet sauces.</narrative>
+
+   <text>
+     mushroom gravy
+   </text>
+  </original_query>
+ </topic>
+ <topic number="23">
+  <query>
+   quick vegan dinner in 30 minutes
+  </query>
+  <original_query>
+   <query_id>
+     23
+   </query_id>  <description>Fast weeknight vegan main dishes.</description>
+  <narrative>Relevant: main-dish recipes that take about 30 minutes or less total. Not relevant: long-cooking dishes, desserts, snacks and sides.</narrative>
+
+   <text>
+     quick vegan dinner in 30 minutes
+   </text>
+  </original_query>
+ </topic>
+ <topic number="24">
+  <query>
+   vegan pasta dish
+  </query>
+  <original_query>
+   <query_id>
+     24
+   </query_id>  <description>Pasta main dishes without animal products.</description>
+  <narrative>Relevant: pasta recipes with vegetable or plant-based sauces and no cheese, egg pasta or meat. Not relevant: pasta salads with cheese or dairy, and non-pasta noodle soups.</narrative>
+
+   <text>
+     vegan pasta dish
+   </text>
+  </original_query>
+ </topic>
+ <topic number="25">
+  <query>
+   creamy vegetable soup without cream
+  </query>
+  <original_query>
+   <query_id>
+     25
+   </query_id>  <description>Blended or creamy vegetable soups made dairy-free.</description>
+  <narrative>Relevant: vegetable soups (pureed, bisque or chowder style) that are creamy thanks to vegetables, potatoes, nuts or plant milk. Not relevant: lentil or bean soups, soups with cream, milk, butter or meat stock, and cold soups or stews.</narrative>
+
+   <text>
+     creamy vegetable soup without cream
+   </text>
+  </original_query>
+ </topic>
+</topics>

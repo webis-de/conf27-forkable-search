@@ -1,0 +1,377 @@
+<topics>
+ <topic number="1">
+  <query>
+   low fat chicken dinner
+  </query>
+  <original_query>
+   <query_id>
+     1
+   </query_id>  <description>Low-fat chicken main dishes.</description>
+  <narrative>Relevant: chicken main dish recipes that are explicitly low in fat (lean, skinless, little oil, low-fat tag). Not relevant: chicken recipes with heavy cream, butter, frying or lots of cheese, and chicken soups or salads that are not main dishes.</narrative>
+
+   <text>
+     low fat chicken dinner
+   </text>
+  </original_query>
+ </topic>
+ <topic number="2">
+  <query>
+   low sodium soup
+  </query>
+  <original_query>
+   <query_id>
+     2
+   </query_id>  <description>Soups that are low in sodium.</description>
+  <narrative>Relevant: soup or stew recipes made without salty ingredients, using salt-free or low-sodium broth or tagged low-sodium. Not relevant: soups relying on canned broth, bouillon, soy sauce or cured meats, and non-soup dishes.</narrative>
+
+   <text>
+     low sodium soup
+   </text>
+  </original_query>
+ </topic>
+ <topic number="3">
+  <query>
+   high protein vegetarian meals
+  </query>
+  <original_query>
+   <query_id>
+     3
+   </query_id>  <description>Vegetarian main dishes rich in protein.</description>
+  <narrative>Relevant: meatless main dishes built around beans, lentils, tofu, eggs, quinoa or dairy protein. Not relevant: meat or fish dishes, vegetarian sides or desserts with little protein, and recipes mentioning protein only in passing.</narrative>
+
+   <text>
+     high protein vegetarian meals
+   </text>
+  </original_query>
+ </topic>
+ <topic number="4">
+  <query>
+   high fiber breakfast
+  </query>
+  <original_query>
+   <query_id>
+     4
+   </query_id>  <description>Breakfast recipes with lots of fiber.</description>
+  <narrative>Relevant: breakfast dishes based on whole grains, bran, oats, flax, fruit or beans. Not relevant: breakfasts from refined flour or white bread, and lunch or dinner dishes.</narrative>
+
+   <text>
+     high fiber breakfast
+   </text>
+  </original_query>
+ </topic>
+ <topic number="5">
+  <query>
+   spinach salad
+  </query>
+  <original_query>
+   <query_id>
+     5
+   </query_id>  <description>Salads with spinach as a main ingredient.</description>
+  <narrative>Relevant: salad recipes where spinach is a main component. Not relevant: cooked spinach side dishes, dips, casseroles, and salads where spinach is only an optional garnish.</narrative>
+
+   <text>
+     spinach salad
+   </text>
+  </original_query>
+ </topic>
+ <topic number="6">
+  <query>
+   healthy snacks for kids
+  </query>
+  <original_query>
+   <query_id>
+     6
+   </query_id>  <description>Nutritious snacks that children will eat.</description>
+  <narrative>Relevant: snack recipes designed to be kid-friendly and wholesome (fruit, yogurt, whole grains, veggies). Not relevant: desserts heavy in sugar, snacks for adults only, and full meals.</narrative>
+
+   <text>
+     healthy snacks for kids
+   </text>
+  </original_query>
+ </topic>
+ <topic number="7">
+  <query>
+   oatmeal breakfast recipes
+  </query>
+  <original_query>
+   <query_id>
+     7
+   </query_id>  <description>Ways to prepare oatmeal or oats for breakfast.</description>
+  <narrative>Relevant: breakfast recipes whose main ingredient is oats (porridge, baked oatmeal, overnight oats). Not relevant: oatmeal cookies, oat-based desserts, and recipes where oats are a minor ingredient.</narrative>
+
+   <text>
+     oatmeal breakfast recipes
+   </text>
+  </original_query>
+ </topic>
+ <topic number="8">
+  <query>
+   diabetic friendly dessert
+  </query>
+  <original_query>
+   <query_id>
+     8
+   </query_id>  <description>Desserts suitable for people with diabetes.</description>
+  <narrative>Relevant: dessert recipes explicitly low in sugar or described as diabetic-friendly or sugar-free. Not relevant: ordinary sugar-rich desserts, and savory dishes.</narrative>
+
+   <text>
+     diabetic friendly dessert
+   </text>
+  </original_query>
+ </topic>
+ <topic number="9">
+  <query>
+   gluten free baking
+  </query>
+  <original_query>
+   <query_id>
+     9
+   </query_id>  <description>Baked goods without gluten.</description>
+  <narrative>Relevant: breads, muffins, cakes or cookies made gluten-free or using gluten-free flours. Not relevant: baked goods with wheat flour, and non-baked gluten-free dishes.</narrative>
+
+   <text>
+     gluten free baking
+   </text>
+  </original_query>
+ </topic>
+ <topic number="10">
+  <query>
+   quinoa recipes
+  </query>
+  <original_query>
+   <query_id>
+     10
+   </query_id>  <description>Dishes using quinoa.</description>
+  <narrative>Relevant: recipes in which quinoa is a main ingredient. Not relevant: recipes that only list quinoa as an optional substitute.</narrative>
+
+   <text>
+     quinoa recipes
+   </text>
+  </original_query>
+ </topic>
+ <topic number="11">
+  <query>
+   lentil dishes
+  </query>
+  <original_query>
+   <query_id>
+     11
+   </query_id>  <description>Recipes cooked with lentils.</description>
+  <narrative>Relevant: soups, stews, salads or mains where lentils are a main ingredient. Not relevant: recipes with lentils only as optional or minor ingredient.</narrative>
+
+   <text>
+     lentil dishes
+   </text>
+  </original_query>
+ </topic>
+ <topic number="12">
+  <query>
+   healthy fruit smoothie
+  </query>
+  <original_query>
+   <query_id>
+     12
+   </query_id>  <description>Smoothie recipes made with fruit.</description>
+  <narrative>Relevant: blended fruit drinks, with or without yogurt or milk. Not relevant: milkshakes with ice cream, alcoholic drinks, and fruit salads or desserts.</narrative>
+
+   <text>
+     healthy fruit smoothie
+   </text>
+  </original_query>
+ </topic>
+ <topic number="13">
+  <query>
+   baked salmon
+  </query>
+  <original_query>
+   <query_id>
+     13
+   </query_id>  <description>How to cook salmon in a healthy way.</description>
+  <narrative>Relevant: recipes where salmon fillets or steaks are the main ingredient, baked, broiled, grilled or poached. Not relevant: recipes with salmon only as a minor ingredient, and other fish.</narrative>
+
+   <text>
+     baked salmon
+   </text>
+  </original_query>
+ </topic>
+ <topic number="14">
+  <query>
+   what can I make with zucchini?
+  </query>
+  <original_query>
+   <query_id>
+     14
+   </query_id>  <description>Recipes that make good use of zucchini.</description>
+  <narrative>Relevant: recipes where zucchini is a main ingredient (breads, casseroles, sautes, noodles). Not relevant: recipes mentioning zucchini only as optional garnish.</narrative>
+
+   <text>
+     what can I make with zucchini?
+   </text>
+  </original_query>
+ </topic>
+ <topic number="15">
+  <query>
+   black bean dishes
+  </query>
+  <original_query>
+   <query_id>
+     15
+   </query_id>  <description>Meals centered on black beans.</description>
+  <narrative>Relevant: recipes where black beans are a main ingredient (soups, salads, burgers, tacos). Not relevant: recipes with a small amount of black beans as optional addition.</narrative>
+
+   <text>
+     black bean dishes
+   </text>
+  </original_query>
+ </topic>
+ <topic number="16">
+  <query>
+   sweet potato side dish
+  </query>
+  <original_query>
+   <query_id>
+     16
+   </query_id>  <description>Healthy sweet potato recipes.</description>
+  <narrative>Relevant: recipes where sweet potato is the main ingredient, as side dish or main. Not relevant: sweet potato pies and candied dishes rich in sugar or marshmallows, and recipes with a minor amount.</narrative>
+
+   <text>
+     sweet potato side dish
+   </text>
+  </original_query>
+ </topic>
+ <topic number="17">
+  <query>
+   healthy muffins with whole wheat
+  </query>
+  <original_query>
+   <query_id>
+     17
+   </query_id>  <description>Muffins made with whole wheat flour.</description>
+  <narrative>Relevant: muffin recipes using whole wheat flour, often with reduced fat or sugar. Not relevant: muffins made only with white flour, and other baked goods like cakes or bread.</narrative>
+
+   <text>
+     healthy muffins with whole wheat
+   </text>
+  </original_query>
+ </topic>
+ <topic number="18">
+  <query>
+   low calorie dessert
+  </query>
+  <original_query>
+   <query_id>
+     18
+   </query_id>  <description>Dessert recipes that are low in calories.</description>
+  <narrative>Relevant: desserts described as low-calorie or light, using fruit, yogurt or low-fat ingredients. Not relevant: rich desserts with cream, butter and lots of sugar, and savory dishes.</narrative>
+
+   <text>
+     low calorie dessert
+   </text>
+  </original_query>
+ </topic>
+ <topic number="19">
+  <query>
+   healthy dip with yogurt
+  </query>
+  <original_query>
+   <query_id>
+     19
+   </query_id>  <description>Dips and spreads with yogurt.</description>
+  <narrative>Relevant: dip, dressing or spread recipes whose base is yogurt. Not relevant: yogurt desserts, smoothies, and dips with only a spoonful of yogurt.</narrative>
+
+   <text>
+     healthy dip with yogurt
+   </text>
+  </original_query>
+ </topic>
+ <topic number="20">
+  <query>
+   chickpea recipes
+  </query>
+  <original_query>
+   <query_id>
+     20
+   </query_id>  <description>Dishes made with chickpeas or garbanzo beans.</description>
+  <narrative>Relevant: recipes with chickpeas as main ingredient, including hummus, salads and curries. Not relevant: recipes with chickpeas as a minor addition.</narrative>
+
+   <text>
+     chickpea recipes
+   </text>
+  </original_query>
+ </topic>
+ <topic number="21">
+  <query>
+   low carb dinner
+  </query>
+  <original_query>
+   <query_id>
+     21
+   </query_id>  <description>Dinners with few carbohydrates.</description>
+  <narrative>Relevant: dinner main dishes that are explicitly low-carb or contain no pasta, rice, potatoes or bread. Not relevant: pasta, rice or potato based mains, and desserts or breakfasts.</narrative>
+
+   <text>
+     low carb dinner
+   </text>
+  </original_query>
+ </topic>
+ <topic number="22">
+  <query>
+   lean turkey recipes
+  </query>
+  <original_query>
+   <query_id>
+     22
+   </query_id>  <description>Cooking with ground or sliced turkey.</description>
+  <narrative>Relevant: recipes with turkey as main ingredient used as a lean meat. Not relevant: holiday whole roast turkey with heavy stuffing, and recipes with turkey only as an option.</narrative>
+
+   <text>
+     lean turkey recipes
+   </text>
+  </original_query>
+ </topic>
+ <topic number="23">
+  <query>
+   tofu stir fry
+  </query>
+  <original_query>
+   <query_id>
+     23
+   </query_id>  <description>Stir fry meals with tofu.</description>
+  <narrative>Relevant: stir-fry or sauteed dishes with tofu as a main ingredient. Not relevant: tofu desserts or smoothies, and stir-fries without tofu.</narrative>
+
+   <text>
+     tofu stir fry
+   </text>
+  </original_query>
+ </topic>
+ <topic number="24">
+  <query>
+   cauliflower as a substitute
+  </query>
+  <original_query>
+   <query_id>
+     24
+   </query_id>  <description>Recipes using cauliflower in place of higher-carb or heavy ingredients.</description>
+  <narrative>Relevant: recipes where cauliflower replaces potatoes, rice, flour or cream (mash, rice, pizza crust, creamy soup). Not relevant: plain cauliflower sides with no substitution idea, and recipes mentioning cauliflower only in passing.</narrative>
+
+   <text>
+     cauliflower as a substitute
+   </text>
+  </original_query>
+ </topic>
+ <topic number="25">
+  <query>
+   light salad dressing
+  </query>
+  <original_query>
+   <query_id>
+     25
+   </query_id>  <description>Low-fat or low-calorie dressings for salads.</description>
+  <narrative>Relevant: salad dressing or vinaigrette recipes that are light, low-fat or oil-reduced. Not relevant: salads themselves, marinades, creamy dressings made with lots of mayonnaise or oil, and dips.</narrative>
+
+   <text>
+     light salad dressing
+   </text>
+  </original_query>
+ </topic>
+</topics>

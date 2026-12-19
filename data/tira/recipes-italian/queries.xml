@@ -1,0 +1,377 @@
+<topics>
+ <topic number="1">
+  <query>
+   lasagna with meat sauce
+  </query>
+  <original_query>
+   <query_id>
+     1
+   </query_id>  <description>Recipes for classic baked lasagna layered with a meat sauce.</description>
+  <narrative>Relevant: recipes for baked lasagna (beef, sausage or turkey) with layered noodles and meat sauce. Not relevant: lasagna-inspired dishes that are not layered lasagna (soups, casseroles with other pasta unless clearly lasagna-style), vegetarian-only lasagna without meat, or recipes that only mention lasagna as a side or serving suggestion.</narrative>
+
+   <text>
+     lasagna with meat sauce
+   </text>
+  </original_query>
+ </topic>
+ <topic number="2">
+  <query>
+   creamy mushroom risotto
+  </query>
+  <original_query>
+   <query_id>
+     2
+   </query_id>  <description>How to cook risotto with mushrooms.</description>
+  <narrative>Relevant: risotto recipes with mushrooms as a main ingredient, made with arborio or similar rice cooked by gradual addition of stock. Not relevant: risottos without mushrooms, rice pilafs, baked rice casseroles, or recipes that only use risotto as a side note.</narrative>
+
+   <text>
+     creamy mushroom risotto
+   </text>
+  </original_query>
+ </topic>
+ <topic number="3">
+  <query>
+   homemade pizza dough
+  </query>
+  <original_query>
+   <query_id>
+     3
+   </query_id>  <description>Recipes for making pizza dough or crust from scratch.</description>
+  <narrative>Relevant: recipes whose main content is a pizza dough or crust (including bread machine versions). Not relevant: recipes for toppings or finished pizzas that use store-bought crust, calzones, focaccia or other breads, and pizza-flavored dips.</narrative>
+
+   <text>
+     homemade pizza dough
+   </text>
+  </original_query>
+ </topic>
+ <topic number="4">
+  <query>
+   spaghetti carbonara
+  </query>
+  <original_query>
+   <query_id>
+     4
+   </query_id>  <description>Recipes for pasta carbonara with eggs and bacon, pancetta or similar.</description>
+  <narrative>Relevant: carbonara recipes (spaghetti or other pasta) with egg-based sauce and cured pork. Not relevant: other cream or cheese pasta sauces without the carbonara concept, and carbonara mentioned only in passing.</narrative>
+
+   <text>
+     spaghetti carbonara
+   </text>
+  </original_query>
+ </topic>
+ <topic number="5">
+  <query>
+   basic marinara sauce from scratch
+  </query>
+  <original_query>
+   <query_id>
+     5
+   </query_id>  <description>Tomato-based pasta sauce recipes made from scratch, such as marinara or pomodoro.</description>
+  <narrative>Relevant: recipes whose main product is a tomato sauce for pasta, made from tomatoes (fresh or canned). Not relevant: meat sauces as the main focus, Alfredo or white sauces, dishes that merely use a jar of sauce, and pizza sauces.</narrative>
+
+   <text>
+     basic marinara sauce from scratch
+   </text>
+  </original_query>
+ </topic>
+ <topic number="6">
+  <query>
+   chicken parmesan
+  </query>
+  <original_query>
+   <query_id>
+     6
+   </query_id>  <description>Breaded chicken cutlets topped with tomato sauce and cheese.</description>
+  <narrative>Relevant: chicken parmesan or parmigiana recipes. Not relevant: eggplant or veal parmesan, chicken dishes without breading and sauce and melted cheese, and recipes using parmesan only as a garnish.</narrative>
+
+   <text>
+     chicken parmesan
+   </text>
+  </original_query>
+ </topic>
+ <topic number="7">
+  <query>
+   tiramisu
+  </query>
+  <original_query>
+   <query_id>
+     7
+   </query_id>  <description>Recipes for tiramisu, the coffee and mascarpone dessert.</description>
+  <narrative>Relevant: tiramisu recipes including variations (e.g. lighter or boozy versions). Not relevant: other Italian desserts, generic coffee cakes, and mascarpone recipes that are not tiramisu.</narrative>
+
+   <text>
+     tiramisu
+   </text>
+  </original_query>
+ </topic>
+ <topic number="8">
+  <query>
+   biscotti and Italian cookies
+  </query>
+  <original_query>
+   <query_id>
+     8
+   </query_id>  <description>Italian cookie recipes such as biscotti, amaretti or pizzelle.</description>
+  <narrative>Relevant: recipes for Italian-style cookies and twice-baked biscotti. Not relevant: cakes, pies, puddings, American cookies without an Italian character, and non-sweet crackers.</narrative>
+
+   <text>
+     biscotti and Italian cookies
+   </text>
+  </original_query>
+ </topic>
+ <topic number="9">
+  <query>
+   bruschetta appetizer
+  </query>
+  <original_query>
+   <query_id>
+     9
+   </query_id>  <description>Antipasto recipes served on toasted bread, such as bruschetta or crostini.</description>
+  <narrative>Relevant: bruschetta, crostini and similar toasted-bread antipasti with toppings. Not relevant: dips served with chips, full sandwiches or pizzas, main course dishes, and salads that only contain bread croutons.</narrative>
+
+   <text>
+     bruschetta appetizer
+   </text>
+  </original_query>
+ </topic>
+ <topic number="10">
+  <query>
+   Italian wedding soup
+  </query>
+  <original_query>
+   <query_id>
+     10
+   </query_id>  <description>Soup with small meatballs and greens, or other classic Italian soups.</description>
+  <narrative>Relevant: Italian wedding soup, minestrone, and other traditional Italian soups with a full recipe. Not relevant: soups of other cuisines, pasta dishes with sauce only, and stews that are not soups.</narrative>
+
+   <text>
+     Italian wedding soup
+   </text>
+  </original_query>
+ </topic>
+ <topic number="11">
+  <query>
+   homemade gnocchi
+  </query>
+  <original_query>
+   <query_id>
+     11
+   </query_id>  <description>How to make potato or ricotta gnocchi dumplings.</description>
+  <narrative>Relevant: recipes for making gnocchi (potato, ricotta, semolina) and sauces explicitly built around gnocchi. Not relevant: other pasta types, matzo or bread dumplings, and recipes using gnocchi only as an optional alternative.</narrative>
+
+   <text>
+     homemade gnocchi
+   </text>
+  </original_query>
+ </topic>
+ <topic number="12">
+  <query>
+   pesto sauce with basil
+  </query>
+  <original_query>
+   <query_id>
+     12
+   </query_id>  <description>Recipes for pesto or pasta dishes built around pesto.</description>
+  <narrative>Relevant: pesto recipes (basil or other herb or nut variants) and pasta dishes where pesto is the defining sauce. Not relevant: tomato sauces, dishes that only use pesto as a minor spread, and pesto-free herb dressings.</narrative>
+
+   <text>
+     pesto sauce with basil
+   </text>
+  </original_query>
+ </topic>
+ <topic number="13">
+  <query>
+   fettuccine alfredo
+  </query>
+  <original_query>
+   <query_id>
+     13
+   </query_id>  <description>Creamy butter, cream and Parmesan pasta sauces.</description>
+  <narrative>Relevant: Alfredo sauce and fettuccine Alfredo recipes, including lighter versions and with added chicken or shrimp. Not relevant: tomato-based cream sauces, carbonara, and baked pasta casseroles that merely contain cream.</narrative>
+
+   <text>
+     fettuccine alfredo
+   </text>
+  </original_query>
+ </topic>
+ <topic number="14">
+  <query>
+   eggplant parmigiana
+  </query>
+  <original_query>
+   <query_id>
+     14
+   </query_id>  <description>Baked layered eggplant with tomato sauce and cheese.</description>
+  <narrative>Relevant: eggplant parmesan/parmigiana or melanzane recipes. Not relevant: chicken or veal parmesan, other eggplant dishes (dips, ratatouille), and generic baked vegetables.</narrative>
+
+   <text>
+     eggplant parmigiana
+   </text>
+  </original_query>
+ </topic>
+ <topic number="15">
+  <query>
+   Italian meatballs
+  </query>
+  <original_query>
+   <query_id>
+     15
+   </query_id>  <description>How to make meatballs, with or without sauce.</description>
+  <narrative>Relevant: recipes whose main subject is Italian-style meatballs (beef, pork, turkey), including baked and simmered ones. Not relevant: meatloaf, burgers, sausage dishes, and spaghetti recipes that only reference meatballs in passing.</narrative>
+
+   <text>
+     Italian meatballs
+   </text>
+  </original_query>
+ </topic>
+ <topic number="16">
+  <query>
+   easy weeknight pasta in 30 minutes
+  </query>
+  <original_query>
+   <query_id>
+     16
+   </query_id>  <description>Quick pasta dinners that can be prepared in about 30 minutes or less.</description>
+  <narrative>Relevant: pasta main dishes with a stated total time of about 30 minutes or less. Not relevant: pasta dishes that take an hour or more, slow-cooker recipes, baked casseroles with long baking times, and non-pasta quick dishes.</narrative>
+
+   <text>
+     easy weeknight pasta in 30 minutes
+   </text>
+  </original_query>
+ </topic>
+ <topic number="17">
+  <query>
+   vegetarian pasta without meat
+  </query>
+  <original_query>
+   <query_id>
+     17
+   </query_id>  <description>Meatless pasta main dishes suitable for vegetarians.</description>
+  <narrative>Relevant: pasta main dishes without meat, poultry, fish or meat-based stock (cheese and eggs are fine). Not relevant: pasta with bacon, sausage, chicken, seafood or anchovies, and meatless dishes that are not pasta.</narrative>
+
+   <text>
+     vegetarian pasta without meat
+   </text>
+  </original_query>
+ </topic>
+ <topic number="18">
+  <query>
+   seafood pasta shrimp or clams
+  </query>
+  <original_query>
+   <query_id>
+     18
+   </query_id>  <description>Pasta dishes featuring shrimp, clams, mussels or other seafood.</description>
+  <narrative>Relevant: pasta recipes where seafood is a main ingredient (e.g. linguine with clam sauce, shrimp scampi pasta). Not relevant: seafood dishes without pasta, pasta with only a trace of anchovy for flavor, and tuna casseroles with canned soup.</narrative>
+
+   <text>
+     seafood pasta shrimp or clams
+   </text>
+  </original_query>
+ </topic>
+ <topic number="19">
+  <query>
+   slow cooker Italian chicken
+  </query>
+  <original_query>
+   <query_id>
+     19
+   </query_id>  <description>Italian-style chicken dishes cooked in a crock pot.</description>
+  <narrative>Relevant: chicken recipes prepared in a slow cooker or crock pot with Italian flavors. Not relevant: chicken recipes cooked on the stove or in the oven, and slow cooker recipes with other meats only.</narrative>
+
+   <text>
+     slow cooker Italian chicken
+   </text>
+  </original_query>
+ </topic>
+ <topic number="20">
+  <query>
+   focaccia bread
+  </query>
+  <original_query>
+   <query_id>
+     20
+   </query_id>  <description>Recipes for focaccia and other Italian breads.</description>
+  <narrative>Relevant: focaccia, ciabatta and similar Italian bread recipes made from dough. Not relevant: pizza recipes, garlic bread made from a store-bought loaf, and breadcrumb or stuffing recipes.</narrative>
+
+   <text>
+     focaccia bread
+   </text>
+  </original_query>
+ </topic>
+ <topic number="21">
+  <query>
+   what to make with ricotta cheese
+  </query>
+  <original_query>
+   <query_id>
+     21
+   </query_id>  <description>Recipes in which ricotta is a main ingredient.</description>
+  <narrative>Relevant: dishes (savory or sweet) where ricotta is a central ingredient, e.g. stuffed shells, ricotta pie, ricotta gnocchi. Not relevant: recipes listing ricotta only as a small optional topping or substitution.</narrative>
+
+   <text>
+     what to make with ricotta cheese
+   </text>
+  </original_query>
+ </topic>
+ <topic number="22">
+  <query>
+   polenta recipes
+  </query>
+  <original_query>
+   <query_id>
+     22
+   </query_id>  <description>Dishes made from cornmeal polenta, creamy or baked.</description>
+  <narrative>Relevant: recipes whose main component is polenta (creamy, fried, baked, with toppings). Not relevant: American cornbread or corn muffins, grits recipes without polenta, and mentions of polenta only as a serving suggestion.</narrative>
+
+   <text>
+     polenta recipes
+   </text>
+  </original_query>
+ </topic>
+ <topic number="23">
+  <query>
+   Italian sausage and peppers
+  </query>
+  <original_query>
+   <query_id>
+     23
+   </query_id>  <description>Dishes that combine Italian sausage with bell peppers and onions.</description>
+  <narrative>Relevant: recipes with Italian sausage and peppers as main ingredients (skillet, sandwiches, baked, pasta). Not relevant: sausage recipes without peppers, pepper dishes without sausage, and pizza with sausage toppings.</narrative>
+
+   <text>
+     Italian sausage and peppers
+   </text>
+  </original_query>
+ </topic>
+ <topic number="24">
+  <query>
+   panna cotta or gelato dessert
+  </query>
+  <original_query>
+   <query_id>
+     24
+   </query_id>  <description>Chilled Italian desserts such as panna cotta, gelato, semifreddo or granita.</description>
+  <narrative>Relevant: panna cotta, gelato, semifreddo, granita and spumoni-type recipes. Not relevant: baked desserts, tiramisu, cookies, and generic ice cream cakes without an Italian concept.</narrative>
+
+   <text>
+     panna cotta or gelato dessert
+   </text>
+  </original_query>
+ </topic>
+ <topic number="25">
+  <query>
+   baked ziti or stuffed shells casserole
+  </query>
+  <original_query>
+   <query_id>
+     25
+   </query_id>  <description>Baked pasta dishes with cheese and tomato sauce, such as baked ziti, manicotti or stuffed shells.</description>
+  <narrative>Relevant: oven-baked pasta casseroles of ziti, penne, manicotti or stuffed shells with cheese and sauce. Not relevant: lasagna, stovetop pasta, and soup-based tuna or chicken noodle casseroles.</narrative>
+
+   <text>
+     baked ziti or stuffed shells casserole
+   </text>
+  </original_query>
+ </topic>
+</topics>

@@ -1,0 +1,377 @@
+<topics>
+ <topic number="1">
+  <query>
+   How can I make banana bread?
+  </query>
+  <original_query>
+   <query_id>
+     1
+   </query_id>  <description>Recipes for banana bread (loaf or muffins based on banana bread batter) using ripe bananas.</description>
+  <narrative>Relevant: banana bread recipes whose main component is banana baked into bread/loaf. Not relevant: recipes that merely include a banana as minor ingredient (smoothies, fruit salads), or other quick breads without banana.</narrative>
+
+   <text>
+     How can I make banana bread?
+   </text>
+  </original_query>
+ </topic>
+ <topic number="2">
+  <query>
+   slow cooker pulled pork
+  </query>
+  <original_query>
+   <query_id>
+     2
+   </query_id>  <description>Pulled or shredded pork cooked in a slow cooker/crock pot.</description>
+  <narrative>Relevant: slow-cooker/crock-pot pork shoulder or butt recipes that end shredded or pulled. Not relevant: oven or grill pork roasts, pork chops, or slow-cooker recipes with other meats.</narrative>
+
+   <text>
+     slow cooker pulled pork
+   </text>
+  </original_query>
+ </topic>
+ <topic number="3">
+  <query>
+   gluten free dessert
+  </query>
+  <original_query>
+   <query_id>
+     3
+   </query_id>  <description>Desserts that contain no gluten ingredients.</description>
+  <narrative>Relevant: desserts whose ingredients are free of wheat flour, barley, rye and similar gluten sources (or use gluten-free flour). Not relevant: desserts containing regular flour, cookie crumbs, or graham crackers, even if tagged gluten-free; savory dishes.</narrative>
+
+   <text>
+     gluten free dessert
+   </text>
+  </original_query>
+ </topic>
+ <topic number="4">
+  <query>
+   hearty vegan main course
+  </query>
+  <original_query>
+   <query_id>
+     4
+   </query_id>  <description>Vegan dinner main dishes that contain no animal products.</description>
+  <narrative>Relevant: main dishes with no meat, fish, dairy, eggs or honey. Not relevant: vegetarian dishes with cheese, eggs or butter, vegan desserts, sides, or snacks.</narrative>
+
+   <text>
+     hearty vegan main course
+   </text>
+  </original_query>
+ </topic>
+ <topic number="5">
+  <query>
+   chocolate chip cookies
+  </query>
+  <original_query>
+   <query_id>
+     5
+   </query_id>  <description>Recipes for cookies featuring chocolate chips.</description>
+  <narrative>Relevant: cookie recipes with chocolate chips as a defining ingredient. Not relevant: brownies, bars, cakes, or cookies without chocolate chips.</narrative>
+
+   <text>
+     chocolate chip cookies
+   </text>
+  </original_query>
+ </topic>
+ <topic number="6">
+  <query>
+   quick vegetable stir fry
+  </query>
+  <original_query>
+   <query_id>
+     6
+   </query_id>  <description>Stir-fry dishes built around vegetables that are ready in about 30 minutes or less.</description>
+  <narrative>Relevant: stir-fry recipes (wok or skillet) where vegetables are a main component and the total time is 30 minutes or less. Not relevant: stir-fries that take longer than about 30 minutes, braises, soups, fried rice or noodle dishes without a stir-fry method, and single-vegetable side dishes that are merely sauteed.</narrative>
+
+   <text>
+     quick vegetable stir fry
+   </text>
+  </original_query>
+ </topic>
+ <topic number="7">
+  <query>
+   pumpkin soup
+  </query>
+  <original_query>
+   <query_id>
+     7
+   </query_id>  <description>Soups with pumpkin as a main ingredient.</description>
+  <narrative>Relevant: soups made mainly of pumpkin (or squash-pumpkin). Not relevant: pumpkin pies, breads, muffins, or soups without pumpkin.</narrative>
+
+   <text>
+     pumpkin soup
+   </text>
+  </original_query>
+ </topic>
+ <topic number="8">
+  <query>
+   grilled salmon recipe
+  </query>
+  <original_query>
+   <query_id>
+     8
+   </query_id>  <description>Salmon fillets or steaks cooked on a grill.</description>
+  <narrative>Relevant: recipes that grill salmon (including planks or foil on the grill). Not relevant: baked, poached, pan-fried or smoked salmon, salmon salads or patties, and grilling of other fish.</narrative>
+
+   <text>
+     grilled salmon recipe
+   </text>
+  </original_query>
+ </topic>
+ <topic number="9">
+  <query>
+   vegetarian chili with beans
+  </query>
+  <original_query>
+   <query_id>
+     9
+   </query_id>  <description>Meatless chili.</description>
+  <narrative>Relevant: chili recipes without meat or fish, typically bean or vegetable based. Not relevant: chilis with ground beef, turkey, chicken or sausage, white chicken chili, chili sauces and chili pepper condiments.</narrative>
+
+   <text>
+     vegetarian chili with beans
+   </text>
+  </original_query>
+ </topic>
+ <topic number="10">
+  <query>
+   christmas cookies to give as gifts
+  </query>
+  <original_query>
+   <query_id>
+     10
+   </query_id>  <description>Festive cookies suitable for Christmas baking and gifting.</description>
+  <narrative>Relevant: cookie recipes explicitly for Christmas/holiday baking or cookie trays and gifts. Not relevant: everyday cookies with no holiday or gift connection, Christmas cakes, candy, and drinks.</narrative>
+
+   <text>
+     christmas cookies to give as gifts
+   </text>
+  </original_query>
+ </topic>
+ <topic number="11">
+  <query>
+   freezer friendly make-ahead dinner
+  </query>
+  <original_query>
+   <query_id>
+     11
+   </query_id>  <description>Dinners that can be prepared ahead and frozen to be reheated later.</description>
+  <narrative>Relevant: main dishes whose recipe says they can be frozen or prepared ahead and frozen. Not relevant: frozen desserts such as ice cream, and dishes with no mention of freezing or make-ahead.</narrative>
+
+   <text>
+     freezer friendly make-ahead dinner
+   </text>
+  </original_query>
+ </topic>
+ <topic number="12">
+  <query>
+   steak marinade
+  </query>
+  <original_query>
+   <query_id>
+     12
+   </query_id>  <description>Marinades used to flavor beef steaks.</description>
+  <narrative>Relevant: marinade recipes for steak, or steak recipes where the marinade is the key part. Not relevant: marinades only for chicken, pork or fish, dry rubs, and steak sauces served after cooking.</narrative>
+
+   <text>
+     steak marinade
+   </text>
+  </original_query>
+ </topic>
+ <topic number="13">
+  <query>
+   homemade vinaigrette salad dressing
+  </query>
+  <original_query>
+   <query_id>
+     13
+   </query_id>  <description>Dressings for salads made from scratch.</description>
+  <narrative>Relevant: recipes for salad dressings or vinaigrettes. Not relevant: salads that merely include a dressing step, dips, marinades, and dressing mixes for stuffing.</narrative>
+
+   <text>
+     homemade vinaigrette salad dressing
+   </text>
+  </original_query>
+ </topic>
+ <topic number="14">
+  <query>
+   lentil soup
+  </query>
+  <original_query>
+   <query_id>
+     14
+   </query_id>  <description>Soups where lentils are the main ingredient.</description>
+  <narrative>Relevant: soups or stews with lentils as a main ingredient. Not relevant: lentil salads, dals served as dry side dishes, and soups with other legumes only.</narrative>
+
+   <text>
+     lentil soup
+   </text>
+  </original_query>
+ </topic>
+ <topic number="15">
+  <query>
+   low carb chicken dinner
+  </query>
+  <original_query>
+   <query_id>
+     15
+   </query_id>  <description>Chicken dinners that are low in carbohydrates.</description>
+  <narrative>Relevant: chicken main dishes with no flour, sugar, pasta, rice, potatoes or bread (or tagged low-carb with ingredients to match). Not relevant: breaded chicken, chicken with pasta or rice, chicken soups with noodles, and non-chicken dishes.</narrative>
+
+   <text>
+     low carb chicken dinner
+   </text>
+  </original_query>
+ </topic>
+ <topic number="16">
+  <query>
+   kid-friendly dinner picky eaters
+  </query>
+  <original_query>
+   <query_id>
+     16
+   </query_id>  <description>Simple dinners that children enjoy and are easy to make.</description>
+  <narrative>Relevant: main dishes that are mild, simple and explicitly aimed at children or kid-friendly families. Not relevant: spicy or complex dishes, desserts, snacks and party treats.</narrative>
+
+   <text>
+     kid-friendly dinner picky eaters
+   </text>
+  </original_query>
+ </topic>
+ <topic number="17">
+  <query>
+   thanksgiving side dishes
+  </query>
+  <original_query>
+   <query_id>
+     17
+   </query_id>  <description>Side dishes for a Thanksgiving dinner.</description>
+  <narrative>Relevant: side dishes (stuffing, potatoes, vegetables, cranberry sauce, etc.) meant for Thanksgiving or holiday dinners. Not relevant: turkey main course, desserts, and sides with no holiday suggestion.</narrative>
+
+   <text>
+     thanksgiving side dishes
+   </text>
+  </original_query>
+ </topic>
+ <topic number="18">
+  <query>
+   pizza dough from scratch
+  </query>
+  <original_query>
+   <query_id>
+     18
+   </query_id>  <description>Recipes for making pizza crust dough.</description>
+  <narrative>Relevant: dough/crust recipes for pizza. Not relevant: pizzas that use a ready-made crust only, pizza toppings, pizza sauce, bread dough that isn&#x27;t for pizza, and pizza-flavored casseroles.</narrative>
+
+   <text>
+     pizza dough from scratch
+   </text>
+  </original_query>
+ </topic>
+ <topic number="19">
+  <query>
+   vegetable curry
+  </query>
+  <original_query>
+   <query_id>
+     19
+   </query_id>  <description>Curries made with vegetables and no meat.</description>
+  <narrative>Relevant: vegetable-based curries (Indian, Thai or otherwise) without meat or fish. Not relevant: curries with chicken, beef, shrimp, curry powder as a minor seasoning, or curry dips.</narrative>
+
+   <text>
+     vegetable curry
+   </text>
+  </original_query>
+ </topic>
+ <topic number="20">
+  <query>
+   make-ahead breakfast casserole
+  </query>
+  <original_query>
+   <query_id>
+     20
+   </query_id>  <description>Egg-based or bread-based casseroles for breakfast or brunch.</description>
+  <narrative>Relevant: baked casseroles intended for breakfast/brunch, such as egg, sausage, hash-brown or strata. Not relevant: dinner casseroles, breakfast pastries, pancakes, and single-serving omelets.</narrative>
+
+   <text>
+     make-ahead breakfast casserole
+   </text>
+  </original_query>
+ </topic>
+ <topic number="21">
+  <query>
+   meatballs
+  </query>
+  <original_query>
+   <query_id>
+     21
+   </query_id>  <description>Recipes for making meatballs.</description>
+  <narrative>Relevant: recipes whose main item is meatballs of any meat (appetizer or with sauce or pasta). Not relevant: meatloaf, burgers, sausage patties, and meatball-flavored sandwiches without a meatball recipe.</narrative>
+
+   <text>
+     meatballs
+   </text>
+  </original_query>
+ </topic>
+ <topic number="22">
+  <query>
+   no bake dessert
+  </query>
+  <original_query>
+   <query_id>
+     22
+   </query_id>  <description>Desserts that need no oven or baking.</description>
+  <narrative>Relevant: desserts prepared without baking, such as refrigerated pies, bars, puddings, and truffles. Not relevant: baked desserts, and desserts that need an oven for any component.</narrative>
+
+   <text>
+     no bake dessert
+   </text>
+  </original_query>
+ </topic>
+ <topic number="23">
+  <query>
+   canning pickles
+  </query>
+  <original_query>
+   <query_id>
+     23
+   </query_id>  <description>Pickling or preserving vegetables and fruits at home.</description>
+  <narrative>Relevant: pickles, relishes, and canned or refrigerated preserved vegetables. Not relevant: jams and jellies, fresh salads, and cooked dishes using store-bought pickles.</narrative>
+
+   <text>
+     canning pickles
+   </text>
+  </original_query>
+ </topic>
+ <topic number="24">
+  <query>
+   low calorie healthy snack
+  </query>
+  <original_query>
+   <query_id>
+     24
+   </query_id>  <description>Healthy snacks with few calories.</description>
+  <narrative>Relevant: snack-type recipes that are low in calories, fat or sugar and use wholesome ingredients. Not relevant: rich desserts, full meals, and snacks loaded with butter, cheese or sugar.</narrative>
+
+   <text>
+     low calorie healthy snack
+   </text>
+  </original_query>
+ </topic>
+ <topic number="25">
+  <query>
+   quick breakfast under 15 minutes
+  </query>
+  <original_query>
+   <query_id>
+     25
+   </query_id>  <description>Breakfast dishes that can be prepared in about 15 minutes or less.</description>
+  <narrative>Relevant: breakfast recipes with total time of 15 minutes or less. Not relevant: dishes needing longer or overnight preparation, and non-breakfast dishes such as dinners.</narrative>
+
+   <text>
+     quick breakfast under 15 minutes
+   </text>
+  </original_query>
+ </topic>
+</topics>
