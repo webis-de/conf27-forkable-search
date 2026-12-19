@@ -93,6 +93,15 @@ def points(rows, metric, cost, mode):
     return [(x * scale, y, r) for x, y, r in pts if x is not None and y is not None]
 
 
+def frontier_record(r, mode):
+    """Every metric and cost of a run, for the frontier csv files."""
+    out = {m: number(r, m) for m in METRICS}
+    for name, (column, _, scale) in COSTS.items():
+        value = number(r, column.format(mode=mode))
+        out[name] = None if value is None else value * scale
+    return out
+
+
 def doc_style(doc_rep):
     """(truncation length or None, stopwords removed) of a document representation name like nostop-first50."""
     m = re.search(r"first(\d+)", doc_rep)
@@ -124,6 +133,66 @@ def draw(ax, pts, metric, cost, colors, markers):
     return [pts[i] for i in front]
 
 
+def encoding(rows):
+    """Colour of each truncation length (and None = all terms), the position scale and the marker of each query representation."""
+    # colour = number of terms kept on a log scale; "all terms" sits one step beyond the longest truncation
+    lengths = sorted({n for n in (doc_style(r["doc_rep"])[0] for r in rows) if n})
+    low, high = (lengths[0], lengths[-1] * 2) if lengths else (1, 2)
+    cmap = plt.get_cmap("viridis")
+
+    def position(n):
+        return 1.0 if n is None else math.log(min(n, high) / low) / math.log(high / low)
+
+    colors = {n: cmap(0.9 * (1 - position(n))) for n in lengths + [None]}
+    query_reps = sorted({r["query_rep"] for r in rows})
+    markers = {q: m for q, m in zip(query_reps, "osD^vP*X")}
+    return {"lengths": lengths, "low": low, "cmap": cmap, "position": position, "colors": colors,
+            "query_reps": query_reps, "markers": markers}
+
+
+STRIP = 1.0  # inches reserved for the legends at the bottom
+
+
+def plot_rect(fig):
+    """The tight_layout rect that leaves the legend strip free."""
+    return (0, STRIP / fig.get_size_inches()[1], 1, 0.95)
+
+
+def add_legends(fig, enc):
+    """One row of legends in the bottom strip of fig; call after tight_layout."""
+    W, H = fig.get_size_inches()
+    kw = {"frameon": False, "loc": "upper left", "fontsize": 8, "columnspacing": 1.5, "borderaxespad": 0, "borderpad": 0}
+    cmap, position, low, lengths = enc["cmap"], enc["position"], enc["low"], enc["lengths"]
+
+    def at(x, y):  # inches from the bottom left corner
+        return {"bbox_to_anchor": (x / W, y / H), "bbox_transform": fig.transFigure}
+
+    # document length as a horizontal colour bar; only the shortest, a middle and the full length are named
+    def heading(x, text):
+        fig.text(x / W, 0.9 / H, text, fontsize=9, fontweight="bold", va="top")
+
+    heading(0.5, "Terms from documents kept")
+    heading(3.0, "Stopwords in documents")
+    heading(5.2, "Query processing")
+    cax = fig.add_axes((0.5 / W, 0.5 / H, 1.8 / W, 0.14 / H))
+    cax.imshow([[0.9 * (1 - x / 99) for x in range(100)]], cmap=cmap, vmin=0, vmax=1, aspect="auto", extent=(0, 1, 0, 1))
+    cax.set_yticks([])
+    top = lengths[-1] if lengths else None
+    named = [(position(n), t) for n, t in [(low, str(low)), (100, "100"), (None, "all")]
+             if n is None or (top is not None and low <= n <= top)]
+    cax.set_xticks([x for x, _ in named])
+    cax.set_xticklabels([t for _, t in named], fontsize=8)
+    cax.tick_params(length=2)
+    for side in cax.spines.values():
+        side.set_visible(False)
+
+    fill = fig.legend([Line2D([], [], marker="o", ls="", ms=8, color="#555555", mfc=f, mew=1.6) for f in ("#555555", "white")],
+                      ["removed", "kept"], **at(3.0, 0.65), **kw)
+    fig.add_artist(fill)
+    fig.legend([Line2D([], [], marker=enc["markers"][q], ls="", ms=8, color="#555555") for q in enc["query_reps"]],
+               enc["query_reps"], ncol=2, **at(5.2, 0.65), **kw)
+
+
 @click.command()
 @click.argument("experiment", type=click.Path(exists=True, file_okay=False))
 @click.option("-m", "--metric", "metrics", multiple=True, type=click.Choice(list(METRICS)),
@@ -144,17 +213,8 @@ def main(experiment, metrics, costs, mode, host, output):
     plt.rcParams.update({"font.size": 10, "font.family": "DejaVu Sans"})
     panels = {(m, c): points(rows, m, c, mode) for m in metrics for c in costs}
     fronts = {k: [pts[i] for i in pareto_front([(x, y) for x, y, _ in pts])] for k, pts in panels.items() if pts}
-    # colour = number of terms kept on a log scale; "all terms" sits one step beyond the longest truncation
-    lengths = sorted({n for n in (doc_style(r["doc_rep"])[0] for r in rows) if n})
-    low, high = (lengths[0], lengths[-1] * 2) if lengths else (1, 2)
-    cmap = plt.get_cmap("viridis")
-
-    def position(n):
-        return 1.0 if n is None else math.log(min(n, high) / low) / math.log(high / low)
-
-    colors = {n: cmap(0.9 * (1 - position(n))) for n in lengths + [None]}
-    query_reps = sorted({r["query_rep"] for r in rows})
-    markers = {q: m for q, m in zip(query_reps, "osD^vP*X")}
+    enc = encoding(rows)
+    colors, markers = enc["colors"], enc["markers"]
 
     fig, axes = plt.subplots(len(metrics), len(costs), figsize=(4.4 * len(costs) + 0.6, 3.6 * len(metrics) + 1.8),
                              squeeze=False)
@@ -167,41 +227,14 @@ def main(experiment, metrics, costs, mode, host, output):
                 continue
             for x, y, r in draw(ax, panels[(metric, cost)], metric, cost, colors, markers):
                 frontier.append({"metric": metric, "cost": cost, "doc_rep": r["doc_rep"], "query_rep": r["query_rep"],
-                                 "config": r["config"], "cost_value": x, "metric_value": y})
+                                 "config": r["config"], "cost_value": x, "metric_value": y,
+                                 **frontier_record(r, mode)})
 
     fig.suptitle(f"{experiment.name} on {host}: effectiveness vs. cost ({mode} mode, {repetitions} repetition{'s' * (repetitions > 1)})",
                  fontsize=12, x=0.02, ha="left")
 
-    W, H = fig.get_size_inches()
-    strip = 1.0  # inches reserved for the legends at the bottom
-    fig.tight_layout(rect=(0, strip / H, 1, 0.95))
-    kw = {"frameon": False, "loc": "upper left", "fontsize": 8, "columnspacing": 1.5, "borderaxespad": 0, "borderpad": 0}
-
-    def at(x, y):  # inches from the bottom left corner
-        return {"bbox_to_anchor": (x / W, y / H), "bbox_transform": fig.transFigure}
-
-    # document length as a horizontal colour bar; only the shortest, a middle and the full length are named
-    def heading(x, text):
-        fig.text(x / W, 0.9 / H, text, fontsize=9, fontweight="bold", va="top")
-
-    heading(0.5, "Terms from documents kept")
-    heading(3.0, "Stopwords in documents")
-    heading(5.2, "Query processing")
-    cax = fig.add_axes((0.5 / W, 0.5 / H, 1.8 / W, 0.14 / H))
-    cax.imshow([[0.9 * (1 - x / 99) for x in range(100)]], cmap=cmap, vmin=0, vmax=1, aspect="auto", extent=(0, 1, 0, 1))
-    cax.set_yticks([])
-    named = [(position(n), t) for n, t in [(low, str(low)), (100, "100"), (None, "all")] if n is None or low <= n <= lengths[-1]]
-    cax.set_xticks([x for x, _ in named])
-    cax.set_xticklabels([t for _, t in named], fontsize=8)
-    cax.tick_params(length=2)
-    for side in cax.spines.values():
-        side.set_visible(False)
-
-    fill = fig.legend([Line2D([], [], marker="o", ls="", ms=8, color="#555555", mfc=f, mew=1.6) for f in ("#555555", "white")],
-                      ["removed", "kept"], **at(3.0, 0.65), **kw)
-    fig.add_artist(fill)
-    fig.legend([Line2D([], [], marker=markers[q], ls="", ms=8, color="#555555") for q in query_reps], query_reps,
-               ncol=2, **at(5.2, 0.65), **kw)
+    fig.tight_layout(rect=plot_rect(fig))
+    add_legends(fig, enc)
 
     out = Path(output) if output else experiment / host / "plots"
     out.mkdir(parents=True, exist_ok=True)

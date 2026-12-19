@@ -1,0 +1,342 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forkable Search Engines</title>
+  <meta name="description" content="A git repository hosts a static web page as search engine. Fork it, change it, continue upon disagreement." />
+</head>
+<body data-base={base}>
+<main>
+  <h1><span class="grad">Forkable</span> Search Engines.</h1>
+  <p class="lead">A prototype to explore search engines that live in a git repository and run as a static web page: pick a branch, same query, different ranking.</p>
+
+  <div id="graph" class="graph" aria-label="git branches"></div>
+
+  <input id="q" type="search" placeholder="search…  try “fork” or “index”" autocomplete="off" />
+  <p class="log" id="log"></p>
+
+  <ol id="res" class="results"></ol>
+
+  <button id="help" class="help" title="Show intro" aria-label="Show intro">?</button>
+
+  <p class="flow">repo → CI/CD → static page → your browser</p>
+</main>
+
+<div id="onb" class="onb" hidden>
+  <button id="onb-skip" class="ghost" aria-label="Skip intro">Skip</button>
+  <div class="brand"><span class="grad">Forkable</span> Search Engines: Tutorial</div>
+  <div class="stage" id="onb-art"></div>
+  <div class="txt">
+    <h2 id="onb-t"></h2>
+    <p id="onb-p"></p>
+  </div>
+  <div class="bar">
+    <button id="onb-back" class="ghost">Back</button>
+    <span id="onb-dots" class="dots"></span>
+    <button id="onb-next" class="next">Next</button>
+  </div>
+</div>
+
+<style is:global>
+:root{--bg:#0b0d17;--fg:#e8eaf6;--mut:#8a90b4;--a:#7c5cff;--b:#00d4ff;--card:#151933;--line:#2a3060}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:72px 20px 48px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.1;margin:0}
+.grad{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);margin:12px 0 36px}
+.graph{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 8px}
+.graph svg{display:block;width:100%;height:auto;overflow:visible}
+.graph text{fill:var(--fg);font:17px system-ui,sans-serif}
+.graph .dim{opacity:.4}
+.graph .dot,.graph .pill{cursor:pointer}
+.graph .pill text{font:600 14px ui-monospace,monospace}
+.graph .pill.on rect{stroke-width:2.5}
+#q{width:100%;margin-top:24px;padding:16px 20px;font-size:1.15rem;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--fg)}
+#q:focus{outline:none;border-color:var(--b)}
+.log{font:.78rem ui-monospace,monospace;color:var(--mut);min-height:1.2em;margin:8px 2px}
+.results{list-style:none;margin:8px 0 0;padding:0}
+.results li{display:flex;gap:8px;align-items:center;padding:12px 0;border-top:1px solid #20254d;animation:in .3s}
+.results li div{flex:1}
+.results b{font-weight:600}
+.results small{display:block;color:var(--mut)}
+.results .empty{color:var(--mut);border:0}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+mark{background:#7c5cff55;color:inherit;border-radius:3px}
+.help{position:fixed;right:18px;bottom:18px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mut);font:600 1rem system-ui;cursor:pointer}
+.help:hover{color:var(--fg);border-color:var(--b)}
+.onb{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 30%,#1a1f45,#0b0d17 70%);display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;padding:28px 20px 32px}
+.onb[hidden]{display:none}
+.onb #onb-skip{position:absolute;top:20px;right:24px}
+.onb .brand{font-size:clamp(1.8rem,5vw,3rem);font-weight:700;line-height:1.1;margin-top:8px;text-align:center}
+.onb .stage{width:min(900px,100%);align-self:center;padding-top:24px}
+.onb .stage svg{width:100%;height:auto;max-height:56vh}
+.onb .txt{text-align:center;max-width:620px;min-height:140px}
+.onb h2{margin:0 0 8px;font-size:clamp(1.4rem,3.2vw,2rem)}
+.onb p:empty{display:none}
+.onb p{color:var(--mut);margin:0;font-size:1.1rem}
+.onb .bar{display:flex;align-items:center;justify-content:space-between;width:min(620px,100%);margin-top:8px}
+.onb .dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin:0 4px;transition:.2s}
+.onb .dots span.on{background:var(--b);width:24px;border-radius:4px}
+.onb .next{padding:12px 28px;border:0;border-radius:999px;background:linear-gradient(90deg,var(--a),var(--b));color:#fff;font:600 1.05rem system-ui;cursor:pointer}
+.onb .ghost{background:none;border:0;color:var(--mut);cursor:pointer;font:inherit;padding:8px 12px}
+.onb .ghost:hover{color:var(--fg)}
+.onb .ghost[disabled]{visibility:hidden}
+.onb svg text{fill:var(--fg);font-family:system-ui,sans-serif}
+.onb svg .mono{font-family:ui-monospace,monospace}
+.onb svg .mut{fill:var(--mut)}
+.pop{opacity:0;animation:pop .6s forwards}
+.draw{stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1s forwards}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.flow{margin-top:48px;color:var(--mut);font:.8rem ui-monospace,monospace;text-align:center}
+</style>
+
+<script>
+type Doc = { id: number; title: string; text: string };
+const base = document.body.dataset.base ?? '';
+const $ = (s: string) => document.querySelector(s) as HTMLElement;
+const tok = (s: string) => s.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+
+// Commit graph: each branch is a lane with a head commit and a ranking (doc id -> boost).
+type Commit = { id: number; msg: string; lane: number; parent: number | null };
+type Branch = { lane: number; head: number; boosts: Record<number, number> };
+const colors = ['#4f8ef7', '#2bb583', '#b77ad6', '#f0a43a', '#e5607a', '#36c2d6'];
+const commits: Commit[] = [
+  { id: 0, msg: 'Initial commit', lane: 0, parent: null },
+  { id: 1, msg: 'Add documents', lane: 0, parent: 0 },
+  { id: 2, msg: 'Promote community topics', lane: 1, parent: 1 },
+  { id: 3, msg: 'Promote efficiency topics', lane: 2, parent: 1 },
+];
+const branches: Record<string, Branch> = {
+  main: { lane: 0, head: 1, boosts: {} },
+  community: { lane: 1, head: 2, boosts: { 4: 3, 5: 3, 6: 3, 11: 2 } },
+  efficiency: { lane: 2, head: 3, boosts: { 7: 3, 8: 3, 9: 2 } },
+};
+let current = 'main';
+
+const shards = new Map<string, Promise<Record<string, Record<string, number>>>>();
+const loaded: string[] = [];
+const getShard = (k: string) => {
+  if (!shards.has(k)) {
+    loaded.push(k);
+    shards.set(k, fetch(`${base}/index/${k}.json`).then((r) => (r.ok ? r.json() : {})));
+  }
+  return shards.get(k)!;
+};
+let docs: Record<number, Doc> = {};
+const docsReady = fetch(`${base}/index/docs.json`)
+  .then((r) => r.json())
+  .then((d: Doc[]) => { docs = Object.fromEntries(d.map((x) => [x.id, x])); });
+
+let scores: Record<number, number> = {};
+let terms: string[] = [];
+
+async function search(q: string) {
+  await docsReady;
+  terms = tok(q);
+  scores = {};
+  const keys = [...new Set(terms.map((t) => t.slice(0, 2)))];
+  const idx = Object.assign({}, ...(await Promise.all(keys.map(getShard)))) as Record<string, Record<string, number>>;
+  const total = Object.keys(docs).length;
+  for (const t of terms) {
+    const post = idx[t];
+    if (!post) continue;
+    const idf = Math.log(1 + total / Object.keys(post).length);
+    for (const [id, tf] of Object.entries(post)) scores[+id] = (scores[+id] || 0) + tf * idf;
+  }
+  $('#log').textContent = loaded.length ? `loaded: ${loaded.map((k) => k + '.json').join(' ')}` : '';
+  render();
+}
+
+const hl = (s: string) =>
+  terms.length ? s.replace(/[a-z0-9]+/gi, (w) => (terms.includes(w.toLowerCase()) ? `<mark>${w}</mark>` : w)) : s;
+
+function renderGraph() {
+  const ROW = 58, X0 = 30, LANE = 46, W = 720;
+  const lanes = Math.max(...Object.values(branches).map((b) => b.lane)) + 1;
+  const labelX = X0 + Math.max(lanes, 3) * LANE + 16;
+  const rows = [...commits].reverse();
+  const y = (id: number) => 28 + rows.findIndex((c) => c.id === id) * ROW;
+  const x = (lane: number) => X0 + lane * LANE;
+  const owner = (lane: number) => Object.keys(branches).find((k) => branches[k].lane === lane)!;
+  const reach = new Set<number>();
+  for (let c: number | null = branches[current].head; c !== null; c = commits[c].parent) reach.add(c);
+  let svg = '';
+  rows.forEach((c, i) => { if (i) svg += `<line x1="${X0}" x2="${W - 10}" y1="${y(c.id) + ROW / 2}" y2="${y(c.id) + ROW / 2}" stroke="#20254d" stroke-width="1"/>`; });
+  for (const c of rows) {
+    if (c.parent === null) continue;
+    const col = colors[c.lane % colors.length];
+    const p = commits[c.parent];
+    const mid = (y(c.id) + y(p.id)) / 2;
+    const d = c.lane === p.lane
+      ? `M${x(c.lane)} ${y(c.id)} L${x(p.lane)} ${y(p.id)}`
+      : `M${x(c.lane)} ${y(c.id)} C${x(c.lane)} ${mid} ${x(p.lane)} ${mid} ${x(p.lane)} ${y(p.id)}`;
+    svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" class="${reach.has(c.id) ? '' : 'dim'}"/>`;
+  }
+  for (const c of rows) {
+    const col = colors[c.lane % colors.length];
+    const dim = reach.has(c.id) ? '' : 'dim';
+    svg += `<g class="${dim}"><circle class="dot" data-b="${owner(c.lane)}" cx="${x(c.lane)}" cy="${y(c.id)}" r="12" fill="${col}"/>` +
+      `<text x="${labelX}" y="${y(c.id) + 6}">${c.msg}</text></g>`;
+  }
+  const slot: Record<number, number> = {};
+  for (const [name, b] of Object.entries(branches)) {
+    const w = name.length * 9 + 28;
+    const k = (slot[b.head] = (slot[b.head] || 0) + 1);
+    const px = W - 10 - w - (k - 1) * 0;
+    const py = y(b.head) - 14 - (k - 1) * 30;
+    const col = colors[b.lane % colors.length];
+    svg += `<g class="pill${name === current ? ' on' : ''}" data-b="${name}">` +
+      `<rect x="${px}" y="${py}" width="${w}" height="28" rx="14" fill="${col}${name === current ? '' : '22'}" stroke="${col}" stroke-width="1.5"/>` +
+      `<text x="${px + w / 2}" y="${py + 19}" text-anchor="middle" style="fill:${name === current ? '#fff' : col}">${name}</text></g>`;
+  }
+  $('#graph').innerHTML = `<svg viewBox="0 0 ${W} ${rows.length * ROW + 10}">${svg}</svg>`;
+}
+
+function render() {
+  const br = branches[current];
+  const ids = Object.keys(scores).map(Number);
+  const s = (id: number) => scores[id] + (br.boosts[id] || 0) * 2;
+  ids.sort((a, b) => s(b) - s(a) || a - b);
+  $('#res').innerHTML = ids.length
+    ? ids.slice(0, 5).map((id) => `<li data-id="${id}"><div><b>${hl(docs[id].title)}</b><small>${hl(docs[id].text)}</small></div></li>`).join('')
+    : `<li class="empty">${terms.length ? 'No results.' : ''}</li>`;
+  renderGraph();
+}
+
+$('#graph').addEventListener('click', (e) => {
+  const t = (e.target as HTMLElement).closest('[data-b]') as HTMLElement | null;
+  if (!t) return;
+  current = t.dataset.b!;
+  render();
+});
+
+let timer: number;
+$('#q').addEventListener('input', (e) => {
+  clearTimeout(timer);
+  timer = window.setTimeout(() => search((e.target as HTMLInputElement).value), 120);
+});
+render();
+
+// onboarding: the GitHub-style example, then the transfer to search engines
+const BLUE = '#4f8ef7', GREEN = '#2bb583', PURPLE = '#b77ad6';
+const pop = (d: number, inner: string) => `<g class="pop" style="animation-delay:${d}s">${inner}</g>`;
+const card = (x: number, y: number, w: number, h: number, title: string, color: string, sub = '') =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#151933" stroke="${color}" stroke-width="2.5"/>` +
+  `<text class="mono" x="${x + 20}" y="${y + 34}" font-size="18" font-weight="600">${title}</text>` +
+  (sub ? `<text class="mut" x="${x + 20}" y="${y + 56}" font-size="13">${sub}</text>` : '');
+// commit slot j counts from the bottom of a card, so shared history lines up across cards
+const slot = (y: number, j: number) => y + 232 - j * 48;
+const commitsAt = (x: number, y: number, msgs: string[], color: string, delays: number[] = []) => {
+  let out = `<line x1="${x + 34}" x2="${x + 34}" y1="${slot(y, msgs.length - 1)}" y2="${slot(y, 0)}" stroke="${color}" stroke-width="5"/>`;
+  msgs.forEach((m, j) => {
+    out += pop(delays[j] ?? 0, `<circle cx="${x + 34}" cy="${slot(y, j)}" r="9" fill="${color}"/><text x="${x + 58}" y="${slot(y, j) + 5}" font-size="15">${m}</text>`);
+  });
+  return out;
+};
+const history = ['Add recipes', 'Add README', 'Initial commit'];
+const reversed = [...history].reverse();
+const svg = (inner: string) => `<svg viewBox="0 0 720 330">${inner}</svg>`;
+
+const bars = (x: number, y: number, order: string[], gap = 26, h = 16) =>
+  order.map((c, i) => `<rect x="${x}" y="${y + i * gap}" width="${(h > 12 ? 190 : 150) - i * (h > 12 ? 32 : 26)}" height="${h}" rx="${h / 2}" fill="${c}"/>`).join('');
+
+const steps = [
+  {
+    t: 'A git repository holds a project that people can collaborate on',
+    p: '',
+    art: () => svg(
+      pop(0, card(210, 20, 300, 290, 'git repository', BLUE) + `<text x="490" y="54" text-anchor="end" font-size="13" fill="${BLUE}" class="mono">Branch: main</text>`) +
+      commitsAt(210, 20, reversed, BLUE, [0.4, 0.7, 1.0]),
+    ),
+  },
+  {
+    t: 'You can fork a repository to make your own modifications',
+    p: '',
+    art: () => svg(
+      card(20, 20, 300, 290, 'git repository', BLUE, 'upstream') + commitsAt(20, 20, reversed, BLUE) +
+      `<path class="draw" d="M335 165 H385 M375 155 L387 165 L375 175" stroke="${GREEN}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" style="animation-delay:.3s"/>` +
+      pop(0.3, `<text x="360" y="150" text-anchor="middle" font-size="15" fill="${GREEN}" font-weight="600">Fork</text>`) +
+      pop(0.9, card(400, 20, 300, 290, 'your fork', GREEN, 'fork of the git repository') + commitsAt(400, 20, reversed, GREEN)),
+    ),
+  },
+  {
+    t: 'Change your fork without interrupting others. This enables interesting forms of collaborations.',
+    p: '',
+    art: () => svg(
+      card(210, 20, 300, 290, 'your fork', GREEN) + commitsAt(210, 20, reversed, GREEN) +
+      pop(0.5, `<circle cx="244" cy="${slot(20, 3)}" r="9" fill="${PURPLE}"/><line x1="244" x2="244" y1="${slot(20, 3)}" y2="${slot(20, 2)}" stroke="${PURPLE}" stroke-width="5"/><text x="268" y="${slot(20, 3) + 5}" font-size="15" font-weight="600">Add vegan recipes</text>`),
+    ),
+  },
+  {
+    t: 'How can this practice work for building search engines collaboratively?',
+    p: '',
+    art: () => svg(
+      card(20, 55, 280, 220, 'search-engine', BLUE, 'upstream repository') + bars(40, 150, [BLUE, GREEN, PURPLE]) +
+      ([['community', [GREEN, PURPLE, BLUE]], ['efficiency', [PURPLE, BLUE, GREEN]], ['you', [GREEN, BLUE, PURPLE]]] as [string, string[]][]).map(([n, o], i) => {
+        const y = 8 + i * 108;
+        return `<path class="draw" d="M300 165 C350 165 350 ${y + 48} 400 ${y + 48}" stroke="${o[0]}" stroke-width="4" fill="none" style="animation-delay:${0.2 + i * 0.3}s"/>` +
+          pop(0.7 + i * 0.3, card(400, y, 300, 96, n + '/search-engine', o[0]) + bars(424, y + 48, o, 15, 9));
+      }).join('')
+    ),
+  },
+  {
+    t: 'With forkbench, we build and evaluate forkable search engines',
+    p: '',
+    art: () => {
+      const chip = (x: number, color: string, name: string, l1: string, l2: string, d: number) =>
+        pop(d, `<rect x="${x}" y="165" width="210" height="110" rx="16" fill="#151933" stroke="${color}" stroke-width="2.5"/>` +
+          `<text class="mono" x="${x + 20}" y="200" font-size="18" font-weight="600" style="fill:${color}">${name}</text>` +
+          `<text x="${x + 20}" y="232" font-size="14">${l1}</text><text x="${x + 20}" y="254" font-size="14">${l2}</text>`);
+      const arrow = (x: number, d: number) => pop(d, `<path d="M${x} 220 H${x + 22} M${x + 14} 212 L${x + 22} 220 L${x + 14} 228" stroke="#8a90b4" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
+      return svg(
+        pop(0, `<rect x="20" y="10" width="680" height="125" rx="14" fill="#080a12" stroke="#2a3060" stroke-width="2"/>` +
+          `<circle cx="42" cy="30" r="5" fill="#e5607a"/><circle cx="60" cy="30" r="5" fill="#f0a43a"/><circle cx="78" cy="30" r="5" fill="#2bb583"/>`) +
+        pop(0.3, `<text class="mono" x="40" y="75" font-size="17" style="fill:#7ee787">$ forkbench run experiments/cranfield.yaml</text>`) +
+        pop(1.8, `<text class="mono" x="40" y="108" font-size="17" style="fill:#7ee787">$ forkbench serve experiments/data/cranfield</text>`) +
+        chip(20, BLUE, 'build', 'dataset → static HTML', '→ Pagefind index', 0.7) + arrow(232, 0.9) +
+        chip(255, GREEN, 'query', 'headless Chromium', 'run files + efficiency', 1.0) + arrow(467, 1.2) +
+        chip(490, PURPLE, 'eval', 'effectiveness metrics', 'summary.csv', 1.3),
+      );
+    },
+  },
+];
+let step = 0;
+const onb = $('#onb');
+function showStep() {
+  const s = steps[step];
+  $('#onb-art').innerHTML = s.art();
+  $('#onb-t').textContent = s.t;
+  $('#onb-p').textContent = s.p;
+  $('#onb-dots').innerHTML = steps.map((_, i) => `<span class="${i === step ? 'on' : ''}"></span>`).join('');
+  $('#onb-next').textContent = step === steps.length - 1 ? 'Explore' : 'Next';
+  ($('#onb-back') as HTMLButtonElement).disabled = step === 0;
+}
+function closeOnb() {
+  onb.hidden = true;
+  localStorage.setItem('onboarded', '1');
+}
+function openOnb() {
+  step = 0;
+  showStep();
+  onb.hidden = false;
+}
+$('#onb-next').addEventListener('click', () => (step === steps.length - 1 ? closeOnb() : (step++, showStep())));
+$('#onb-back').addEventListener('click', () => { if (step > 0) { step--; showStep(); } });
+$('#onb-skip').addEventListener('click', closeOnb);
+$('#help').addEventListener('click', openOnb);
+addEventListener('keydown', (e) => {
+  if (onb.hidden) return;
+  if (e.key === 'Escape') closeOnb();
+  if (e.key === 'ArrowRight') $('#onb-next').click();
+  if (e.key === 'ArrowLeft') $('#onb-back').click();
+});
+if (!localStorage.getItem('onboarded')) openOnb();
+</script>
+</body>
+</html>

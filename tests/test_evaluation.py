@@ -20,3 +20,11 @@ def test_doc_id_from_url():
     assert doc_id_from_url("/170.html") == "170"
     assert doc_id_from_url("/a%2Fb.html") == "a/b"
     assert doc_id_from_url("/170/") == "170"
+
+
+def test_doc_id_from_url_decodes_repeated_encoding():
+    from urllib.parse import quote
+
+    doc_id = "msmarco_v2.1_doc_13_1647729865#0_3617397938"
+    assert doc_id_from_url("/" + quote(doc_id, safe="") + ".html") == doc_id
+    assert doc_id_from_url("/" + quote(quote(doc_id, safe=""), safe="") + ".html") == doc_id
