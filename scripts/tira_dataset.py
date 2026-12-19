@@ -1,7 +1,7 @@
 """Prepares a teaching-ir course directory for a subcorpus, and exports the judged result as a TIRA dataset.
 
   python3 scripts/tira_dataset.py prepare NAME  # data/subcorpora/NAME.jsonl -> data/courses/NAME/
-  python3 scripts/tira_dataset.py build   NAME  # data/courses/NAME/ -> data/tira/wikipedia-NAME/
+  python3 scripts/tira_dataset.py build   NAME  # data/courses/NAME/ -> data/tira/wikipedia-NAME/ (recipes*: data/tira/NAME/)
 
 Between the two steps, the teaching-ir tools (run-retrieval, pool-agent-documents, agent_judge_helper.py)
 produce the runs, the pool, and qrels-agent.txt; see docs/build-test-collections.md.
@@ -34,7 +34,7 @@ def prepare(name):
 
 def build(name):
     course = Path("data/courses") / name
-    out = Path("data/tira") / f"wikipedia-{name}"
+    out = Path("data/tira") / (name if name.startswith("recipes") else f"wikipedia-{name}")
     out.mkdir(parents=True, exist_ok=True)
     topics = []
     for t in ET.parse(course / "topics.xml").getroot().iter("topic"):

@@ -42,6 +42,8 @@ A local directory in the TIRA dataset layout (`corpus.jsonl.gz`, `queries.jsonl`
 forkbench run experiments/wikipedia-film-noir.yaml
 ```
 
+`experiments/recipes{,-italian,-healthy,-vegan}.yaml` do the same for four Food.com recipe collections (`scripts/extract_recipes.py`, data from Majumder et al., EMNLP 2019; 25 topics each).
+
 ### Corpus size (`experiments/scaling/`)
 
 The lsr-benchmark corpora are already pools (judged documents plus the top-100 of the TREC system runs, 150 for robust and 200 for TREC 33 RAG), so unjudged documents are realistic distractors. `docs.sample` indexes a seeded subset of the corpus:
