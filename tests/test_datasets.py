@@ -172,3 +172,16 @@ def test_sample_ids_and_qrels_are_persisted_and_reused(tmp_path):
 
         changed = C.load_config(None, [f"output={tmp_path}", "docs.sample.size=1"], dataset="cranfield", name="t")
         assert len(datasets.ensure_sample(changed)[0]) == 1  # other parameters: sampled again
+
+
+def test_local_tira_directory_is_loaded(tmp_path):
+    import gzip
+
+    (tmp_path / "queries.jsonl").write_text('{"qid": "1", "query": "erfurt"}\n')
+    (tmp_path / "qrels.txt").write_text("1 0 d1 1\n")
+    with gzip.open(tmp_path / "corpus.jsonl.gz", "wt") as f:
+        f.write('{"docno": "d1", "text": "Erfurt\\n\\nA city"}\n')
+    cfg = C.load_config(None, [f"output={tmp_path}"], dataset=str(tmp_path), name="t")
+    assert [d.doc_id for d in datasets.load(cfg).docs_iter()] == ["d1"]
+    assert datasets.load_queries(cfg) == [("1", "erfurt")]
+    assert datasets.load_qrels(cfg) == {"1": {"d1": 1}}

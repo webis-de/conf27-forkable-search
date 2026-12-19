@@ -1,10 +1,13 @@
-"""Turn an ir_datasets collection into a static HTML site; queries and qrels are read from the collection on demand."""
+"""Turn an ir_datasets collection (or a local TIRA dataset directory) into a static HTML site; queries and qrels are read from the collection on demand."""
 
+import gzip
 import html
 import json
 import random
 import shutil
 from collections import defaultdict
+from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import quote, unquote
 
 from . import config as C
@@ -25,8 +28,39 @@ def query_text(q):
     raise ValueError(f"No usable query text field in {type(q).__name__}")
 
 
+def is_local_tira(name):
+    """A directory in the TIRA dataset layout (corpus.jsonl.gz, queries.jsonl, qrels.txt), e.g. data/tira/wikipedia-film-noir."""
+    path = Path(name)
+    return path.is_dir() and all((path / f).is_file() for f in tira.FILES)
+
+
+def load_local_tira(path):
+    """docs_iter/queries_iter/qrels_iter of a TIRA dataset directory, whose documents have `docno` and `text`."""
+    path = Path(path)
+
+    def docs_iter():
+        with gzip.open(path / "corpus.jsonl.gz", "rt", encoding="utf-8") as f:
+            for line in f:
+                d = json.loads(line)
+                yield SimpleNamespace(doc_id=str(d["docno"]), default_text=lambda text=d["text"]: text)
+
+    def queries_iter():
+        for line in (path / "queries.jsonl").read_text(encoding="utf-8").splitlines():
+            q = json.loads(line)
+            yield SimpleNamespace(query_id=str(q["qid"]), text=q["query"])
+
+    def qrels_iter():
+        for line in (path / "qrels.txt").read_text(encoding="utf-8").splitlines():
+            qid, _, doc_id, relevance = line.split()
+            yield SimpleNamespace(query_id=qid, doc_id=doc_id, relevance=int(relevance))
+
+    return SimpleNamespace(docs_iter=docs_iter, queries_iter=queries_iter, qrels_iter=qrels_iter)
+
+
 def load(cfg):
     """The ir_datasets collection of an experiment (lsr-benchmark datasets must have been downloaded on the host)."""
+    if is_local_tira(cfg["dataset"]):
+        return load_local_tira(cfg["dataset"])
     import ir_datasets
 
     if tira.dataset_id(cfg):
@@ -43,11 +77,16 @@ def load(cfg):
 
 
 def doc_id_from_url(url):
-    """Inverse of the file naming used in `prepare`."""
+    """Inverse of the file naming used in `prepare`; unquotes repeatedly because some stacks encode the path twice."""
     name = url.split("?")[0].rstrip("/").split("/")[-1]
     if name.endswith(".html"):
         name = name[: -len(".html")]
-    return unquote(name)
+    for _ in range(3):
+        decoded = unquote(name)
+        if decoded == name:
+            break
+        name = decoded
+    return name
 
 
 def load_qrels(cfg):

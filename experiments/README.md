@@ -36,6 +36,12 @@ Any [ir_datasets](https://ir-datasets.com) id works, e.g. `-d cranfield`. Datase
 forkbench run -d lsr-benchmark/trec-28-deep-learning-passages-20250926-training
 ```
 
+A local directory in the TIRA dataset layout (`corpus.jsonl.gz`, `queries.jsonl`, `qrels.txt`) works as well, so no download is needed. `experiments/wikipedia-<name>.yaml` use the six Wikipedia test collections built with `docs/build-test-collections.md` (`film-noir`, `crime-movies`, `information-retrieval`, `computer-science`, `cities-thuringia`, `cities-germany`; 25 topics each):
+
+```
+forkbench run experiments/wikipedia-film-noir.yaml
+```
+
 ### Corpus size (`experiments/scaling/`)
 
 The lsr-benchmark corpora are already pools (judged documents plus the top-100 of the TREC system runs, 150 for robust and 200 for TREC 33 RAG), so unjudged documents are realistic distractors. `docs.sample` indexes a seeded subset of the corpus:

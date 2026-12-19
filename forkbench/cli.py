@@ -19,7 +19,7 @@ def experiment_options(fn):
     """Options shared by every command that needs an experiment config."""
     opts = [
         click.argument("experiments", nargs=-1, type=click.Path(exists=True, dir_okay=False)),
-        click.option("-d", "--dataset", help="ir_datasets id, e.g. cranfield or nfcorpus/test."),
+        click.option("-d", "--dataset", help="ir_datasets id (e.g. cranfield or nfcorpus/test) or a TIRA dataset directory."),
         click.option("-n", "--name", help="Run name (directory under --output)."),
         click.option("-o", "--output", help="Parent directory for runs [default: experiments/data]."),
         click.option("--host", help="Name of this machine in the results [default: $FORKBENCH_HOST or the hostname]."),
