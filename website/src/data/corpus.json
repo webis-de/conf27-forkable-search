@@ -1,0 +1,14 @@
+[
+ {"id":1,"title":"Forking a git repository","text":"A fork is a copy of a git repository that you own. You can change it freely and continue development independently of the original."},
+ {"id":2,"title":"Static web pages from git","text":"Continuous integration and deployment turn a git repository into a static web page without running any server."},
+ {"id":3,"title":"Client-side retrieval","text":"The browser downloads only the parts of the search index that a query needs, so retrieval runs entirely on the client."},
+ {"id":4,"title":"Community-owned search","text":"A community can own its search engine: the repository is the single source of truth for documents, index and ranking."},
+ {"id":5,"title":"Values in ranking","text":"Ranking encodes values. A fork can change what is promoted or demoted when a community disagrees with the original ranking."},
+ {"id":6,"title":"Continuing upon disagreement","text":"Instead of arguing over one central ranking, disagreeing parties fork the search engine and continue with their own."},
+ {"id":7,"title":"Efficiency of static indexes","text":"Index size and loading cost determine whether a static search engine stays fast for larger document collections."},
+ {"id":8,"title":"Index selection","text":"Selecting a subset of documents for the index trades effectiveness against the size of data clients must download."},
+ {"id":9,"title":"Hosting without infrastructure","text":"Free static hosting serves the index files, so a fork costs nothing to operate and needs no database or search server."},
+ {"id":10,"title":"Transparent ranking changes","text":"Every change to documents or ranking is a git commit, so differences between a fork and its upstream are reviewable and reversible."},
+ {"id":11,"title":"Pull requests for search","text":"Improvements made in a fork can flow back upstream as pull requests, combining collaboration with independence."},
+ {"id":12,"title":"Evaluation of forks","text":"Test collections measure effectiveness of a fork, showing what changing the index or ranking does to retrieval quality."}
+]
