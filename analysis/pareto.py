@@ -25,10 +25,12 @@ from matplotlib.lines import Line2D  # noqa: E402
 # name -> (column template, label, scale); {mode} is replaced with --mode
 COSTS = {
     "index-size": ("index_size_bytes", "Index size [MB]", 1e-6),
-    "transfer": ("{mode}.avg_kb", "Data transferred per query [KB]", 1.0),
-    "latency-p50": ("{mode}.p50_ms", "Median query latency [ms]", 1.0),
-    "latency-p95": ("{mode}.p95_ms", "95th percentile query latency [ms]", 1.0),
+    "transfer": ("{mode}.avg_kb", "Traffic [MB/Query]", 1e-3),
+    "latency-p50": ("{mode}.p50_ms", "Latency [s]", 1e-3),
+    "latency-p95": ("{mode}.p95_ms", "95th percentile latency [s]", 1e-3),
 }
+DATASET_NAMES = {"trec-18-web": "ClueWeb09", "trec-22-web": "ClueWeb12", "trec-28-deep-learning-passages": "MS MARCO",
+                 "trec-33-rag": "TREC RAG", "trec-robust-2004-fold-1": "Robust04"}
 METRICS = {
     "map": "MAP",
     "ndcg": "nDCG",
@@ -114,14 +116,14 @@ def draw(ax, pts, metric, cost, colors, markers):
     front = pareto_front(xy)
     on_front = set(front)
     others = [p for i, p in enumerate(xy) if i not in on_front]
-    ax.scatter([x for x, _ in others], [y for _, y in others], s=30, color="#c9ced6", linewidth=0, zorder=3)
-    ax.plot([xy[i][0] for i in front], [xy[i][1] for i in front], color="#999999", linewidth=1.0, zorder=4)
+    ax.scatter([x for x, _ in others], [y for _, y in others], s=30, color="#c9ced6", linewidth=0, zorder=3, clip_on=False)
+    ax.plot([xy[i][0] for i in front], [xy[i][1] for i in front], color="#999999", linewidth=1.0, zorder=4, clip_on=False)
     for i in front:
         x, y, r = pts[i]
         length, nostop = doc_style(r["doc_rep"])
         color = colors[length]
         ax.scatter([x], [y], s=90, marker=markers[r["query_rep"]], zorder=5, linewidth=1.6,
-                   facecolor=color if nostop else "white", edgecolor=color)
+                   facecolor=color if nostop else "white", edgecolor=color, clip_on=False)
     ax.set_xlabel(COSTS[cost][1])
     ax.set_ylabel(METRICS.get(metric, metric))
     ax.set_axisbelow(True)
@@ -150,55 +152,56 @@ def encoding(rows):
             "query_reps": query_reps, "markers": markers}
 
 
-STRIP = 1.0  # inches reserved for the legends at the bottom
+STRIP = 1.0  # inches reserved for the legends at the bottom (at scale 1)
 
 
-def plot_rect(fig):
+def plot_rect(fig, scale=1.0, title=True):
     """The tight_layout rect that leaves the legend strip free."""
-    return (0, STRIP / fig.get_size_inches()[1], 1, 0.95)
+    return (0, STRIP * scale / fig.get_size_inches()[1], 1, 0.95 if title else 1)
 
 
-def add_legends(fig, enc):
-    """One row of legends in the bottom strip of fig; call after tight_layout."""
+def add_legends(fig, enc, scale=1.0):
+    """One row of legends in the bottom strip of fig; call after tight_layout. `scale` enlarges fonts and spacing."""
     W, H = fig.get_size_inches()
-    kw = {"frameon": False, "loc": "upper left", "fontsize": 8, "columnspacing": 1.5, "borderaxespad": 0, "borderpad": 0}
+    k = scale
+    kw = {"frameon": False, "loc": "upper left", "fontsize": 8 * k, "columnspacing": 1.5, "borderaxespad": 0, "borderpad": 0}
     cmap, position, low, lengths = enc["cmap"], enc["position"], enc["low"], enc["lengths"]
 
     def at(x, y):  # inches from the bottom left corner
-        return {"bbox_to_anchor": (x / W, y / H), "bbox_transform": fig.transFigure}
+        return {"bbox_to_anchor": (x * k / W, y * k / H), "bbox_transform": fig.transFigure}
 
     # document length as a horizontal colour bar; only the shortest, a middle and the full length are named
     def heading(x, text):
-        fig.text(x / W, 0.9 / H, text, fontsize=9, fontweight="bold", va="top")
+        fig.text(x * k / W, 0.9 * k / H, text, fontsize=9 * k, fontweight="bold", va="top")
 
     heading(0.5, "Terms from documents kept")
     heading(3.0, "Stopwords in documents")
     heading(5.2, "Query processing")
-    cax = fig.add_axes((0.5 / W, 0.5 / H, 1.8 / W, 0.14 / H))
+    cax = fig.add_axes((0.5 * k / W, 0.5 * k / H, 1.8 * k / W, 0.14 * k / H))
     cax.imshow([[0.9 * (1 - x / 99) for x in range(100)]], cmap=cmap, vmin=0, vmax=1, aspect="auto", extent=(0, 1, 0, 1))
     cax.set_yticks([])
     top = lengths[-1] if lengths else None
     named = [(position(n), t) for n, t in [(low, str(low)), (100, "100"), (None, "all")]
              if n is None or (top is not None and low <= n <= top)]
     cax.set_xticks([x for x, _ in named])
-    cax.set_xticklabels([t for _, t in named], fontsize=8)
+    cax.set_xticklabels([t for _, t in named], fontsize=8 * k)
     cax.tick_params(length=2)
     for side in cax.spines.values():
         side.set_visible(False)
 
-    fill = fig.legend([Line2D([], [], marker="o", ls="", ms=8, color="#555555", mfc=f, mew=1.6) for f in ("#555555", "white")],
+    fill = fig.legend([Line2D([], [], marker="o", ls="", ms=8 * k, color="#555555", mfc=f, mew=1.6) for f in ("#555555", "white")],
                       ["removed", "kept"], **at(3.0, 0.65), **kw)
     fig.add_artist(fill)
-    fig.legend([Line2D([], [], marker=enc["markers"][q], ls="", ms=8, color="#555555") for q in enc["query_reps"]],
+    fig.legend([Line2D([], [], marker=enc["markers"][q], ls="", ms=8 * k, color="#555555") for q in enc["query_reps"]],
                enc["query_reps"], ncol=2, **at(5.2, 0.65), **kw)
 
 
 @click.command()
 @click.argument("experiment", type=click.Path(exists=True, file_okay=False))
 @click.option("-m", "--metric", "metrics", multiple=True, type=click.Choice(list(METRICS)),
-              help="Effectiveness metric (one row each) [default: ndcg_cut_10, recip_rank].")
+              help="Effectiveness metric (one row each) [default: ndcg_cut_10, recall_100].")
 @click.option("-c", "--cost", "costs", multiple=True, type=click.Choice(list(COSTS)),
-              help="Cost measure (one column each) [default: index-size, transfer, latency-p50].")
+              help="Cost measure (one column each) [default: transfer, latency-p50].")
 @click.option("--mode", type=click.Choice(["isolated", "cached"]), default="isolated", show_default=True,
               help="Which query mode the transfer and latency numbers come from.")
 @click.option("--host", help="Host whose results are plotted [default: the only one].")
@@ -207,8 +210,8 @@ def main(experiment, metrics, costs, mode, host, output):
     """Plot Pareto frontiers of the runs in EXPERIMENT (the mean over its repetitions)."""
     experiment = Path(experiment)
     host, repetitions, rows = read_experiment(experiment, host)
-    metrics = metrics or ("ndcg_cut_10", "recip_rank")
-    costs = costs or ("index-size", "transfer", "latency-p50")
+    metrics = metrics or ("ndcg_cut_10", "recall_100")
+    costs = costs or ("transfer", "latency-p50")
 
     plt.rcParams.update({"font.size": 10, "font.family": "DejaVu Sans"})
     panels = {(m, c): points(rows, m, c, mode) for m in metrics for c in costs}
