@@ -10,21 +10,26 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <meta name="description" content="A git repository hosts a static web page as search engine. Fork it, change it, continue upon disagreement." />
 </head>
 <body data-base={base}>
-<main>
-  <h1><span class="grad">Forkable</span> Search Engines.</h1>
-  <p class="lead">A prototype to explore search engines that live in a git repository and run as a static web page: pick a branch, same query, different ranking.</p>
+<header class="top">
+  <h1><span class="grad">Forkable</span> Search Engines</h1>
+  <p class="lead">Pick an index: every node is a commit of a search engine that lives in a git repository.
+    <span class="fake">Demo data: the graph and numbers are simulated.</span>
+    <a class="tut" id="tut" href="#">Run the tutorial →</a></p>
+</header>
 
-  <div id="graph" class="graph" aria-label="git branches"></div>
+<details class="wide sel" open>
+  <summary><span class="lbl">Index</span> <b id="selname"></b></summary>
+  <div class="layout">
+    <section class="panel" id="card"></section>
+    <section class="panel" id="graph-panel"><div id="graph" aria-label="fork graph"></div></section>
+  </div>
+</details>
 
-  <input id="q" type="search" placeholder="search…  try “fork” or “index”" autocomplete="off" />
-  <p class="log" id="log"></p>
-
-  <ol id="res" class="results"></ol>
-
-  <button id="help" class="help" title="Show intro" aria-label="Show intro">?</button>
-
-  <p class="flow">repo → CI/CD → static page → your browser</p>
-</main>
+<section class="panel wide" id="results-panel">
+  <input id="q" type="search" placeholder="Search this index…" autocomplete="off" />
+  <div class="chips" id="queries"></div>
+  <div id="results" class="rescols"></div>
+</section>
 
 <div id="onb" class="onb" hidden>
   <button id="onb-skip" class="ghost" aria-label="Skip intro">Skip</button>
@@ -41,34 +46,82 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   </div>
 </div>
 
+
 <style is:global>
-:root{--bg:#0b0d17;--fg:#e8eaf6;--mut:#8a90b4;--a:#7c5cff;--b:#00d4ff;--card:#151933;--line:#2a3060}
+:root{--bg:#0b0d17;--fg:#e8eaf6;--mut:#8a90b4;--a:#7c5cff;--b:#00d4ff;--card:#151933;--line:#2a3060;--sel:#4f8ef7;--cmp:#f0a43a;--good:#2bb583;--bad:#e5607a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:72px 20px 48px}
-h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.1;margin:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;padding:0 20px 60px}
+.top,.layout,.wide{max-width:1280px;margin:0 auto}
+.layout{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:18px;align-items:stretch;margin-bottom:0}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.flow{max-width:1280px;margin:30px auto 0;text-align:center;color:var(--mut);font-size:.8rem}.flow a{color:var(--b)}
+.tut{color:var(--b);font-size:.9rem;margin-left:10px;text-decoration:none;display:inline-block;margin-top:6px;margin-left:0}
+details.sel{margin-bottom:18px}details.sel summary{cursor:pointer;color:var(--mut);padding:4px 2px 10px;list-style:none}details.sel summary::-webkit-details-marker{display:none}details.sel summary::before{content:'▾ ';}details.sel:not([open]) summary::before{content:'▸ '}
+.lbl{text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;margin-right:6px}details.sel b{color:var(--fg);font-weight:600}
+#q{width:100%;padding:14px 18px;font-size:1.05rem;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg);margin-bottom:10px}#q:focus{outline:none;border-color:var(--b)}
+.use{display:inline-block;margin-top:10px;background:linear-gradient(90deg,var(--a),var(--b));color:#06081a;font-weight:600;border-radius:999px;padding:7px 18px;text-decoration:none;font-size:.88rem}
+.top{padding:36px 0 18px}
+.back{color:var(--mut);text-decoration:none;font-size:.85rem}.back:hover{color:var(--fg)}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:10px 0 0}
 .grad{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{color:var(--mut);margin:12px 0 36px}
-.graph{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 8px}
-.graph svg{display:block;width:100%;height:auto;overflow:visible}
-.graph text{fill:var(--fg);font:17px system-ui,sans-serif}
-.graph .dim{opacity:.4}
-.graph .dot,.graph .pill{cursor:pointer}
-.graph .pill text{font:600 14px ui-monospace,monospace}
-.graph .pill.on rect{stroke-width:2.5}
-#q{width:100%;margin-top:24px;padding:16px 20px;font-size:1.15rem;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--fg)}
-#q:focus{outline:none;border-color:var(--b)}
-.log{font:.78rem ui-monospace,monospace;color:var(--mut);min-height:1.2em;margin:8px 2px}
-.results{list-style:none;margin:8px 0 0;padding:0}
-.results li{display:flex;gap:8px;align-items:center;padding:12px 0;border-top:1px solid #20254d;animation:in .3s}
-.results li div{flex:1}
-.results b{font-weight:600}
-.results small{display:block;color:var(--mut)}
-.results .empty{color:var(--mut);border:0}
-@keyframes in{from{opacity:0;transform:translateY(8px)}}
-mark{background:#7c5cff55;color:inherit;border-radius:3px}
-.help{position:fixed;right:18px;bottom:18px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mut);font:600 1rem system-ui;cursor:pointer}
-.help:hover{color:var(--fg);border-color:var(--b)}
+.lead{color:var(--mut);max-width:780px;margin:12px 0 0}
+.fake{display:block;margin-top:6px;font-size:.82rem;color:#b9a25a}
+h2{font-size:1.05rem;margin:0}h3{font-size:.95rem;margin:18px 0 6px;color:var(--mut);font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:18px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.legend{display:flex;gap:16px;color:var(--mut);font-size:.78rem}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:5px}
+.legend .ring{border:1.5px solid var(--fg)}.legend .sel{background:var(--sel)}.legend .cmp{background:var(--cmp)}
+#graph svg{display:block;width:100%;max-width:720px;height:auto;margin:0 auto}
+#graph text{font:12px system-ui,sans-serif;fill:var(--mut)}
+#graph .lane-label{font-weight:600;fill:var(--fg)}
+#graph .sub{font-size:12px;fill:var(--mut)}
+#graph .dot{cursor:pointer}
+#graph .dot:hover circle.main{r:9}
+.hint{color:var(--mut);font-size:.78rem;margin:6px 0 0}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;margin:0 2px;font:11px ui-monospace,monospace}
+.chead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.chead h2{font-size:1.25rem;line-height:1.25}
+.meta{color:var(--mut);font:.78rem ui-monospace,monospace;margin-top:3px}
+.kind{display:inline-block;font-size:.7rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin-left:6px;vertical-align:2px}
+.kind.corpus{color:#7fb0ff;border-color:#2e4a82}.kind.representation{color:#c59bf0;border-color:#5a3d78}.kind.ranking{color:#f0b95a;border-color:#7a5a24}.kind.ui{color:#6fd4a8;border-color:#245c47}
+button.btn{background:none;border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:6px 14px;font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
+button.btn:hover{border-color:var(--b)}button.btn.on{background:var(--cmp);border-color:var(--cmp);color:#1a1200}
+.log{margin:14px 0 4px;font:12.5px ui-monospace,monospace}
+.log div{display:flex;gap:10px;padding:3px 0}.log .more{color:var(--mut)}
+.fk{display:block;margin-top:12px;color:var(--mut);font:12px ui-monospace,monospace}
+.log div:first-child{border-top:0}
+.log .h{color:var(--sel);min-width:58px}.log .m{flex:1}.log .f{color:var(--mut)}
+.log .sep{color:var(--mut);font-size:11px;padding:5px 0 1px;border-top:1px solid #20254d;text-transform:uppercase;letter-spacing:.06em}
+table.m{width:100%;border-collapse:collapse;margin-top:10px}
+table.m th{font-weight:500;color:var(--mut);font-size:.75rem;text-align:right;padding:4px 6px}
+table.m th:first-child,table.m td:first-child{text-align:left}
+table.m td{padding:7px 6px;border-top:1px solid #20254d;text-align:right;font-variant-numeric:tabular-nums}
+table.m td:first-child{color:var(--mut);font-size:.85rem}
+.delta{font-size:.78rem;margin-left:6px}.good{color:var(--good)}.bad{color:var(--bad)}.neu{color:var(--mut)}
+.budget{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;font-size:.8rem;color:var(--mut)}
+.budget b{color:var(--fg);font-weight:600}
+.forkbox h2{font-size:1.05rem}
+.forkbox p{color:var(--mut);margin:4px 0 8px;font-size:.88rem}
+.forkbox code{display:block;background:#0e1124;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:12px ui-monospace,monospace;color:#a8b3ee;overflow-x:auto;white-space:nowrap}
+.forkbox a{color:var(--b);font-size:.85rem}
+#scatter svg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+#scatter text{font:10.5px system-ui;fill:var(--mut)}
+#scatter .pt{cursor:pointer}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:none;color:var(--mut);border-radius:999px;padding:4px 12px;font:inherit;font-size:.82rem;cursor:pointer}
+.chip.on{color:var(--fg);border-color:var(--b);background:#13204a}
+.rescols{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.rescols h4{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
+.rescols h4 .tag{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.rescols ol{list-style:none;margin:0;padding:0}
+.rescols li{display:flex;gap:10px;padding:10px 0;border-top:1px solid #20254d}
+.rescols li .rk{color:var(--mut);font:12px ui-monospace,monospace;min-width:34px}
+.rescols li b{font-weight:600}.rescols li small{display:block;color:var(--mut);font-size:.8rem}
+.rescols li a{color:inherit;text-decoration:none}.rescols li a:hover b{color:var(--b)}
+.mv{font-size:.72rem;margin-left:6px;padding:0 6px;border-radius:999px;border:1px solid}
+.mv.up{color:var(--good);border-color:var(--good)}.mv.down{color:var(--bad);border-color:var(--bad)}.mv.new{color:var(--cmp);border-color:var(--cmp)}
+.empty{color:var(--mut);font-size:.9rem}
 .onb{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 30%,#1a1f45,#0b0d17 70%);display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;padding:28px 20px 32px}
 .onb[hidden]{display:none}
 .onb #onb-skip{position:absolute;top:20px;right:24px}
@@ -94,135 +147,217 @@ mark{background:#7c5cff55;color:inherit;border-radius:3px}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes draw{to{stroke-dashoffset:0}}
 .flow{margin-top:48px;color:var(--mut);font:.8rem ui-monospace,monospace;text-align:center}
+.pop{opacity:0;animation:pop .6s forwards}.draw{stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1s forwards}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
 </style>
 
 <script>
-type Doc = { id: number; title: string; text: string };
-const base = document.body.dataset.base ?? '';
+import data from '../data/forks.json';
+
+type Metrics = { docs: number; ndcg10: number; recall100: number; indexMB: number; transferMB: number; coldStartMB: number; latencyS: number };
+type Commit = { id: string; fork: string; branch: string; parent: string | null; message: string; kind: string; author: string; date: string; metrics: Metrics | null; results?: Record<string, string[]>; pareto?: boolean };
+type Fork = { id: string; owner: string; name: string; title: string; about: string; parent: string | null; forkPoint: string | null; corpus: string | null; url: string; queries: string[] };
+type Doc = { title: string; url: string; snippet: string };
+
+const forks = data.forks as Fork[];
+const commits = data.commits as Commit[];
+const docs = data.docs as Record<string, Doc>;
+const forkById = new Map(forks.map((f) => [f.id, f]));
+const byId = new Map(commits.map((c) => [c.id, c]));
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
-const tok = (s: string) => s.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+const featured = new Set(data.featured as string[]);
 
-// Commit graph: each branch is a lane with a head commit and a ranking (doc id -> boost).
-type Commit = { id: number; msg: string; lane: number; parent: number | null };
-type Branch = { lane: number; head: number; boosts: Record<number, number> };
-const colors = ['#4f8ef7', '#2bb583', '#b77ad6', '#f0a43a', '#e5607a', '#36c2d6'];
-const commits: Commit[] = [
-  { id: 0, msg: 'Initial commit', lane: 0, parent: null },
-  { id: 1, msg: 'Add documents', lane: 0, parent: 0 },
-  { id: 2, msg: 'Promote community topics', lane: 1, parent: 1 },
-  { id: 3, msg: 'Promote efficiency topics', lane: 2, parent: 1 },
+// metric rows: label, key, higher is better, formatter
+const ROWS: { key: keyof Metrics; label: string; up: boolean; fmt: (v: number) => string }[] = [
+  { key: 'docs', label: 'Documents', up: true, fmt: (v) => v.toLocaleString('en') },
+  { key: 'ndcg10', label: 'nDCG@10', up: true, fmt: (v) => v.toFixed(3) },
+  { key: 'recall100', label: 'Recall@100', up: true, fmt: (v) => v.toFixed(3) },
+  { key: 'transferMB', label: 'Traffic per query', up: false, fmt: (v) => size(v) },
+  { key: 'coldStartMB', label: 'Cold start', up: false, fmt: (v) => size(v) },
+  { key: 'indexMB', label: 'Index size', up: false, fmt: (v) => size(v) },
+  { key: 'latencyS', label: 'Latency', up: false, fmt: (v) => `${v.toFixed(2)} s` },
 ];
-const branches: Record<string, Branch> = {
-  main: { lane: 0, head: 1, boosts: {} },
-  community: { lane: 1, head: 2, boosts: { 4: 3, 5: 3, 6: 3, 11: 2 } },
-  efficiency: { lane: 2, head: 3, boosts: { 7: 3, 8: 3, 9: 2 } },
+function size(mb: number) {
+  return mb < 1 ? `${Math.round(mb * 1000)} KB` : mb < 100 ? `${mb.toFixed(mb < 10 ? 2 : 1)} MB` : `${Math.round(mb)} MB`;
+}
+const COLORS = ['#4f8ef7', '#2bb583', '#b77ad6', '#f0a43a', '#e5607a', '#36c2d6', '#8fcf5a', '#e08a5e', '#7c8cff', '#d96bb0'];
+
+// ---- layout: x = generations since the root, y = lane (a fork, or a side branch of it) ----
+const depth = new Map<string, number>();
+const depthOf = (id: string): number => {
+  if (!depth.has(id)) { const p = byId.get(id)!.parent; depth.set(id, p ? depthOf(p) + 1 : 0); }
+  return depth.get(id)!;
 };
-let current = 'main';
+commits.forEach((c) => depthOf(c.id));
+const lanes: string[] = [];
+const kids = (id: string | null) => forks.filter((f) => f.parent === id);
+(function visit(f: Fork) {
+  const bs = [...new Set(commits.filter((c) => c.fork === f.id).map((c) => c.branch))];
+  bs.sort((a, b) => (a === 'main' ? -1 : b === 'main' ? 1 : 0));
+  bs.forEach((b) => lanes.push(`${f.id}/${b}`));
+  kids(f.id).forEach(visit);
+})(forks.find((f) => f.parent === null)!);
+const laneOf = (c: Commit) => lanes.indexOf(`${c.fork}/${c.branch}`);
+const forkIndex = new Map(forks.map((f, i) => [f.id, i]));
+const colorOf = (c: Commit) => COLORS[(forkIndex.get(c.fork)! ) % COLORS.length];
 
-const shards = new Map<string, Promise<Record<string, Record<string, number>>>>();
-const loaded: string[] = [];
-const getShard = (k: string) => {
-  if (!shards.has(k)) {
-    loaded.push(k);
-    shards.set(k, fetch(`${base}/index/${k}.json`).then((r) => (r.ok ? r.json() : {})));
+const LW = 38, X0 = 20, DY = 26, TOP = 170, BOT = 14;
+const maxDepth = Math.max(...commits.map((c) => depthOf(c.id)));
+const W = X0 * 2 + (lanes.length - 1) * LW, H = TOP + maxDepth * DY + BOT;
+const px = (c: Commit) => X0 + laneOf(c) * LW;
+const py = (c: Commit) => H - BOT - depthOf(c.id) * DY;
+
+// ---- state ----
+let sel: string = commits.find((c) => c.fork === 'healthy' && c.message.startsWith('Use only the first 100'))!.id;
+let cmp: string | null = null;
+let picking = false;
+let query = 0;
+
+const lineage = (id: string | null) => { const out: Commit[] = []; for (let c = id ? byId.get(id) : undefined; c; c = c.parent ? byId.get(c.parent) : undefined) out.push(c); return out; };
+
+function drawGraph() {
+  const path = new Set(lineage(sel).map((c) => c.id));
+  const cpath = new Set(lineage(cmp).map((c) => c.id));
+  let edges = '', hot = '', dots = '', labels = '';
+  for (const c of commits) {
+    if (!c.parent) continue;
+    const p = byId.get(c.parent)!;
+    const x1 = px(p), y1 = py(p), x2 = px(c), y2 = py(c), my = y1 + (y2 - y1) * 0.5;
+    const d = x1 === x2 ? `M${x1} ${y1} L${x2} ${y2}` : `M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}`;
+    const on = path.has(c.id), on2 = cpath.has(c.id) && !on;
+    if (on || on2) hot += `<path d="${d}" fill="none" stroke="${on ? 'var(--sel)' : 'var(--cmp)'}" stroke-width="4" stroke-linecap="round"/>`;
+    else edges += `<path d="${d}" fill="none" stroke="${colorOf(c)}" stroke-opacity=".28" stroke-width="2.5" stroke-linecap="round"/>`;
   }
-  return shards.get(k)!;
-};
-let docs: Record<number, Doc> = {};
-const docsReady = fetch(`${base}/index/docs.json`)
-  .then((r) => r.json())
-  .then((d: Doc[]) => { docs = Object.fromEntries(d.map((x) => [x.id, x])); });
-
-let scores: Record<number, number> = {};
-let terms: string[] = [];
-
-async function search(q: string) {
-  await docsReady;
-  terms = tok(q);
-  scores = {};
-  const keys = [...new Set(terms.map((t) => t.slice(0, 2)))];
-  const idx = Object.assign({}, ...(await Promise.all(keys.map(getShard)))) as Record<string, Record<string, number>>;
-  const total = Object.keys(docs).length;
-  for (const t of terms) {
-    const post = idx[t];
-    if (!post) continue;
-    const idf = Math.log(1 + total / Object.keys(post).length);
-    for (const [id, tf] of Object.entries(post)) scores[+id] = (scores[+id] || 0) + tf * idf;
+  for (const c of commits) {
+    const on = path.has(c.id), on2 = cpath.has(c.id);
+    const fill = c.id === sel ? 'var(--sel)' : c.id === cmp ? 'var(--cmp)' : on ? 'var(--sel)' : on2 ? 'var(--cmp)' : colorOf(c);
+    const op = on || on2 ? 1 : 0.5;
+    const r = c.id === sel || c.id === cmp ? 7 : 4.5;
+    dots += `<g class="dot" data-id="${c.id}"><title>${c.message} (${c.id})</title>` +
+      `<circle cx="${px(c)}" cy="${py(c)}" r="11" fill="transparent"/>` +
+      (c.id === sel || c.id === cmp ? `<circle cx="${px(c)}" cy="${py(c)}" r="10" fill="${fill}" opacity=".25"/>` : '') +
+      `<circle class="main" cx="${px(c)}" cy="${py(c)}" r="${r}" fill="${fill}" opacity="${op}"/>` +
+      `</g>`;
   }
-  $('#log').textContent = loaded.length ? `loaded: ${loaded.map((k) => k + '.json').join(' ')}` : '';
-  render();
+  lanes.forEach((l, i) => {
+    const [fid, branch] = l.split('/');
+    const f = forkById.get(fid)!;
+    const last = commits.filter((c) => c.fork === fid && c.branch === branch).sort((a, b) => depthOf(a.id) - depthOf(b.id)).pop()!;
+    const x = X0 + i * LW, y = py(last) - 12;
+    const isFeatured = featured.has(fid) && branch === 'main';
+    const title = branch === 'main' ? f.title : `${f.title} · ${branch}`;
+    const m = last.metrics;
+    labels += `<g transform="translate(${x + 4} ${y}) rotate(-75)"><text class="lane-label" x="0" y="0" style="${isFeatured ? '' : 'font-weight:500;fill:var(--mut)'}">${title}</text>` +
+      `</g>`;
+  });
+  $('#graph').innerHTML = `<svg viewBox="-6 0 ${W + 90} ${H}">${edges}${hot}${dots}${labels}</svg>`;
 }
 
-const hl = (s: string) =>
-  terms.length ? s.replace(/[a-z0-9]+/gi, (w) => (terms.includes(w.toLowerCase()) ? `<mark>${w}</mark>` : w)) : s;
-
-function renderGraph() {
-  const ROW = 58, X0 = 30, LANE = 46, W = 720;
-  const lanes = Math.max(...Object.values(branches).map((b) => b.lane)) + 1;
-  const labelX = X0 + Math.max(lanes, 3) * LANE + 16;
-  const rows = [...commits].reverse();
-  const y = (id: number) => 28 + rows.findIndex((c) => c.id === id) * ROW;
-  const x = (lane: number) => X0 + lane * LANE;
-  const owner = (lane: number) => Object.keys(branches).find((k) => branches[k].lane === lane)!;
-  const reach = new Set<number>();
-  for (let c: number | null = branches[current].head; c !== null; c = commits[c].parent) reach.add(c);
-  let svg = '';
-  rows.forEach((c, i) => { if (i) svg += `<line x1="${X0}" x2="${W - 10}" y1="${y(c.id) + ROW / 2}" y2="${y(c.id) + ROW / 2}" stroke="#20254d" stroke-width="1"/>`; });
-  for (const c of rows) {
-    if (c.parent === null) continue;
-    const col = colors[c.lane % colors.length];
-    const p = commits[c.parent];
-    const mid = (y(c.id) + y(p.id)) / 2;
-    const d = c.lane === p.lane
-      ? `M${x(c.lane)} ${y(c.id)} L${x(p.lane)} ${y(p.id)}`
-      : `M${x(c.lane)} ${y(c.id)} C${x(c.lane)} ${mid} ${x(p.lane)} ${mid} ${x(p.lane)} ${y(p.id)}`;
-    svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" class="${reach.has(c.id) ? '' : 'dim'}"/>`;
-  }
-  for (const c of rows) {
-    const col = colors[c.lane % colors.length];
-    const dim = reach.has(c.id) ? '' : 'dim';
-    svg += `<g class="${dim}"><circle class="dot" data-b="${owner(c.lane)}" cx="${x(c.lane)}" cy="${y(c.id)}" r="12" fill="${col}"/>` +
-      `<text x="${labelX}" y="${y(c.id) + 6}">${c.msg}</text></g>`;
-  }
-  const slot: Record<number, number> = {};
-  for (const [name, b] of Object.entries(branches)) {
-    const w = name.length * 9 + 28;
-    const k = (slot[b.head] = (slot[b.head] || 0) + 1);
-    const px = W - 10 - w - (k - 1) * 0;
-    const py = y(b.head) - 14 - (k - 1) * 30;
-    const col = colors[b.lane % colors.length];
-    svg += `<g class="pill${name === current ? ' on' : ''}" data-b="${name}">` +
-      `<rect x="${px}" y="${py}" width="${w}" height="28" rx="14" fill="${col}${name === current ? '' : '22'}" stroke="${col}" stroke-width="1.5"/>` +
-      `<text x="${px + w / 2}" y="${py + 19}" text-anchor="middle" style="fill:${name === current ? '#fff' : col}">${name}</text></g>`;
-  }
-  $('#graph').innerHTML = `<svg viewBox="0 0 ${W} ${rows.length * ROW + 10}">${svg}</svg>`;
+function delta(row: (typeof ROWS)[number], a: number, b: number) {
+  const d = a - b;
+  if (!isFinite(d) || Math.abs(d) < 1e-9) return `<span class="delta neu">±0</span>`;
+  const rel = Math.abs(d) / Math.max(Math.abs(b), 1e-9);
+  const better = (d > 0) === row.up;
+  const cls = rel < 0.01 ? 'neu' : better ? 'good' : 'bad';
+  const txt = row.key === 'docs' ? `${d > 0 ? '+' : '−'}${Math.abs(d).toLocaleString('en')}`
+    : row.key === 'ndcg10' || row.key === 'recall100' ? `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(3)}`
+    : `${d > 0 ? '+' : '−'}${row.fmt(Math.abs(d))}`;
+  return `<span class="delta ${cls}">${txt}</span>`;
 }
 
-function render() {
-  const br = branches[current];
-  const ids = Object.keys(scores).map(Number);
-  const s = (id: number) => scores[id] + (br.boosts[id] || 0) * 2;
-  ids.sort((a, b) => s(b) - s(a) || a - b);
-  $('#res').innerHTML = ids.length
-    ? ids.slice(0, 5).map((id) => `<li data-id="${id}"><div><b>${hl(docs[id].title)}</b><small>${hl(docs[id].text)}</small></div></li>`).join('')
-    : `<li class="empty">${terms.length ? 'No results.' : ''}</li>`;
-  renderGraph();
+function drawCard() {
+  const c = byId.get(sel)!, f = forkById.get(c.fork)!;
+  const p = c.parent ? byId.get(c.parent) : null;
+  const lines = lineage(sel);
+  const log = lines.slice(0, 4).map((l) => `<div><span class="h">${l.id}</span><span class="m">${l.message}</span></div>`).join('') +
+    (lines.length > 4 ? `<div class="more">+ ${lines.length - 4} earlier commits</div>` : '');
+  const keys: (keyof Metrics)[] = ['docs', 'ndcg10', 'transferMB', 'coldStartMB'];
+  let table = '';
+  if (c.metrics) {
+    table = `<table class="m"><tr><th></th><th></th><th>vs. parent</th></tr>` + ROWS.filter((r) => keys.includes(r.key)).map((r) =>
+      `<tr><td>${r.label}</td><td>${r.fmt(c.metrics![r.key])}</td><td>${p?.metrics ? delta(r, c.metrics![r.key], p.metrics[r.key]) : ''}</td></tr>`).join('') + `</table>`;
+  } else table = `<p class="empty">Template or shared hub: no benchmark yet.</p>`;
+  const parent = f.parent ? forkById.get(f.parent)! : null;
+  $('#card').innerHTML =
+    `<h2>${f.title}</h2><div class="meta">${c.message} · @${f.owner}</div>` +
+    `<div class="log" aria-label="git log">${log}</div>${table}` +
+    `<a class="use" href="#results-panel" onclick="document.querySelector('details.sel').open=false;document.getElementById('q').focus();return false">Use this index</a>` +
+    `<code class="fk">gh repo fork ${parent ? `${parent.owner}/${parent.name}` : `${f.owner}/${f.name}`}</code>`;
 }
 
-$('#graph').addEventListener('click', (e) => {
-  const t = (e.target as HTMLElement).closest('[data-b]') as HTMLElement | null;
-  if (!t) return;
-  current = t.dataset.b!;
-  render();
+function search(f: Fork, text: string) {
+  const terms = text.toLowerCase().split(/\s+/).filter(Boolean);
+  return Object.entries(docs).filter(([k]) => k.startsWith(`${f.corpus}:`)).map(([k, d]) => {
+    const t = d.title.toLowerCase(), b = d.snippet.toLowerCase();
+    return { k, score: terms.reduce((a, w) => a + (t.includes(w) ? 3 : 0) + (b.includes(w) ? 1 : 0), 0) };
+  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 5).map((x) => x.k);
+}
+
+function drawResults() {
+  const c = byId.get(sel)!, f = forkById.get(c.fork)!;
+  const qs = f.queries;
+  query = Math.min(query, Math.max(0, qs.length - 1));
+  $('#queries').innerHTML = qs.map((q, i) => `<button class="chip${i === query ? ' on' : ''}" data-q="${i}">${q}</button>`).join('');
+  const q = qs[query];
+  const typed = (document.querySelector('#q') as HTMLInputElement).value.trim();
+  const A = typed && f.corpus ? search(f, typed) : c.results?.[q];
+  const other = cmp ? byId.get(cmp)! : null;
+  const sameCorpus = other && forkById.get(other.fork)!.corpus === f.corpus;
+  const B = sameCorpus ? other!.results?.[q] : undefined;
+  if (!A) { $('#results').innerHTML = `<p class="empty">This commit has no corpus, so there is nothing to search yet. Select a commit of a corpus fork.</p>`; return; }
+  const col = (c1: Commit, ids: string[], other: string[] | undefined, color: string) =>
+    `<div><h4><span class="tag" style="background:${color}"></span>${forkById.get(c1.fork)!.title}: ${c1.message}</h4><ol>` +
+    ids.map((id, i) => {
+      const d = docs[id];
+      const j = other ? other.indexOf(id) : -1;
+      const mv = !other ? '' : j < 0 ? `<span class="mv new">new</span>` : j > i ? `<span class="mv up">↑ ${j - i}</span>` : j < i ? `<span class="mv down">↓ ${i - j}</span>` : '';
+      return `<li><span class="rk">#${i + 1}</span><div><a href="${d.url}" target="_blank" rel="noopener"><b>${d.title}</b></a>${mv}</div></li>`;
+    }).join('') + `</ol></div>`;
+  let html = col(c, A, B, 'var(--sel)');
+  if (other) html += B ? col(other, B, A, 'var(--cmp)') : `<p class="empty">The pinned commit belongs to another corpus, so it cannot answer this query. Pin a commit of the same corpus to compare rankings.</p>`;
+  $('#results').innerHTML = html;
+  $('#queries').style.display = typed ? 'none' : '';
+}
+
+function update() {
+  $('#selname').textContent = `${forkById.get(byId.get(sel)!.fork)!.title} · ${byId.get(sel)!.message}`;
+  history.replaceState(null, '', `#${sel}${cmp ? '+' + cmp : ''}`);
+  drawGraph(); drawCard(); drawResults();
+}
+
+function choose(id: string) {
+  if (!byId.has(id)) return;
+  if (picking) { cmp = id === sel ? null : id; picking = false; } else sel = id;
+  update();
+}
+document.addEventListener('click', (e) => {
+  const t = e.target as HTMLElement;
+  const dot = t.closest('[data-id]') as HTMLElement | null;
+  if (dot) return choose(dot.dataset.id!);
+  const chip = t.closest('[data-q]') as HTMLElement | null;
+  if (chip) { query = +chip.dataset.q!; drawResults(); }
+});
+document.addEventListener('input', (e) => { if ((e.target as HTMLElement).id === 'q') drawResults(); });
+document.addEventListener('keydown', (e) => {
+  if ((e.target as HTMLElement).tagName === 'INPUT' || !(document.querySelector('#onb') as HTMLElement).hidden) return;
+  const c = byId.get(sel)!;
+  let next: Commit | undefined;
+  if (e.key === 'ArrowDown') next = c.parent ? byId.get(c.parent) : undefined;
+  else if (e.key === 'ArrowUp') { const ch = commits.filter((x) => x.parent === c.id); next = ch.find((x) => x.fork === c.fork && x.branch === c.branch) ?? ch[0]; }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    const l = laneOf(c) + (e.key === 'ArrowLeft' ? -1 : 1);
+    next = commits.filter((x) => laneOf(x) === l).sort((a, b) => Math.abs(depthOf(a.id) - depthOf(c.id)) - Math.abs(depthOf(b.id) - depthOf(c.id)))[0];
+  } else return;
+  e.preventDefault();
+  if (next) { sel = next.id; update(); }
 });
 
-let timer: number;
-$('#q').addEventListener('input', (e) => {
-  clearTimeout(timer);
-  timer = window.setTimeout(() => search((e.target as HTMLInputElement).value), 120);
-});
-render();
-
+const m = location.hash.slice(1).split('+');
+if (m[0] && byId.has(m[0])) sel = m[0];
+if (m[1] && byId.has(m[1])) cmp = m[1];
+update();
+{
 // onboarding: the GitHub-style example, then the transfer to search engines
 const BLUE = '#4f8ef7', GREEN = '#2bb583', PURPLE = '#b77ad6';
 const pop = (d: number, inner: string) => `<g class="pop" style="animation-delay:${d}s">${inner}</g>`;
@@ -329,14 +464,15 @@ function openOnb() {
 $('#onb-next').addEventListener('click', () => (step === steps.length - 1 ? closeOnb() : (step++, showStep())));
 $('#onb-back').addEventListener('click', () => { if (step > 0) { step--; showStep(); } });
 $('#onb-skip').addEventListener('click', closeOnb);
-$('#help').addEventListener('click', openOnb);
 addEventListener('keydown', (e) => {
   if (onb.hidden) return;
   if (e.key === 'Escape') closeOnb();
   if (e.key === 'ArrowRight') $('#onb-next').click();
   if (e.key === 'ArrowLeft') $('#onb-back').click();
 });
+$('#tut').addEventListener('click', (e) => { e.preventDefault(); openOnb(); });
 if (!localStorage.getItem('onboarded')) openOnb();
+}
 </script>
 </body>
 </html>

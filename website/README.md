@@ -10,3 +10,10 @@ docker run --rm -v "$PWD:/site" -w /site node:22-slim sh -c "npm install && npm 
 ```
 
 For GitHub Pages, build with `SITE_BASE=/<repo>/`. The demo corpus is in `src/data/corpus.json`; `scripts/build-index.mjs` generates the shards into `public/index/` (git-ignored).
+
+## Start page: fork explorer
+
+`src/pages/index.astro` renders the fork graph (bottom-up, details on the left) from `src/data/forks.json`.
+The data is currently simulated; regenerate it from the repo root with
+`docker run --rm --user $(id -u):$(id -g) -v "$PWD:/work" -w /work --entrypoint python3 forkbench website/scripts/fake-forks.py`.
+Run the site with `./start.sh`. The tutorial overlay opens on the first visit and via "Run the tutorial".
