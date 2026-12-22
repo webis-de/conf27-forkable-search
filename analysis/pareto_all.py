@@ -58,13 +58,15 @@ def read_all_hosts(experiment):
               help="Which query mode the transfer and latency numbers come from.")
 @click.option("--columns", type=click.IntRange(min=1), default=3, show_default=True,
               help="Corpora per row of panels; further corpora wrap into additional blocks of rows.")
+@click.option("--row-height", type=float, default=2.3, show_default=True,
+              help="Height in inches of each row of panels (used for up to two rows).")
 @click.option("--title", help="Figure title.")
 @click.option("-o", "--output", type=click.Path(file_okay=False), default="plots", show_default=True,
               help="Output directory.")
 @click.option("--paper-dir", type=click.Path(file_okay=False),
               help="Also copy pareto.pdf here as pareto-<name>.pdf, where <name> is the last component of --output "
                    f"(the paper figures are in {PAPER_DIR}).")
-def main(experiments, metrics, costs, mode, columns, title, output, paper_dir):
+def main(experiments, metrics, costs, mode, columns, row_height, title, output, paper_dir):
     """Plot the Pareto frontiers of EXPERIMENTS side by side."""
     costs = costs or ("transfer",)
     metrics = metrics or ("ndcg_cut_10", "recall_100")
@@ -76,7 +78,7 @@ def main(experiments, metrics, costs, mode, columns, title, output, paper_dir):
     ncols = min(columns, len(data))
     blocks = -(-len(data) // ncols)
     nrows = blocks * len(rows_spec)
-    fig, axes = plt.subplots(nrows, ncols, figsize=(8.1, (2.3 if nrows <= 2 else 1.9) * nrows + 1.3), squeeze=False)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(8.1, (row_height if nrows <= 2 else 1.9) * nrows + 1.3), squeeze=False)
     for k in range(len(data), blocks * ncols):
         for i in range(len(rows_spec)):
             axes[k // ncols * len(rows_spec) + i][k % ncols].axis("off")

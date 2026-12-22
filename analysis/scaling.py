@@ -4,7 +4,7 @@
 
 EXPERIMENTS are directories named <dataset>-<size> (see experiments/scaling/). Each line is one document
 representation with a fixed query representation and ranking config, so only the corpus size changes. Rows are the
-effectiveness metric, the index size, the data transferred per query and the median query latency. One host is used for all sizes (by default the
+effectiveness metric, the data transferred per query and the median query latency. One host is used for all sizes (by default the
 one with results for most sizes), because latencies differ between hosts.
 """
 
@@ -79,7 +79,7 @@ def label(doc_rep):
               help="Also copy the main outputs here.")
 @click.option("--no-paper", is_flag=True, help="Do not copy anything to the paper directory.")
 def main(experiments, metric, doc_reps, query_rep, config, mode, host, title, output, paper_dir, no_paper):
-    """Plot how effectiveness, index size and latency scale with the corpus size."""
+    """Plot how effectiveness, traffic and latency scale with the corpus size."""
     doc_reps = doc_reps or ("raw", "first10", "first100")
     series = defaultdict(dict)  # dataset -> size -> experiment path
     for e in map(Path, experiments):
@@ -102,9 +102,9 @@ def main(experiments, metric, doc_reps, query_rep, config, mode, host, title, ou
             data.setdefault(dataset, {})[size] = {r["doc_rep"]: r for r in rows
                                                   if r["query_rep"] == query_rep and r["config"] == config}
     enc = pareto.encoding(all_rows)
-    panels = [(metric, pareto.METRICS[metric], False), ("index_size_bytes", "Index size [MB]", True),
+    panels = [(metric, pareto.METRICS[metric], False),
               (f"{mode}.avg_kb", "Traffic [MB/Query]", True), (f"{mode}.p50_ms", "Latency [s]", True)]
-    scale = {"index_size_bytes": 1e-6, f"{mode}.avg_kb": 1e-3, f"{mode}.p50_ms": 1e-3}
+    scale = {f"{mode}.avg_kb": 1e-3, f"{mode}.p50_ms": 1e-3}
 
     plt.rcParams.update({"font.size": 13, "font.family": "DejaVu Sans"})
     fig, axes = plt.subplots(len(panels), len(data), figsize=(1.95 * len(data) + 1.0, 2.0 * len(panels) + 1.2), squeeze=False, layout="constrained")
