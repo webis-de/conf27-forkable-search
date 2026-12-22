@@ -7,6 +7,7 @@ const PACKED = /^(.*\/)pagefind\/((?:fragment|index)\/[^/?#]+)/;
 /** Wraps `fetch`: requests for packed Pagefind files become range requests into pagefind.pack. */
 export function packedFetch(fetchImpl) {
   const tables = new Map();
+  const whole = new Map(); // packs of servers that ignore Range, downloaded once
   const table = (base) => {
     if (!tables.has(base)) {
       tables.set(base, fetchImpl(`${base}pack.json`).then((r) => r.json()).then(({ files, sizes }) => {
@@ -26,10 +27,13 @@ export function packedFetch(fetchImpl) {
     const entry = (await table(base)).get(path);
     if (!entry) return new Response(null, { status: 404 });
     const [offset, size] = entry;
-    const response = await fetchImpl(`${base}pagefind.pack`, { headers: { Range: `bytes=${offset}-${offset + size - 1}` } });
-    if (!response.ok) return response;
-    const bytes = await response.arrayBuffer();
-    // a server that ignores Range answers with the whole pack
-    return new Response(response.status === 206 ? bytes : bytes.slice(offset, offset + size));
+    if (!whole.has(base)) {
+      const response = await fetchImpl(`${base}pagefind.pack`, { headers: { Range: `bytes=${offset}-${offset + size - 1}` } });
+      if (!response.ok) return response;
+      const bytes = await response.arrayBuffer();
+      if (response.status === 206) return new Response(bytes);
+      whole.set(base, bytes);
+    }
+    return new Response(whole.get(base).slice(offset, offset + size));
   };
 }

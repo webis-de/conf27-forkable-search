@@ -32,8 +32,11 @@ test('packed files are served with range requests into the pack', async () => {
 });
 
 test('a server without range support still yields the right bytes', async () => {
-  const f = packedFetch(fakeFetch({ ranges: false }).impl);
+  const { impl, calls } = fakeFetch({ ranges: false });
+  const f = packedFetch(impl);
   assert.equal(await text(await f(`${BASE}pagefind/fragment/b.pf_fragment`)), 'BB');
+  assert.equal(await text(await f(`${BASE}pagefind/fragment/a.pf_fragment`)), 'AAA');
+  assert.equal(calls.filter(([u]) => u.endsWith('pack')).length, 1, 'the whole pack is downloaded once');
 });
 
 test('other requests pass through and unknown files are 404', async () => {
