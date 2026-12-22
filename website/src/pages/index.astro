@@ -8,13 +8,43 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Forkable Search Engines</title>
   <meta name="description" content="A git repository hosts a static web page as search engine. Fork it, change it, continue upon disagreement." />
+  <link rel="icon" type="image/png" href="https://assets.webis.de/img/favicon.png" />
+  <link rel="stylesheet" href="https://assets.webis.de/css/style.css" />
 </head>
-<body data-base={base}>
+<body class="uk-offcanvas-content" data-base={base}>
+<script is:inline src="https://assets.webis.de/js/thirdparty/uikit/uikit.min.js"></script>
+<script is:inline src="https://assets.webis.de/js/thirdparty/uikit/uikit-icons.min.js"></script>
+
+<div class="uk-background-secondary global-nav" data-uk-sticky>
+  <nav class="uk-navbar-container uk-navbar-transparent uk-container uk-light" data-uk-navbar="mode: click">
+    <div class="uk-navbar-left">
+      <ul class="uk-navbar-nav">
+        <li><a href="https://webis.de/"><img src="https://assets.webis.de/img/webis-logo.png" alt="Webis Logo" class="uk-logo" /> Webis.de</a></li>
+        <li class="nav-title uk-active"><a href={base + '/'}>Forkable Search Engines</a></li>
+      </ul>
+    </div>
+    <div class="uk-navbar-right">
+      <ul class="uk-navbar-nav">
+        <li><a href="#" id="tut">Tutorial</a></li>
+        <li><a href="https://github.com/webis-de/conf27-forkable-search" target="_blank" rel="noopener">Repository</a></li>
+      </ul>
+    </div>
+  </nav>
+</div>
+
+<div data-uk-height-viewport="expand: true">
+<nav class="uk-container">
+  <ul class="uk-breadcrumb">
+    <li><a href="https://webis.de">Webis.de</a></li>
+    <li><a href="https://webis.de/research.html">Research</a></li>
+    <li><a href={base + '/'}>Forkable Search Engines (Demo)</a></li>
+  </ul>
+</nav>
+<main class="uk-section uk-section-default uk-padding-remove-top">
+<div class="uk-container">
 <header class="top">
-  <h1><span class="grad">Forkable</span> Search Engines</h1>
   <p class="lead">Pick an index: every node is a commit of a search engine that lives in a git repository.
-    <span class="fake">Demo data: the graph and numbers are simulated.</span>
-    <a class="tut" id="tut" href="#">Run the tutorial →</a></p>
+    <span class="fake">Demo data: the graph and numbers are simulated.</span></p>
 </header>
 
 <details class="wide sel" open>
@@ -30,6 +60,23 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <div class="chips" id="queries"></div>
   <div id="results" class="rescols"></div>
 </section>
+</div>
+</main>
+</div>
+
+<footer class="uk-section uk-section-muted uk-section-xsmall footer-section">
+  <div class="uk-container">
+    <div class="uk-grid uk-grid-small">
+      <div class="uk-width-expand uk-visible@s"></div>
+      <div>
+        &copy; 2026 <a href="https://webis.de/">Webis Group</a> <span class="uk-padding-small">&bullet;</span>
+        <a href="https://github.com/webis-de/conf27-forkable-search"><span data-uk-icon="icon: github; ratio:0.8"></span></a> <span class="uk-padding-small">&bullet;</span>
+        <a href="https://webis.de/people.html">Contact</a> <span class="uk-padding-small">&bullet;</span>
+        <a href="https://webis.de/legal.html">Impressum / Terms / Privacy</a>
+      </div>
+    </div>
+  </div>
+</footer>
 
 <div id="onb" class="onb" hidden>
   <button id="onb-skip" class="ghost" aria-label="Skip intro">Skip</button>
@@ -48,26 +95,26 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 
 <style is:global>
-:root{--bg:#0b0d17;--fg:#e8eaf6;--mut:#8a90b4;--a:#7c5cff;--b:#00d4ff;--card:#151933;--line:#2a3060;--sel:#4f8ef7;--cmp:#f0a43a;--good:#2bb583;--bad:#e5607a}
+.global-nav .nav-title a{color:#fff;font-weight:600;font-size:1.35rem;text-transform:none}
+footer.footer-section{padding-top:10px;padding-bottom:10px;font-size:.85rem}
+:root{--bg:#fff;--fg:#222;--mut:#666;--a:#0645ad;--b:#0645ad;--card:#fff;--line:#d9dde3;--soft:#eceef2;--sel:#0645ad;--cmp:#c77700;--good:#1a7f4b;--bad:#b3261e}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;padding:0 20px 60px}
-.top,.layout,.wide{max-width:1280px;margin:0 auto}
+
 .layout{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:18px;align-items:stretch;margin-bottom:0}
 @media(max-width:980px){.layout{grid-template-columns:1fr}}
 .flow{max-width:1280px;margin:30px auto 0;text-align:center;color:var(--mut);font-size:.8rem}.flow a{color:var(--b)}
 .tut{color:var(--b);font-size:.9rem;margin-left:10px;text-decoration:none;display:inline-block;margin-top:6px;margin-left:0}
 details.sel{margin-bottom:18px}details.sel summary{cursor:pointer;color:var(--mut);padding:4px 2px 10px;list-style:none}details.sel summary::-webkit-details-marker{display:none}details.sel summary::before{content:'▾ ';}details.sel:not([open]) summary::before{content:'▸ '}
 .lbl{text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;margin-right:6px}details.sel b{color:var(--fg);font-weight:600}
-#q{width:100%;padding:14px 18px;font-size:1.05rem;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg);margin-bottom:10px}#q:focus{outline:none;border-color:var(--b)}
-.use{display:inline-block;margin-top:10px;background:linear-gradient(90deg,var(--a),var(--b));color:#06081a;font-weight:600;border-radius:999px;padding:7px 18px;text-decoration:none;font-size:.88rem}
-.top{padding:36px 0 18px}
+#q{width:100%;padding:14px 18px;font-size:1.05rem;border-radius:2px;border:1px solid var(--line);background:#fff;color:var(--fg);margin-bottom:10px}#q:focus{outline:none;border-color:var(--b)}
+.use{display:inline-block;margin-top:10px;background:var(--a);color:#fff;font-weight:600;border-radius:2px;padding:7px 18px;text-decoration:none;font-size:.88rem}
+.top{padding:8px 0 18px}
 .back{color:var(--mut);text-decoration:none;font-size:.85rem}.back:hover{color:var(--fg)}
-h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:10px 0 0}
-.grad{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad{color:var(--a)}
 .lead{color:var(--mut);max-width:780px;margin:12px 0 0}
-.fake{display:block;margin-top:6px;font-size:.82rem;color:#b9a25a}
+.fake{display:block;margin-top:6px;font-size:.82rem;color:#9a6200}
 h2{font-size:1.05rem;margin:0}h3{font-size:.95rem;margin:18px 0 6px;color:var(--mut);font-weight:600}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:2px;padding:16px 18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .legend{display:flex;gap:16px;color:var(--mut);font-size:.78rem}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:5px}
@@ -84,45 +131,45 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;margin:0 2px;fo
 .chead h2{font-size:1.25rem;line-height:1.25}
 .meta{color:var(--mut);font:.78rem ui-monospace,monospace;margin-top:3px}
 .kind{display:inline-block;font-size:.7rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin-left:6px;vertical-align:2px}
-.kind.corpus{color:#7fb0ff;border-color:#2e4a82}.kind.representation{color:#c59bf0;border-color:#5a3d78}.kind.ranking{color:#f0b95a;border-color:#7a5a24}.kind.ui{color:#6fd4a8;border-color:#245c47}
-button.btn{background:none;border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:6px 14px;font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
-button.btn:hover{border-color:var(--b)}button.btn.on{background:var(--cmp);border-color:var(--cmp);color:#1a1200}
+.kind.corpus{color:#1f5fbf;border-color:#a9c4ee}.kind.representation{color:#7b3fa6;border-color:#d4b8e8}.kind.ranking{color:#9a6200;border-color:#ebcf94}.kind.ui{color:#1a7f4b;border-color:#a6dbc0}
+button.btn{background:none;border:1px solid var(--line);color:var(--fg);border-radius:2px;padding:6px 14px;font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
+button.btn:hover{border-color:var(--b)}button.btn.on{background:var(--cmp);border-color:var(--cmp);color:#fff}
 .log{margin:14px 0 4px;font:12.5px ui-monospace,monospace}
 .log div{display:flex;gap:10px;padding:3px 0}.log .more{color:var(--mut)}
 .fk{display:block;margin-top:12px;color:var(--mut);font:12px ui-monospace,monospace}
 .log div:first-child{border-top:0}
 .log .h{color:var(--sel);min-width:58px}.log .m{flex:1}.log .f{color:var(--mut)}
-.log .sep{color:var(--mut);font-size:11px;padding:5px 0 1px;border-top:1px solid #20254d;text-transform:uppercase;letter-spacing:.06em}
+.log .sep{color:var(--mut);font-size:11px;padding:5px 0 1px;border-top:1px solid var(--soft);text-transform:uppercase;letter-spacing:.06em}
 table.m{width:100%;border-collapse:collapse;margin-top:10px}
 table.m th{font-weight:500;color:var(--mut);font-size:.75rem;text-align:right;padding:4px 6px}
 table.m th:first-child,table.m td:first-child{text-align:left}
-table.m td{padding:7px 6px;border-top:1px solid #20254d;text-align:right;font-variant-numeric:tabular-nums}
+table.m td{padding:7px 6px;border-top:1px solid var(--soft);text-align:right;font-variant-numeric:tabular-nums}
 table.m td:first-child{color:var(--mut);font-size:.85rem}
 .delta{font-size:.78rem;margin-left:6px}.good{color:var(--good)}.bad{color:var(--bad)}.neu{color:var(--mut)}
 .budget{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;font-size:.8rem;color:var(--mut)}
 .budget b{color:var(--fg);font-weight:600}
 .forkbox h2{font-size:1.05rem}
 .forkbox p{color:var(--mut);margin:4px 0 8px;font-size:.88rem}
-.forkbox code{display:block;background:#0e1124;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:12px ui-monospace,monospace;color:#a8b3ee;overflow-x:auto;white-space:nowrap}
+.forkbox code{display:block;background:#f5f5f5;border:1px solid var(--line);border-radius:2px;padding:6px 10px;font:12px ui-monospace,monospace;color:#454545;overflow-x:auto;white-space:nowrap}
 .forkbox a{color:var(--b);font-size:.85rem}
 #scatter svg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
 #scatter text{font:10.5px system-ui;fill:var(--mut)}
 #scatter .pt{cursor:pointer}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:none;color:var(--mut);border-radius:999px;padding:4px 12px;font:inherit;font-size:.82rem;cursor:pointer}
-.chip.on{color:var(--fg);border-color:var(--b);background:#13204a}
+.chip{border:1px solid var(--line);background:none;color:var(--mut);border-radius:2px;padding:4px 12px;font:inherit;font-size:.82rem;cursor:pointer}
+.chip.on{color:var(--a);border-color:var(--b);background:#e8f0fb}
 .rescols{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .rescols h4{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
 .rescols h4 .tag{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .rescols ol{list-style:none;margin:0;padding:0}
-.rescols li{display:flex;gap:10px;padding:10px 0;border-top:1px solid #20254d}
+.rescols li{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--soft)}
 .rescols li .rk{color:var(--mut);font:12px ui-monospace,monospace;min-width:34px}
 .rescols li b{font-weight:600}.rescols li small{display:block;color:var(--mut);font-size:.8rem}
 .rescols li a{color:inherit;text-decoration:none}.rescols li a:hover b{color:var(--b)}
 .mv{font-size:.72rem;margin-left:6px;padding:0 6px;border-radius:999px;border:1px solid}
 .mv.up{color:var(--good);border-color:var(--good)}.mv.down{color:var(--bad);border-color:var(--bad)}.mv.new{color:var(--cmp);border-color:var(--cmp)}
 .empty{color:var(--mut);font-size:.9rem}
-.onb{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 30%,#1a1f45,#0b0d17 70%);display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;padding:28px 20px 32px}
+.onb{position:fixed;inset:0;z-index:900;background:#f7f8fa;display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;padding:28px 20px 32px}
 .onb[hidden]{display:none}
 .onb #onb-skip{position:absolute;top:20px;right:24px}
 .onb .brand{font-size:clamp(1.8rem,5vw,3rem);font-weight:700;line-height:1.1;margin-top:8px;text-align:center}
@@ -135,7 +182,7 @@ table.m td:first-child{color:var(--mut);font-size:.85rem}
 .onb .bar{display:flex;align-items:center;justify-content:space-between;width:min(620px,100%);margin-top:8px}
 .onb .dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin:0 4px;transition:.2s}
 .onb .dots span.on{background:var(--b);width:24px;border-radius:4px}
-.onb .next{padding:12px 28px;border:0;border-radius:999px;background:linear-gradient(90deg,var(--a),var(--b));color:#fff;font:600 1.05rem system-ui;cursor:pointer}
+.onb .next{padding:12px 28px;border:0;border-radius:2px;background:var(--a);color:#fff;font:600 1.05rem system-ui;cursor:pointer}
 .onb .ghost{background:none;border:0;color:var(--mut);cursor:pointer;font:inherit;padding:8px 12px}
 .onb .ghost:hover{color:var(--fg)}
 .onb .ghost[disabled]{visibility:hidden}
@@ -362,7 +409,7 @@ update();
 const BLUE = '#4f8ef7', GREEN = '#2bb583', PURPLE = '#b77ad6';
 const pop = (d: number, inner: string) => `<g class="pop" style="animation-delay:${d}s">${inner}</g>`;
 const card = (x: number, y: number, w: number, h: number, title: string, color: string, sub = '') =>
-  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#151933" stroke="${color}" stroke-width="2.5"/>` +
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#fff" stroke="${color}" stroke-width="2.5"/>` +
   `<text class="mono" x="${x + 20}" y="${y + 34}" font-size="18" font-weight="600">${title}</text>` +
   (sub ? `<text class="mut" x="${x + 20}" y="${y + 56}" font-size="13">${sub}</text>` : '');
 // commit slot j counts from the bottom of a card, so shared history lines up across cards
@@ -425,12 +472,12 @@ const steps = [
     p: '',
     art: () => {
       const chip = (x: number, color: string, name: string, l1: string, l2: string, d: number) =>
-        pop(d, `<rect x="${x}" y="165" width="210" height="110" rx="16" fill="#151933" stroke="${color}" stroke-width="2.5"/>` +
+        pop(d, `<rect x="${x}" y="165" width="210" height="110" rx="16" fill="#fff" stroke="${color}" stroke-width="2.5"/>` +
           `<text class="mono" x="${x + 20}" y="200" font-size="18" font-weight="600" style="fill:${color}">${name}</text>` +
           `<text x="${x + 20}" y="232" font-size="14">${l1}</text><text x="${x + 20}" y="254" font-size="14">${l2}</text>`);
-      const arrow = (x: number, d: number) => pop(d, `<path d="M${x} 220 H${x + 22} M${x + 14} 212 L${x + 22} 220 L${x + 14} 228" stroke="#8a90b4" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
+      const arrow = (x: number, d: number) => pop(d, `<path d="M${x} 220 H${x + 22} M${x + 14} 212 L${x + 22} 220 L${x + 14} 228" stroke="#666" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
       return svg(
-        pop(0, `<rect x="20" y="10" width="680" height="125" rx="14" fill="#080a12" stroke="#2a3060" stroke-width="2"/>` +
+        pop(0, `<rect x="20" y="10" width="680" height="125" rx="14" fill="#080a12" stroke="#c9ced6" stroke-width="2"/>` +
           `<circle cx="42" cy="30" r="5" fill="#e5607a"/><circle cx="60" cy="30" r="5" fill="#f0a43a"/><circle cx="78" cy="30" r="5" fill="#2bb583"/>`) +
         pop(0.3, `<text class="mono" x="40" y="75" font-size="17" style="fill:#7ee787">$ forkbench run experiments/cranfield.yaml</text>`) +
         pop(1.8, `<text class="mono" x="40" y="108" font-size="17" style="fill:#7ee787">$ forkbench serve experiments/data/cranfield</text>`) +
@@ -459,6 +506,7 @@ function closeOnb() {
 function openOnb() {
   step = 0;
   showStep();
+  onb.style.top = `${Math.round($('.global-nav').getBoundingClientRect().bottom)}px`;
   onb.hidden = false;
 }
 $('#onb-next').addEventListener('click', () => (step === steps.length - 1 ? closeOnb() : (step++, showStep())));
