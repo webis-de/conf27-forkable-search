@@ -56,6 +56,14 @@ CHAIN = [
     ("t50", "Lite: first 50 terms", "representation", "nostop-first50", Q_BEST, "lite"),
 ]
 
+# Which commits (hence which indexes) a corpus gets, to keep the deployed demo small: the two most interesting corpora
+# get all three document representations, three medium ones two, the rest only the raw index.
+FULL = ["sel", "qs", "t200", "t50"]
+MEDIUM = ["sel", "qs", "t200"]
+BASIC = ["sel", "qs"]
+DEPTH = {"computer-science": FULL, "recipes": FULL,
+         "recipes-healthy": MEDIUM, "cities-germany": MEDIUM, "crime-movies": MEDIUM}
+
 # Forks: `parent` is (parent fork, parent commit key); `select` is the message of the first commit.
 FORKS = [
     dict(id="base", owner="forkable-search", name="template", title="Base", parent=None, corpus=None,
@@ -133,7 +141,8 @@ def main():
                           url=f"https://{spec['owner']}.github.io/{spec['name']}/",
                           queries=[q["query"] for q in evals[key].queries] if key else []))
         if key:
-            steps = [(k, m.format(select=spec["select"]), kind, dr, qr, br) for k, m, kind, dr, qr, br in CHAIN]
+            steps = [(k, m.format(select=spec["select"]), kind, dr, qr, br) for k, m, kind, dr, qr, br in CHAIN
+                     if k in DEPTH.get(key, BASIC)]
         else:
             steps = [(k, m, kind, None, None, "main") for k, m, kind in spec["hub"]]
         last = {}
