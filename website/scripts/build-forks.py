@@ -52,9 +52,7 @@ Q_RAW, Q_BEST = "strip", "strip-nostop-min3"
 CHAIN = [
     ("sel", "{select}", "corpus", "raw", Q_RAW, "main"),
     ("qs", "Drop stopwords from queries", "ranking", "raw", Q_BEST, "main"),
-    ("ns", "Index without stopwords", "representation", "nostop", Q_BEST, "main"),
     ("t200", "Index only the first 200 terms", "representation", "nostop-first200", Q_BEST, "main"),
-    ("t100", "Index only the first 100 terms", "representation", "nostop-first100", Q_BEST, "main"),
     ("t50", "Lite: first 50 terms", "representation", "nostop-first50", Q_BEST, "lite"),
 ]
 

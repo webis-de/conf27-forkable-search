@@ -493,50 +493,14 @@
    "pareto": true
   },
   {
-   "id": "2b2ae81",
-   "fork": "recipes",
-   "branch": "main",
-   "parent": "2c1b9ef",
-   "message": "Index without stopwords",
-   "kind": "representation",
-   "author": "foodies",
-   "date": "2026-11-25T04:00",
-   "metrics": {
-    "docs": 11037,
-    "ndcg10": 0.582,
-    "recall100": 0.624,
-    "indexMB": 12.1,
-    "transferMB": 0.167,
-    "latencyS": 0.33
-   },
-   "index": {
-    "experiment": "recipes",
-    "docRep": "nostop"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": true
-  },
-  {
    "id": "0546dc9",
    "fork": "recipes",
    "branch": "main",
-   "parent": "2b2ae81",
+   "parent": "2c1b9ef",
    "message": "Index only the first 200 terms",
    "kind": "representation",
    "author": "foodies",
-   "date": "2026-11-25T20:00",
+   "date": "2026-11-25T04:00",
    "metrics": {
     "docs": 11037,
     "ndcg10": 0.564,
@@ -565,50 +529,14 @@
    "pareto": true
   },
   {
-   "id": "f90b757",
-   "fork": "recipes",
-   "branch": "main",
-   "parent": "0546dc9",
-   "message": "Index only the first 100 terms",
-   "kind": "representation",
-   "author": "foodies",
-   "date": "2026-11-27T02:00",
-   "metrics": {
-    "docs": 11037,
-    "ndcg10": 0.479,
-    "recall100": 0.446,
-    "indexMB": 8.6,
-    "transferMB": 0.097,
-    "latencyS": 0.2
-   },
-   "index": {
-    "experiment": "recipes",
-    "docRep": "nostop-first100"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": true
-  },
-  {
    "id": "836b1cf",
    "fork": "recipes",
    "branch": "lite",
-   "parent": "f90b757",
+   "parent": "0546dc9",
    "message": "Lite: first 50 terms",
    "kind": "representation",
    "author": "foodies",
-   "date": "2026-11-27T18:00",
+   "date": "2026-11-25T20:00",
    "metrics": {
     "docs": 11037,
     "ndcg10": 0.335,
@@ -644,7 +572,7 @@
    "message": "Only recipes tagged healthy",
    "kind": "corpus",
    "author": "nutri-lab",
-   "date": "2026-11-28T21:00",
+   "date": "2026-11-27T02:00",
    "metrics": {
     "docs": 7689,
     "ndcg10": 0.674,
@@ -676,7 +604,7 @@
    "message": "Drop stopwords from queries",
    "kind": "ranking",
    "author": "nutri-lab",
-   "date": "2026-11-29T13:00",
+   "date": "2026-11-27T18:00",
    "metrics": {
     "docs": 7689,
     "ndcg10": 0.708,
@@ -705,50 +633,14 @@
    "pareto": false
   },
   {
-   "id": "f79d236",
-   "fork": "healthy",
-   "branch": "main",
-   "parent": "59dc989",
-   "message": "Index without stopwords",
-   "kind": "representation",
-   "author": "nutri-lab",
-   "date": "2026-11-30T11:00",
-   "metrics": {
-    "docs": 7689,
-    "ndcg10": 0.703,
-    "recall100": 0.756,
-    "indexMB": 8.7,
-    "transferMB": 0.154,
-    "latencyS": 0.35
-   },
-   "index": {
-    "experiment": "recipes-healthy",
-    "docRep": "nostop"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": false
-  },
-  {
    "id": "962119d",
    "fork": "healthy",
    "branch": "main",
-   "parent": "f79d236",
+   "parent": "59dc989",
    "message": "Index only the first 200 terms",
    "kind": "representation",
    "author": "nutri-lab",
-   "date": "2026-12-01T10:00",
+   "date": "2026-11-28T21:00",
    "metrics": {
     "docs": 7689,
     "ndcg10": 0.718,
@@ -777,50 +669,14 @@
    "pareto": true
   },
   {
-   "id": "2fa21d7",
-   "fork": "healthy",
-   "branch": "main",
-   "parent": "962119d",
-   "message": "Index only the first 100 terms",
-   "kind": "representation",
-   "author": "nutri-lab",
-   "date": "2026-12-01T19:00",
-   "metrics": {
-    "docs": 7689,
-    "ndcg10": 0.632,
-    "recall100": 0.501,
-    "indexMB": 6.3,
-    "transferMB": 0.091,
-    "latencyS": 0.24
-   },
-   "index": {
-    "experiment": "recipes-healthy",
-    "docRep": "nostop-first100"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": true
-  },
-  {
    "id": "533bbf6",
    "fork": "healthy",
    "branch": "lite",
-   "parent": "2fa21d7",
+   "parent": "962119d",
    "message": "Lite: first 50 terms",
    "kind": "representation",
    "author": "nutri-lab",
-   "date": "2026-12-02T21:00",
+   "date": "2026-11-29T13:00",
    "metrics": {
     "docs": 7689,
     "ndcg10": 0.444,
@@ -856,7 +712,7 @@
    "message": "Only recipes tagged italian",
    "kind": "corpus",
    "author": "nonna-collective",
-   "date": "2026-12-03T21:00",
+   "date": "2026-11-30T11:00",
    "metrics": {
     "docs": 2573,
     "ndcg10": 0.518,
@@ -888,7 +744,7 @@
    "message": "Drop stopwords from queries",
    "kind": "ranking",
    "author": "nonna-collective",
-   "date": "2026-12-04T06:00",
+   "date": "2026-12-01T10:00",
    "metrics": {
     "docs": 2573,
     "ndcg10": 0.529,
@@ -917,50 +773,14 @@
    "pareto": false
   },
   {
-   "id": "8350712",
-   "fork": "italian",
-   "branch": "main",
-   "parent": "1ef7403",
-   "message": "Index without stopwords",
-   "kind": "representation",
-   "author": "nonna-collective",
-   "date": "2026-12-05T03:00",
-   "metrics": {
-    "docs": 2573,
-    "ndcg10": 0.535,
-    "recall100": 0.577,
-    "indexMB": 3.7,
-    "transferMB": 0.108,
-    "latencyS": 0.2
-   },
-   "index": {
-    "experiment": "recipes-italian",
-    "docRep": "nostop"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": false
-  },
-  {
    "id": "545aabb",
    "fork": "italian",
    "branch": "main",
-   "parent": "8350712",
+   "parent": "1ef7403",
    "message": "Index only the first 200 terms",
    "kind": "representation",
    "author": "nonna-collective",
-   "date": "2026-12-06T00:00",
+   "date": "2026-12-01T19:00",
    "metrics": {
     "docs": 2573,
     "ndcg10": 0.543,
@@ -989,50 +809,14 @@
    "pareto": true
   },
   {
-   "id": "85f5e9d",
-   "fork": "italian",
-   "branch": "main",
-   "parent": "545aabb",
-   "message": "Index only the first 100 terms",
-   "kind": "representation",
-   "author": "nonna-collective",
-   "date": "2026-12-07T08:00",
-   "metrics": {
-    "docs": 2573,
-    "ndcg10": 0.461,
-    "recall100": 0.432,
-    "indexMB": 2.5,
-    "transferMB": 0.08,
-    "latencyS": 0.14
-   },
-   "index": {
-    "experiment": "recipes-italian",
-    "docRep": "nostop-first100"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": true
-  },
-  {
    "id": "f9fc7ad",
    "fork": "italian",
    "branch": "lite",
-   "parent": "85f5e9d",
+   "parent": "545aabb",
    "message": "Lite: first 50 terms",
    "kind": "representation",
    "author": "nonna-collective",
-   "date": "2026-12-08T21:00",
+   "date": "2026-12-02T21:00",
    "metrics": {
     "docs": 2573,
     "ndcg10": 0.405,
@@ -1068,7 +852,7 @@
    "message": "Only recipes tagged vegan",
    "kind": "corpus",
    "author": "green-kitchen",
-   "date": "2026-12-09T16:00",
+   "date": "2026-12-03T21:00",
    "metrics": {
     "docs": 3333,
     "ndcg10": 0.527,
@@ -1100,7 +884,7 @@
    "message": "Drop stopwords from queries",
    "kind": "ranking",
    "author": "green-kitchen",
-   "date": "2026-12-10T07:00",
+   "date": "2026-12-04T06:00",
    "metrics": {
     "docs": 3333,
     "ndcg10": 0.534,
@@ -1129,50 +913,14 @@
    "pareto": false
   },
   {
-   "id": "07392c2",
-   "fork": "vegan",
-   "branch": "main",
-   "parent": "401ded3",
-   "message": "Index without stopwords",
-   "kind": "representation",
-   "author": "green-kitchen",
-   "date": "2026-12-11T09:00",
-   "metrics": {
-    "docs": 3333,
-    "ndcg10": 0.526,
-    "recall100": 0.522,
-    "indexMB": 4.2,
-    "transferMB": 0.106,
-    "latencyS": 0.15
-   },
-   "index": {
-    "experiment": "recipes-vegan",
-    "docRep": "nostop"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": false
-  },
-  {
    "id": "d00b155",
    "fork": "vegan",
    "branch": "main",
-   "parent": "07392c2",
+   "parent": "401ded3",
    "message": "Index only the first 200 terms",
    "kind": "representation",
    "author": "green-kitchen",
-   "date": "2026-12-12T12:00",
+   "date": "2026-12-05T03:00",
    "metrics": {
     "docs": 3333,
     "ndcg10": 0.536,
@@ -1201,50 +949,14 @@
    "pareto": true
   },
   {
-   "id": "4adb004",
-   "fork": "vegan",
-   "branch": "main",
-   "parent": "d00b155",
-   "message": "Index only the first 100 terms",
-   "kind": "representation",
-   "author": "green-kitchen",
-   "date": "2026-12-13T07:00",
-   "metrics": {
-    "docs": 3333,
-    "ndcg10": 0.445,
-    "recall100": 0.335,
-    "indexMB": 3.2,
-    "transferMB": 0.081,
-    "latencyS": 0.11
-   },
-   "index": {
-    "experiment": "recipes-vegan",
-    "docRep": "nostop-first100"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": true
-  },
-  {
    "id": "3046b85",
    "fork": "vegan",
    "branch": "lite",
-   "parent": "4adb004",
+   "parent": "d00b155",
    "message": "Lite: first 50 terms",
    "kind": "representation",
    "author": "green-kitchen",
-   "date": "2026-12-14T13:00",
+   "date": "2026-12-06T00:00",
    "metrics": {
     "docs": 3333,
     "ndcg10": 0.339,
@@ -1280,7 +992,7 @@
    "message": "Import English Wikipedia articles",
    "kind": "corpus",
    "author": "open-encyclopedia",
-   "date": "2026-12-15T23:00",
+   "date": "2026-12-07T08:00",
    "metrics": null
   },
   {
@@ -1291,7 +1003,7 @@
    "message": "Strip infoboxes and navigation boxes",
    "kind": "corpus",
    "author": "open-encyclopedia",
-   "date": "2026-12-17T04:00",
+   "date": "2026-12-08T21:00",
    "metrics": null
   },
   {
@@ -1302,7 +1014,7 @@
    "message": "Select articles in Category:Computer science",
    "kind": "corpus",
    "author": "cs-reading-group",
-   "date": "2026-12-17T19:00",
+   "date": "2026-12-09T16:00",
    "metrics": {
     "docs": 12350,
     "ndcg10": 0.475,
@@ -1334,7 +1046,7 @@
    "message": "Drop stopwords from queries",
    "kind": "ranking",
    "author": "cs-reading-group",
-   "date": "2026-12-19T05:00",
+   "date": "2026-12-10T07:00",
    "metrics": {
     "docs": 12350,
     "ndcg10": 0.482,
@@ -1363,50 +1075,14 @@
    "pareto": false
   },
   {
-   "id": "eb5d2d1",
-   "fork": "cs",
-   "branch": "main",
-   "parent": "c4541ff",
-   "message": "Index without stopwords",
-   "kind": "representation",
-   "author": "cs-reading-group",
-   "date": "2026-12-20T09:00",
-   "metrics": {
-    "docs": 12350,
-    "ndcg10": 0.478,
-    "recall100": 0.747,
-    "indexMB": 39.4,
-    "transferMB": 1.149,
-    "latencyS": 0.69
-   },
-   "index": {
-    "experiment": "wikipedia-computer-science",
-    "docRep": "nostop"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": false
-  },
-  {
    "id": "423f2c0",
    "fork": "cs",
    "branch": "main",
-   "parent": "eb5d2d1",
+   "parent": "c4541ff",
    "message": "Index only the first 200 terms",
    "kind": "representation",
    "author": "cs-reading-group",
-   "date": "2026-12-21T10:00",
+   "date": "2026-12-11T09:00",
    "metrics": {
     "docs": 12350,
     "ndcg10": 0.525,
@@ -1435,50 +1111,14 @@
    "pareto": true
   },
   {
-   "id": "0c0a3c0",
-   "fork": "cs",
-   "branch": "main",
-   "parent": "423f2c0",
-   "message": "Index only the first 100 terms",
-   "kind": "representation",
-   "author": "cs-reading-group",
-   "date": "2026-12-21T22:00",
-   "metrics": {
-    "docs": 12350,
-    "ndcg10": 0.469,
-    "recall100": 0.497,
-    "indexMB": 11.4,
-    "transferMB": 0.123,
-    "latencyS": 0.15
-   },
-   "index": {
-    "experiment": "wikipedia-computer-science",
-    "docRep": "nostop-first100"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": true
-  },
-  {
    "id": "c19417e",
    "fork": "cs",
    "branch": "lite",
-   "parent": "0c0a3c0",
+   "parent": "423f2c0",
    "message": "Lite: first 50 terms",
    "kind": "representation",
    "author": "cs-reading-group",
-   "date": "2026-12-22T15:00",
+   "date": "2026-12-12T12:00",
    "metrics": {
     "docs": 12350,
     "ndcg10": 0.383,
@@ -1514,7 +1154,7 @@
    "message": "Only articles related to information retrieval",
    "kind": "corpus",
    "author": "ir-lab",
-   "date": "2026-12-22T23:00",
+   "date": "2026-12-13T07:00",
    "metrics": {
     "docs": 383,
     "ndcg10": 0.638,
@@ -1546,7 +1186,7 @@
    "message": "Drop stopwords from queries",
    "kind": "ranking",
    "author": "ir-lab",
-   "date": "2026-12-24T00:00",
+   "date": "2026-12-14T13:00",
    "metrics": {
     "docs": 383,
     "ndcg10": 0.646,
@@ -1572,53 +1212,17 @@
     "termSimilarity": 2.0,
     "termSaturation": 0.8
    },
-   "pareto": false
-  },
-  {
-   "id": "e159576",
-   "fork": "ir",
-   "branch": "main",
-   "parent": "c4e3996",
-   "message": "Index without stopwords",
-   "kind": "representation",
-   "author": "ir-lab",
-   "date": "2026-12-25T11:00",
-   "metrics": {
-    "docs": 383,
-    "ndcg10": 0.648,
-    "recall100": 0.67,
-    "indexMB": 2.9,
-    "transferMB": 0.243,
-    "latencyS": 0.18
-   },
-   "index": {
-    "experiment": "wikipedia-information-retrieval",
-    "docRep": "nostop"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
    "pareto": true
   },
   {
    "id": "cab789d",
    "fork": "ir",
    "branch": "main",
-   "parent": "e159576",
+   "parent": "c4e3996",
    "message": "Index only the first 200 terms",
    "kind": "representation",
    "author": "ir-lab",
-   "date": "2026-12-26T08:00",
+   "date": "2026-12-15T23:00",
    "metrics": {
     "docs": 383,
     "ndcg10": 0.478,
@@ -1647,50 +1251,14 @@
    "pareto": true
   },
   {
-   "id": "97ad885",
-   "fork": "ir",
-   "branch": "main",
-   "parent": "cab789d",
-   "message": "Index only the first 100 terms",
-   "kind": "representation",
-   "author": "ir-lab",
-   "date": "2026-12-27T22:00",
-   "metrics": {
-    "docs": 383,
-    "ndcg10": 0.398,
-    "recall100": 0.317,
-    "indexMB": 1.0,
-    "transferMB": 0.074,
-    "latencyS": 0.08
-   },
-   "index": {
-    "experiment": "wikipedia-information-retrieval",
-    "docRep": "nostop-first100"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": true
-  },
-  {
    "id": "9a262df",
    "fork": "ir",
    "branch": "lite",
-   "parent": "97ad885",
+   "parent": "cab789d",
    "message": "Lite: first 50 terms",
    "kind": "representation",
    "author": "ir-lab",
-   "date": "2026-12-28T09:00",
+   "date": "2026-12-17T04:00",
    "metrics": {
     "docs": 383,
     "ndcg10": 0.311,
@@ -1726,7 +1294,7 @@
    "message": "Select crime films",
    "kind": "corpus",
    "author": "cinephiles",
-   "date": "2026-12-29T07:00",
+   "date": "2026-12-17T19:00",
    "metrics": {
     "docs": 5126,
     "ndcg10": 0.507,
@@ -1758,7 +1326,7 @@
    "message": "Drop stopwords from queries",
    "kind": "ranking",
    "author": "cinephiles",
-   "date": "2026-12-30T14:00",
+   "date": "2026-12-19T05:00",
    "metrics": {
     "docs": 5126,
     "ndcg10": 0.551,
@@ -1787,50 +1355,14 @@
    "pareto": true
   },
   {
-   "id": "8155f4f",
-   "fork": "crime",
-   "branch": "main",
-   "parent": "3a9ea70",
-   "message": "Index without stopwords",
-   "kind": "representation",
-   "author": "cinephiles",
-   "date": "2026-12-31T19:00",
-   "metrics": {
-    "docs": 5126,
-    "ndcg10": 0.547,
-    "recall100": 0.541,
-    "indexMB": 12.2,
-    "transferMB": 0.32,
-    "latencyS": 0.24
-   },
-   "index": {
-    "experiment": "wikipedia-crime-movies",
-    "docRep": "nostop"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": true
-  },
-  {
    "id": "2c1b14f",
    "fork": "crime",
    "branch": "main",
-   "parent": "8155f4f",
+   "parent": "3a9ea70",
    "message": "Index only the first 200 terms",
    "kind": "representation",
    "author": "cinephiles",
-   "date": "2027-01-01T05:00",
+   "date": "2026-12-20T09:00",
    "metrics": {
     "docs": 5126,
     "ndcg10": 0.395,
@@ -1859,50 +1391,14 @@
    "pareto": true
   },
   {
-   "id": "1b39286",
-   "fork": "crime",
-   "branch": "main",
-   "parent": "2c1b14f",
-   "message": "Index only the first 100 terms",
-   "kind": "representation",
-   "author": "cinephiles",
-   "date": "2027-01-01T21:00",
-   "metrics": {
-    "docs": 5126,
-    "ndcg10": 0.291,
-    "recall100": 0.212,
-    "indexMB": 5.0,
-    "transferMB": 0.13,
-    "latencyS": 0.09
-   },
-   "index": {
-    "experiment": "wikipedia-crime-movies",
-    "docRep": "nostop-first100"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": true
-  },
-  {
    "id": "362e9bf",
    "fork": "crime",
    "branch": "lite",
-   "parent": "1b39286",
+   "parent": "2c1b14f",
    "message": "Lite: first 50 terms",
    "kind": "representation",
    "author": "cinephiles",
-   "date": "2027-01-02T19:00",
+   "date": "2026-12-21T10:00",
    "metrics": {
     "docs": 5126,
     "ndcg10": 0.2,
@@ -1938,7 +1434,7 @@
    "message": "Only films tagged film noir",
    "kind": "corpus",
    "author": "late-show",
-   "date": "2027-01-03T04:00",
+   "date": "2026-12-21T22:00",
    "metrics": {
     "docs": 1782,
     "ndcg10": 0.663,
@@ -1970,7 +1466,7 @@
    "message": "Drop stopwords from queries",
    "kind": "ranking",
    "author": "late-show",
-   "date": "2027-01-03T14:00",
+   "date": "2026-12-22T15:00",
    "metrics": {
     "docs": 1782,
     "ndcg10": 0.667,
@@ -1996,53 +1492,17 @@
     "termSimilarity": 2.0,
     "termSaturation": 0.8
    },
-   "pareto": false
-  },
-  {
-   "id": "6a07695",
-   "fork": "noir",
-   "branch": "main",
-   "parent": "4ecd2ee",
-   "message": "Index without stopwords",
-   "kind": "representation",
-   "author": "late-show",
-   "date": "2027-01-05T06:00",
-   "metrics": {
-    "docs": 1782,
-    "ndcg10": 0.679,
-    "recall100": 0.653,
-    "indexMB": 7.3,
-    "transferMB": 0.312,
-    "latencyS": 0.18
-   },
-   "index": {
-    "experiment": "wikipedia-film-noir",
-    "docRep": "nostop"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
    "pareto": true
   },
   {
    "id": "1240eb1",
    "fork": "noir",
    "branch": "main",
-   "parent": "6a07695",
+   "parent": "4ecd2ee",
    "message": "Index only the first 200 terms",
    "kind": "representation",
    "author": "late-show",
-   "date": "2027-01-06T19:00",
+   "date": "2026-12-22T23:00",
    "metrics": {
     "docs": 1782,
     "ndcg10": 0.449,
@@ -2071,50 +1531,14 @@
    "pareto": true
   },
   {
-   "id": "674a23e",
-   "fork": "noir",
-   "branch": "main",
-   "parent": "1240eb1",
-   "message": "Index only the first 100 terms",
-   "kind": "representation",
-   "author": "late-show",
-   "date": "2027-01-08T02:00",
-   "metrics": {
-    "docs": 1782,
-    "ndcg10": 0.403,
-    "recall100": 0.455,
-    "indexMB": 2.2,
-    "transferMB": 0.096,
-    "latencyS": 0.1
-   },
-   "index": {
-    "experiment": "wikipedia-film-noir",
-    "docRep": "nostop-first100"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": false
-  },
-  {
    "id": "7256191",
    "fork": "noir",
    "branch": "lite",
-   "parent": "674a23e",
+   "parent": "1240eb1",
    "message": "Lite: first 50 terms",
    "kind": "representation",
    "author": "late-show",
-   "date": "2027-01-08T11:00",
+   "date": "2026-12-24T00:00",
    "metrics": {
     "docs": 1782,
     "ndcg10": 0.404,
@@ -2150,7 +1574,7 @@
    "message": "Select German settlements",
    "kind": "corpus",
    "author": "de-places",
-   "date": "2027-01-09T23:00",
+   "date": "2026-12-25T11:00",
    "metrics": {
     "docs": 12423,
     "ndcg10": 0.602,
@@ -2182,7 +1606,7 @@
    "message": "Drop stopwords from queries",
    "kind": "ranking",
    "author": "de-places",
-   "date": "2027-01-10T18:00",
+   "date": "2026-12-26T08:00",
    "metrics": {
     "docs": 12423,
     "ndcg10": 0.634,
@@ -2211,50 +1635,14 @@
    "pareto": true
   },
   {
-   "id": "6731aa7",
-   "fork": "germany",
-   "branch": "main",
-   "parent": "4e16939",
-   "message": "Index without stopwords",
-   "kind": "representation",
-   "author": "de-places",
-   "date": "2027-01-11T12:00",
-   "metrics": {
-    "docs": 12423,
-    "ndcg10": 0.618,
-    "recall100": 0.49,
-    "indexMB": 16.5,
-    "transferMB": 0.649,
-    "latencyS": 0.39
-   },
-   "index": {
-    "experiment": "wikipedia-cities-germany",
-    "docRep": "nostop"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": true
-  },
-  {
    "id": "cab9b0f",
    "fork": "germany",
    "branch": "main",
-   "parent": "6731aa7",
+   "parent": "4e16939",
    "message": "Index only the first 200 terms",
    "kind": "representation",
    "author": "de-places",
-   "date": "2027-01-11T19:00",
+   "date": "2026-12-27T22:00",
    "metrics": {
     "docs": 12423,
     "ndcg10": 0.438,
@@ -2283,50 +1671,14 @@
    "pareto": true
   },
   {
-   "id": "0637ca2",
-   "fork": "germany",
-   "branch": "main",
-   "parent": "cab9b0f",
-   "message": "Index only the first 100 terms",
-   "kind": "representation",
-   "author": "de-places",
-   "date": "2027-01-12T07:00",
-   "metrics": {
-    "docs": 12423,
-    "ndcg10": 0.358,
-    "recall100": 0.17,
-    "indexMB": 7.2,
-    "transferMB": 0.133,
-    "latencyS": 0.1
-   },
-   "index": {
-    "experiment": "wikipedia-cities-germany",
-    "docRep": "nostop-first100"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": true
-  },
-  {
    "id": "f9e4ca4",
    "fork": "germany",
    "branch": "lite",
-   "parent": "0637ca2",
+   "parent": "cab9b0f",
    "message": "Lite: first 50 terms",
    "kind": "representation",
    "author": "de-places",
-   "date": "2027-01-13T07:00",
+   "date": "2026-12-28T09:00",
    "metrics": {
     "docs": 12423,
     "ndcg10": 0.246,
@@ -2362,7 +1714,7 @@
    "message": "Only towns in Thuringia",
    "kind": "corpus",
    "author": "thueringen-info",
-   "date": "2027-01-14T20:00",
+   "date": "2026-12-29T07:00",
    "metrics": {
     "docs": 1128,
     "ndcg10": 0.679,
@@ -2394,7 +1746,7 @@
    "message": "Drop stopwords from queries",
    "kind": "ranking",
    "author": "thueringen-info",
-   "date": "2027-01-15T06:00",
+   "date": "2026-12-30T14:00",
    "metrics": {
     "docs": 1128,
     "ndcg10": 0.67,
@@ -2420,53 +1772,17 @@
     "termSimilarity": 2.0,
     "termSaturation": 0.8
    },
-   "pareto": false
-  },
-  {
-   "id": "23c7e40",
-   "fork": "thuringia",
-   "branch": "main",
-   "parent": "0bffbb6",
-   "message": "Index without stopwords",
-   "kind": "representation",
-   "author": "thueringen-info",
-   "date": "2027-01-16T21:00",
-   "metrics": {
-    "docs": 1128,
-    "ndcg10": 0.672,
-    "recall100": 0.64,
-    "indexMB": 1.6,
-    "transferMB": 0.129,
-    "latencyS": 0.1
-   },
-   "index": {
-    "experiment": "wikipedia-cities-thuringia",
-    "docRep": "nostop"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
    "pareto": true
   },
   {
    "id": "6fee17e",
    "fork": "thuringia",
    "branch": "main",
-   "parent": "23c7e40",
+   "parent": "0bffbb6",
    "message": "Index only the first 200 terms",
    "kind": "representation",
    "author": "thueringen-info",
-   "date": "2027-01-17T03:00",
+   "date": "2026-12-31T19:00",
    "metrics": {
     "docs": 1128,
     "ndcg10": 0.41,
@@ -2495,50 +1811,14 @@
    "pareto": true
   },
   {
-   "id": "61542dd",
-   "fork": "thuringia",
-   "branch": "main",
-   "parent": "6fee17e",
-   "message": "Index only the first 100 terms",
-   "kind": "representation",
-   "author": "thueringen-info",
-   "date": "2027-01-17T15:00",
-   "metrics": {
-    "docs": 1128,
-    "ndcg10": 0.38,
-    "recall100": 0.343,
-    "indexMB": 1.2,
-    "transferMB": 0.072,
-    "latencyS": 0.08
-   },
-   "index": {
-    "experiment": "wikipedia-cities-thuringia",
-    "docRep": "nostop-first100"
-   },
-   "queryRep": [
-    "strip_punct",
-    "stopwords",
-    {
-     "min_length": 3
-    }
-   ],
-   "ranking": {
-    "termFrequency": 0.4,
-    "pageLength": 0.5,
-    "termSimilarity": 2.0,
-    "termSaturation": 0.8
-   },
-   "pareto": true
-  },
-  {
    "id": "aafe2bb",
    "fork": "thuringia",
    "branch": "lite",
-   "parent": "61542dd",
+   "parent": "6fee17e",
    "message": "Lite: first 50 terms",
    "kind": "representation",
    "author": "thueringen-info",
-   "date": "2027-01-18T04:00",
+   "date": "2027-01-01T05:00",
    "metrics": {
     "docs": 1128,
     "ndcg10": 0.173,

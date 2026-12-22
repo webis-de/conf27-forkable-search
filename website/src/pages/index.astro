@@ -264,7 +264,7 @@ const px = (c: Commit) => X0 + laneOf(c) * LW;
 const py = (c: Commit) => H - BOT - depthOf(c.id) * DY;
 
 // ---- state ----
-let sel: string = commits.find((c) => c.fork === 'healthy' && c.message.startsWith('Index only the first 100'))!.id;
+let sel: string = commits.find((c) => c.fork === 'healthy' && c.message.startsWith('Index only the first 200'))!.id;
 let cmp: string | null = null;
 let picking = false;
 let version = 0; // discards the answers of outdated searches
