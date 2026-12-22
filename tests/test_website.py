@@ -74,3 +74,17 @@ def test_document_table_reads_title_and_url(indexes, tmp_path):
     with gzip.open(corpus / "corpus.jsonl.gz", "wt", encoding="utf-8") as f:
         f.write(json.dumps({"docno": 7, "text": "Chicken soup\n\nboil it"}) + "\n")
     assert indexes.document_table("recipes", tmp_path) == {"7": ["Chicken soup", "https://www.food.com/recipe/7"]}
+
+
+def test_pack_index_concatenates_small_files_and_keeps_the_rest(indexes, tmp_path):
+    index = tmp_path / "raw" / "pagefind"
+    for sub, name, blob in [("fragment", "b.pf_fragment", b"BB"), ("fragment", "a.pf_fragment", b"AAA"), ("index", "c.pf_index", b"CCCC")]:
+        (index / sub).mkdir(parents=True, exist_ok=True)
+        (index / sub / name).write_bytes(blob)
+    (index / "pagefind.js").write_text("js")
+    (index / "pagefind-ui.js").write_text("ui")
+    assert indexes.pack_index(index) == 3
+    table = json.loads((tmp_path / "raw" / "pack.json").read_text())
+    assert table == {"files": ["fragment/a.pf_fragment", "fragment/b.pf_fragment", "index/c.pf_index"], "sizes": [3, 2, 4]}
+    assert (tmp_path / "raw" / "pagefind.pack").read_bytes() == b"AAABBCCCC"
+    assert sorted(p.name for p in index.iterdir()) == ["pagefind.js"]

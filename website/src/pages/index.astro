@@ -162,8 +162,9 @@ table.m td:first-child{color:var(--mut);font-size:.85rem}
 #scatter svg{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
 #scatter text{font:10.5px system-ui;fill:var(--mut)}
 #scatter .pt{cursor:pointer}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:none;color:var(--mut);border-radius:2px;padding:4px 12px;font:inherit;font-size:.82rem;cursor:pointer}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.try{color:var(--mut);font-size:.82rem;margin-right:4px}
+.chip{border:1px dashed #9aa6b8;background:none;color:var(--a);border-radius:2px;padding:4px 12px;font:inherit;font-size:.82rem;cursor:pointer}
 .chip.on{color:var(--a);border-color:var(--b);background:#e8f0fb}
 .rescols{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .rescols h4{margin:0 0 6px;font-size:.85rem;color:var(--mut);font-weight:600}
@@ -209,6 +210,7 @@ table.m td:first-child{color:var(--mut);font-size:.85rem}
 <script>
 import data from '../data/forks.json';
 import { runSearch, transferredBytes, formatStats } from '../lib/search.js';
+import { packedFetch } from '../lib/pack.js';
 
 type Metrics = { docs: number; ndcg10: number; recall100: number; indexMB: number; transferMB: number; latencyS: number };
 type Commit = { id: string; fork: string; branch: string; parent: string | null; message: string; kind: string; author: string; date: string; metrics: Metrics | null; pareto?: boolean; index?: { experiment: string; docRep: string }; queryRep?: unknown[]; ranking?: Record<string, number> };
@@ -267,6 +269,7 @@ let cmp: string | null = null;
 let picking = false;
 let version = 0; // discards the answers of outdated searches
 performance.setResourceTimingBufferSize?.(5000);
+window.fetch = packedFetch(window.fetch.bind(window)); // the indexes are packed, see lib/pack.js
 
 const lineage = (id: string | null) => { const out: Commit[] = []; for (let c = id ? byId.get(id) : undefined; c; c = c.parent ? byId.get(c.parent) : undefined) out.push(c); return out; };
 
@@ -392,7 +395,7 @@ async function drawResults() {
   const c = byId.get(sel)!, f = forkById.get(c.fork)!;
   const input = document.querySelector('#q') as HTMLInputElement;
   const text = input.value.trim();
-  $('#queries').innerHTML = f.queries.map((q) => `<button type="button" class="chip${q === text ? ' on' : ''}" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+  $('#queries').innerHTML = `<span class="try">Example queries:</span>` + f.queries.map((q) => `<button type="button" class="chip${q === text ? ' on' : ''}" data-q="${esc(q)}">${esc(q)}</button>`).join('');
   const other = cmp ? byId.get(cmp)! : null;
   const comparable = other && other.index && forkById.get(other.fork)!.corpus === f.corpus;
   const out = $('#results');

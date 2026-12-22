@@ -3,7 +3,7 @@
 commit in website/src/data/forks.json points to, plus a docs.json (title and source URL per document).
 
 The indexes are built with forkbench itself, i.e. they are the very indexes that were evaluated, and are
-copied to website/public/indexes/<experiment>/<docRep>/pagefind. Run it in the forkbench image, from the
+copied to website/public/indexes/<experiment>/<docRep>/pagefind, with the small files packed into one. Run it in the forkbench image, from the
 repository root (the deploy workflow does):
   docker run --rm --user $(id -u):$(id -g) -e HOME=/tmp -v "$PWD:/work" -w /work --entrypoint python3 forkbench \
       website/scripts/build-indexes.py
@@ -47,6 +47,33 @@ def document_table(experiment, root=ROOT):
     return table
 
 
+PACKED_DIRS = ("fragment", "index")
+UNUSED = ("pagefind-component-ui.*", "pagefind-modular-ui.*", "pagefind-ui.*", "pagefind-highlight.js", "wasm.unknown.pagefind")
+
+
+def pack_index(pagefind_dir):
+    """Concatenates the many small fragment/ and index/ files into pagefind.pack plus a pack.json table of
+    contents ({"files": [relative path], "sizes": [bytes]} in pack order), and removes files the demo never loads.
+
+    The browser fetches single files out of the pack with range requests (website/src/lib/pack.js), which
+    turns ~10,000 files per index into about 15."""
+    pagefind_dir = Path(pagefind_dir)
+    files, sizes = [], []
+    with open(pagefind_dir.parent / "pagefind.pack", "wb") as pack:
+        for sub in PACKED_DIRS:
+            for f in sorted((pagefind_dir / sub).iterdir()):
+                blob = f.read_bytes()
+                pack.write(blob)
+                files.append(f"{sub}/{f.name}")
+                sizes.append(len(blob))
+            shutil.rmtree(pagefind_dir / sub)
+    for pattern in UNUSED:
+        for f in pagefind_dir.glob(pattern):
+            f.unlink()
+    (pagefind_dir.parent / "pack.json").write_text(json.dumps({"files": files, "sizes": sizes}, separators=(",", ":")), encoding="utf-8")
+    return len(files)
+
+
 def main():
     data = json.loads(FORKS.read_text(encoding="utf-8"))
     pairs = needed_indexes(data)
@@ -61,6 +88,7 @@ def main():
             target = OUT / experiment / doc_rep
             target.mkdir(parents=True)
             shutil.copytree(store.site / "pagefind", target / "pagefind")
+            pack_index(target / "pagefind")
         docs = document_table(experiment)
         (OUT / experiment / "docs.json").write_text(json.dumps(docs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"{experiment}: {len(docs)} documents")
