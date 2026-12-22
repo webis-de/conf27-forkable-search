@@ -44,7 +44,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <div class="uk-container">
 <header class="top">
   <p class="lead">Pick an index: every node is a commit of a search engine that lives in a git repository.
-    <span class="fake">Demo data: the graph and numbers are simulated.</span></p>
+    <span class="fake">Measured on real corpora (gammaweb02); the fork graph is illustrative.</span></p>
 </header>
 
 <details class="wide sel" open>
@@ -202,7 +202,7 @@ table.m td:first-child{color:var(--mut);font-size:.85rem}
 <script>
 import data from '../data/forks.json';
 
-type Metrics = { docs: number; ndcg10: number; recall100: number; indexMB: number; transferMB: number; coldStartMB: number; latencyS: number };
+type Metrics = { docs: number; ndcg10: number; recall100: number; indexMB: number; transferMB: number; latencyS: number };
 type Commit = { id: string; fork: string; branch: string; parent: string | null; message: string; kind: string; author: string; date: string; metrics: Metrics | null; results?: Record<string, string[]>; pareto?: boolean };
 type Fork = { id: string; owner: string; name: string; title: string; about: string; parent: string | null; forkPoint: string | null; corpus: string | null; url: string; queries: string[] };
 type Doc = { title: string; url: string; snippet: string };
@@ -221,7 +221,6 @@ const ROWS: { key: keyof Metrics; label: string; up: boolean; fmt: (v: number) =
   { key: 'ndcg10', label: 'nDCG@10', up: true, fmt: (v) => v.toFixed(3) },
   { key: 'recall100', label: 'Recall@100', up: true, fmt: (v) => v.toFixed(3) },
   { key: 'transferMB', label: 'Traffic per query', up: false, fmt: (v) => size(v) },
-  { key: 'coldStartMB', label: 'Cold start', up: false, fmt: (v) => size(v) },
   { key: 'indexMB', label: 'Index size', up: false, fmt: (v) => size(v) },
   { key: 'latencyS', label: 'Latency', up: false, fmt: (v) => `${v.toFixed(2)} s` },
 ];
@@ -256,7 +255,7 @@ const px = (c: Commit) => X0 + laneOf(c) * LW;
 const py = (c: Commit) => H - BOT - depthOf(c.id) * DY;
 
 // ---- state ----
-let sel: string = commits.find((c) => c.fork === 'healthy' && c.message.startsWith('Use only the first 100'))!.id;
+let sel: string = commits.find((c) => c.fork === 'healthy' && c.message.startsWith('Index only the first 100'))!.id;
 let cmp: string | null = null;
 let picking = false;
 let query = 0;
@@ -319,7 +318,7 @@ function drawCard() {
   const lines = lineage(sel);
   const log = lines.slice(0, 4).map((l) => `<div><span class="h">${l.id}</span><span class="m">${l.message}</span></div>`).join('') +
     (lines.length > 4 ? `<div class="more">+ ${lines.length - 4} earlier commits</div>` : '');
-  const keys: (keyof Metrics)[] = ['docs', 'ndcg10', 'transferMB', 'coldStartMB'];
+  const keys: (keyof Metrics)[] = ['docs', 'ndcg10', 'transferMB', 'indexMB'];
   let table = '';
   if (c.metrics) {
     table = `<table class="m"><tr><th></th><th></th><th>vs. parent</th></tr>` + ROWS.filter((r) => keys.includes(r.key)).map((r) =>

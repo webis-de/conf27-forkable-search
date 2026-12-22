@@ -14,6 +14,6 @@ For GitHub Pages, build with `SITE_BASE=/<repo>/`. The demo corpus is in `src/da
 ## Start page: fork explorer
 
 `src/pages/index.astro` renders the fork graph (bottom-up, details on the left) from `src/data/forks.json`.
-The data is currently simulated; regenerate it from the repo root with
-`docker run --rm --user $(id -u):$(id -g) -v "$PWD:/work" -w /work --entrypoint python3 forkbench website/scripts/fake-forks.py`.
+The metrics and example rankings are real (`experiments/data`, gammaweb02, 96-run grid per corpus); only the fork structure, owners and dates are illustrative. Regenerate it from the repo root with
+`docker run --rm --user $(id -u):$(id -g) -v "$PWD:/work" -w /work --entrypoint python3 forkbench website/scripts/build-forks.py`.
 Run the site with `./start.sh`. The tutorial overlay opens on the first visit and via "Run the tutorial".
