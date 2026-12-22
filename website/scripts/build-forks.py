@@ -3,9 +3,11 @@
 
 Every commit of a corpus fork is one measured configuration (document representation x query
 representation, pageLength 0.5) of the 96-run grid: nDCG@10, Recall@100, traffic, index size and
-latency come from summary.csv, and the example rankings from the run files of that configuration.
-What is invented: the fork/commit structure, owners, and dates. The hub forks (template, Wikipedia
-sample) have no evaluation and therefore no metrics.
+latency come from summary.csv. The commit also records which index (experiment + document
+representation), query rewriting and ranking the demo must use to search the complete corpus live;
+website/scripts/build-indexes.py builds exactly these indexes. What is invented: the fork/commit
+structure, owners, and dates. The hub forks (template, Wikipedia sample) have no evaluation and
+therefore no metrics.
 
 Run (from the repository root, in Docker):
   docker run --rm --user $(id -u):$(id -g) -v "$PWD:/work" -w /work --entrypoint python3 forkbench \
@@ -15,29 +17,34 @@ import csv
 import hashlib
 import json
 import random
-import re
+import sys
 from collections import defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from forkbench.config import load_config  # noqa: E402
+from forkbench.transforms import STOPWORDS  # noqa: E402
+
 OUT = ROOT / "website" / "src" / "data" / "forks.json"
 MACHINE, REP = "gammaweb02", "rep-1"
 PAGE_LENGTH = 0.5
-N_QUERIES, TOP = 3, 5
+N_QUERIES = 3
+RANKING_KEYS = ("termFrequency", "pageLength", "termSimilarity", "termSaturation")
 
-# corpus key -> (experiment and dataset directory, subcorpus file)
+# corpus key -> experiment (which is also the dataset directory data/tira/<experiment>)
 CORPORA = {
-    "recipes": ("recipes", "recipes"),
-    "recipes-healthy": ("recipes-healthy", "recipes-healthy"),
-    "recipes-italian": ("recipes-italian", "recipes-italian"),
-    "recipes-vegan": ("recipes-vegan", "recipes-vegan"),
-    "computer-science": ("wikipedia-computer-science", "computer-science"),
-    "information-retrieval": ("wikipedia-information-retrieval", "information-retrieval"),
-    "crime-movies": ("wikipedia-crime-movies", "crime-movies"),
-    "film-noir": ("wikipedia-film-noir", "film-noir"),
-    "cities-germany": ("wikipedia-cities-germany", "cities-germany"),
-    "cities-thuringia": ("wikipedia-cities-thuringia", "cities-thuringia"),
+    "recipes": "recipes",
+    "recipes-healthy": "recipes-healthy",
+    "recipes-italian": "recipes-italian",
+    "recipes-vegan": "recipes-vegan",
+    "computer-science": "wikipedia-computer-science",
+    "information-retrieval": "wikipedia-information-retrieval",
+    "crime-movies": "wikipedia-crime-movies",
+    "film-noir": "wikipedia-film-noir",
+    "cities-germany": "wikipedia-cities-germany",
+    "cities-thuringia": "wikipedia-cities-thuringia",
 }
 
 # The commits of every corpus fork: (key, message, kind, document representation, query representation, branch)
@@ -91,18 +98,15 @@ class Evaluation:
     """The measured grid of one corpus."""
 
     def __init__(self, key):
-        exp, sub = CORPORA[key]
-        self.dir = ROOT / "experiments" / "data" / exp / MACHINE / REP
+        self.experiment = CORPORA[key]
+        self.dir = ROOT / "experiments" / "data" / self.experiment / MACHINE / REP
+        self.cfg = load_config(ROOT / "experiments" / f"{self.experiment}.yaml")
         self.rows = {}
         for r in csv.DictReader(open(self.dir / "summary.csv", encoding="utf-8")):
             if abs(float(r["ranking.pageLength"]) - PAGE_LENGTH) < 1e-9:
                 self.rows[(r["doc_rep"], r["query_rep"])] = r
         self.docs = json.load(open(self.dir / "raw" / "index.json"))["documents"]
-        self.queries = [json.loads(l) for l in open(ROOT / "data" / "tira" / exp / "queries.jsonl", encoding="utf-8")][:N_QUERIES]
-        self.corpus = {}
-        for line in open(ROOT / "data" / "subcorpora" / f"{sub}.jsonl", encoding="utf-8"):
-            d = json.loads(line)
-            self.corpus[d["id"]] = d
+        self.queries = [json.loads(l) for l in open(ROOT / "data" / "tira" / self.experiment / "queries.jsonl", encoding="utf-8")][:N_QUERIES]
 
     def metrics(self, doc_rep, query_rep):
         r = self.rows[(doc_rep, query_rep)]
@@ -110,21 +114,18 @@ class Evaluation:
                     indexMB=round(float(r["index_size_bytes"]) / 1e6, 1), transferMB=round(float(r["isolated.avg_kb"]) / 1000, 3),
                     latencyS=round(float(r["isolated.p50_ms"]) / 1000, 2))
 
-    def ranking(self, doc_rep, query_rep):
-        r = self.rows[(doc_rep, query_rep)]
-        path = self.dir / doc_rep / query_rep / "runs" / f"{r['config']}.trec"
-        top = defaultdict(list)
-        for line in open(path, encoding="utf-8"):
-            qid, _, docno, rank, *_ = line.split()
-            if int(rank) <= TOP:
-                top[qid].append(docno)
-        return {q["query"]: [d for d in top[q["qid"]] if d in self.corpus] for q in self.queries}
+    def search_setup(self, doc_rep, query_rep):
+        """What the demo needs to reproduce the measured configuration live."""
+        ranking = {k: self.cfg["ranking"][k][0] for k in RANKING_KEYS if k in self.cfg["ranking"]}
+        ranking["pageLength"] = PAGE_LENGTH
+        return dict(index=dict(experiment=self.experiment, docRep=doc_rep), queryRep=self.cfg["query"]["representations"][query_rep],
+                    ranking=ranking)
 
 
 def main():
     rnd = random.Random(2027)
     evals = {key: Evaluation(key) for key in CORPORA}
-    forks, commits, index, doc_table = [], [], {}, {}
+    forks, commits, index = [], [], {}
     clock = datetime(2026, 11, 20, 9, 0)
     for spec in FORKS:
         key = spec["corpus"]
@@ -147,12 +148,7 @@ def main():
             if key:
                 ev = evals[key]
                 commit["metrics"] = ev.metrics(doc_rep, query_rep)
-                results = ev.ranking(doc_rep, query_rep)
-                commit["results"] = {q: [f"{key}:{d}" for d in ids] for q, ids in results.items()}
-                for ids in results.values():
-                    for d in ids:
-                        doc = ev.corpus[d]
-                        doc_table[f"{key}:{d}"] = dict(title=doc["title"], url=doc["url"], snippet=re.sub(r"\s+", " ", doc["text"])[:150].strip())
+                commit |= ev.search_setup(doc_rep, query_rep)
             commits.append(commit)
             index[(spec["id"], k)] = cid
             last[branch] = cid
@@ -169,13 +165,13 @@ def main():
             c["pareto"] = not any(o["metrics"]["ndcg10"] >= m["ndcg10"] and o["metrics"]["transferMB"] <= m["transferMB"]
                                   and (o["metrics"]["ndcg10"] > m["ndcg10"] or o["metrics"]["transferMB"] < m["transferMB"]) for o in group)
     data = dict(
-        note="Metrics and example rankings are measured (experiments/data, gammaweb02); fork structure, owners and dates are illustrative. Generated by website/scripts/build-forks.py.",
+        note="Metrics are measured (experiments/data, gammaweb02) and every commit searches its real index; fork structure, owners and dates are illustrative. Generated by website/scripts/build-forks.py.",
         units=dict(ndcg10="nDCG@10", recall100="Recall@100", indexMB="index size [MB]", transferMB="traffic [MB/query]",
                    latencyS="latency [s]"),
         featured=["recipes", "healthy", "italian", "vegan", "cs", "ir", "crime", "noir", "germany", "thuringia"],
-        forks=forks, commits=commits, docs=doc_table)
+        stopwords=sorted(STOPWORDS), forks=forks, commits=commits)
     OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"wrote {OUT}: {len(forks)} forks, {len(commits)} commits, {len(doc_table)} documents, {OUT.stat().st_size // 1024} KB")
+    print(f"wrote {OUT}: {len(forks)} forks, {len(commits)} commits, {OUT.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":

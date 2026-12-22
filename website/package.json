@@ -8,7 +8,8 @@
     "predev": "node scripts/build-index.mjs",
     "dev": "astro dev --host",
     "build": "astro build",
-    "preview": "astro preview --host"
+    "preview": "astro preview --host",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "astro": "^7.5.2"

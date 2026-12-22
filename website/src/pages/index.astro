@@ -43,8 +43,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <main class="uk-section uk-section-default uk-padding-remove-top">
 <div class="uk-container">
 <header class="top">
-  <p class="lead">Pick an index: every node is a commit of a search engine that lives in a git repository.
-    <span class="fake">Measured on real corpora (gammaweb02); the fork graph is illustrative.</span></p>
+  <p class="lead">Pick an index: every node is a commit of a search engine that lives in a git repository.</p>
 </header>
 
 <details class="wide sel" open>
@@ -56,9 +55,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 </details>
 
 <section class="panel wide" id="results-panel">
-  <input id="q" type="search" placeholder="Search this index…" autocomplete="off" />
-  <div class="chips" id="queries"></div>
-  <div id="results" class="rescols"></div>
+  <form id="sform" class="sbox" role="search">
+    <input id="q" type="search" placeholder="Search this index…" autocomplete="off" aria-label="Search this index" />
+    <button type="submit" class="sbtn">Search</button>
+  </form>
+  <div class="chips" id="queries" aria-label="Example queries"></div>
+  <div id="results" class="rescols" aria-live="polite"></div>
 </section>
 </div>
 </main>
@@ -106,13 +108,18 @@ footer.footer-section{padding-top:10px;padding-bottom:10px;font-size:.85rem}
 .tut{color:var(--b);font-size:.9rem;margin-left:10px;text-decoration:none;display:inline-block;margin-top:6px;margin-left:0}
 details.sel{margin-bottom:18px}details.sel summary{cursor:pointer;color:var(--mut);padding:4px 2px 10px;list-style:none}details.sel summary::-webkit-details-marker{display:none}details.sel summary::before{content:'▾ ';}details.sel:not([open]) summary::before{content:'▸ '}
 .lbl{text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;margin-right:6px}details.sel b{color:var(--fg);font-weight:600}
-#q{width:100%;padding:14px 18px;font-size:1.05rem;border-radius:2px;border:1px solid var(--line);background:#fff;color:var(--fg);margin-bottom:10px}#q:focus{outline:none;border-color:var(--b)}
+.sbox{display:flex;margin-bottom:10px}
+#q{flex:1;min-width:0;padding:12px 16px;font-size:1.05rem;border-radius:2px 0 0 2px;border:1px solid var(--line);border-right:0;background:#fff;color:var(--fg)}#q:focus{outline:none;border-color:var(--b)}
+.sbtn{border:1px solid var(--a);background:var(--a);color:#fff;font:inherit;font-weight:600;padding:0 22px;border-radius:0 2px 2px 0;cursor:pointer}
+.stats{margin:0 0 8px;color:var(--mut);font-size:.82rem}
+.rescols li{flex-direction:column;gap:2px}.rescols li .url{color:var(--good);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rescols li .ex{color:#444;font-size:.86rem;line-height:1.45}.rescols li .ex mark{background:#fff3b0;color:inherit;padding:0 1px}
+.rescols li .ttl{font-size:1.02rem;color:var(--a)}.rescols li .ttl b{font-weight:500}
 .use{display:inline-block;margin-top:10px;background:var(--a);color:#fff;font-weight:600;border-radius:2px;padding:7px 18px;text-decoration:none;font-size:.88rem}
 .top{padding:8px 0 18px}
 .back{color:var(--mut);text-decoration:none;font-size:.85rem}.back:hover{color:var(--fg)}
 .grad{color:var(--a)}
 .lead{color:var(--mut);max-width:780px;margin:12px 0 0}
-.fake{display:block;margin-top:6px;font-size:.82rem;color:#9a6200}
 h2{font-size:1.05rem;margin:0}h3{font-size:.95rem;margin:18px 0 6px;color:var(--mut);font-weight:600}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:2px;padding:16px 18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
@@ -201,15 +208,15 @@ table.m td:first-child{color:var(--mut);font-size:.85rem}
 
 <script>
 import data from '../data/forks.json';
+import { runSearch, transferredBytes, formatStats } from '../lib/search.js';
 
 type Metrics = { docs: number; ndcg10: number; recall100: number; indexMB: number; transferMB: number; latencyS: number };
-type Commit = { id: string; fork: string; branch: string; parent: string | null; message: string; kind: string; author: string; date: string; metrics: Metrics | null; results?: Record<string, string[]>; pareto?: boolean };
+type Commit = { id: string; fork: string; branch: string; parent: string | null; message: string; kind: string; author: string; date: string; metrics: Metrics | null; pareto?: boolean; index?: { experiment: string; docRep: string }; queryRep?: unknown[]; ranking?: Record<string, number> };
 type Fork = { id: string; owner: string; name: string; title: string; about: string; parent: string | null; forkPoint: string | null; corpus: string | null; url: string; queries: string[] };
-type Doc = { title: string; url: string; snippet: string };
 
 const forks = data.forks as Fork[];
 const commits = data.commits as Commit[];
-const docs = data.docs as Record<string, Doc>;
+const stopwords = data.stopwords as string[];
 const forkById = new Map(forks.map((f) => [f.id, f]));
 const byId = new Map(commits.map((c) => [c.id, c]));
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -258,7 +265,8 @@ const py = (c: Commit) => H - BOT - depthOf(c.id) * DY;
 let sel: string = commits.find((c) => c.fork === 'healthy' && c.message.startsWith('Index only the first 100'))!.id;
 let cmp: string | null = null;
 let picking = false;
-let query = 0;
+let version = 0; // discards the answers of outdated searches
+performance.setResourceTimingBufferSize?.(5000);
 
 const lineage = (id: string | null) => { const out: Commit[] = []; for (let c = id ? byId.get(id) : undefined; c; c = c.parent ? byId.get(c.parent) : undefined) out.push(c); return out; };
 
@@ -332,38 +340,76 @@ function drawCard() {
     `<code class="fk">gh repo fork ${parent ? `${parent.owner}/${parent.name}` : `${f.owner}/${f.name}`}</code>`;
 }
 
-function search(f: Fork, text: string) {
-  const terms = text.toLowerCase().split(/\s+/).filter(Boolean);
-  return Object.entries(docs).filter(([k]) => k.startsWith(`${f.corpus}:`)).map(([k, d]) => {
-    const t = d.title.toLowerCase(), b = d.snippet.toLowerCase();
-    return { k, score: terms.reduce((a, w) => a + (t.includes(w) ? 3 : 0) + (b.includes(w) ? 1 : 0), 0) };
-  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 5).map((x) => x.k);
+// ---- live search: every commit searches the Pagefind index that was built for it ----
+type Engine = { pf: any; prefix: string; since: number | null; docs: Promise<Record<string, [string, string]>> };
+const engines = new Map<string, Promise<Engine>>();
+const SHOWN = 10;
+
+function engineFor(c: Commit): Promise<Engine> {
+  const { experiment, docRep } = c.index!;
+  const key = `${experiment}/${docRep}`;
+  if (!engines.has(key)) {
+    const root = new URL(`${import.meta.env.BASE_URL}indexes/${experiment}/`, location.href).href;
+    const since = performance.now();
+    const loading = import(/* @vite-ignore */ `${root}${docRep}/pagefind/pagefind.js`).then(async (pf) => {
+      await pf.options({ ranking: c.ranking, noWorker: true }); // the main thread's resource timing sees the requests of the search
+      return { pf, prefix: `${root}${docRep}/`, since, docs: fetch(`${root}docs.json`).then((r) => r.json()) } as Engine;
+    });
+    engines.set(key, loading);
+  }
+  return engines.get(key)!;
 }
 
-function drawResults() {
+async function searchCommit(c: Commit, text: string) {
+  const e = await engineFor(c);
+  const since = e.since ?? undefined;
+  e.since = null; // loading the index counts for the first search only
+  const r = await runSearch({
+    pf: e.pf, text, steps: c.queryRep, stopwords, limit: SHOWN, since,
+    bytesSince: (t0: number) => transferredBytes(performance.getEntriesByType('resource') as PerformanceResourceTiming[], e.prefix, t0),
+  });
+  const docs = await e.docs;
+  return { ...r, c, hits: r.hits.map((h: any) => ({ ...h, title: docs[h.id]?.[0] ?? `Document ${h.id}`, url: docs[h.id]?.[1] ?? '#' })) };
+}
+
+const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
+
+function drawColumn(r: Awaited<ReturnType<typeof searchCommit>>, other: string[] | undefined, color: string) {
+  const f = forkById.get(r.c.fork)!;
+  const stats = formatStats({ found: r.found, total: r.c.metrics!.docs, ms: r.ms, bytes: r.bytes });
+  const items = r.hits.map((h: any, i: number) => {
+    const j = other ? other.indexOf(h.id) : -1;
+    const mv = !other ? '' : j < 0 ? `<span class="mv new">new</span>` : j > i ? `<span class="mv up">↑ ${j - i}</span>` : j < i ? `<span class="mv down">↓ ${i - j}</span>` : '';
+    return `<li><a class="ttl" href="${h.url}" target="_blank" rel="noopener"><b>${esc(h.title)}</b></a>${mv}` +
+      `<span class="url">${esc(h.url)}</span><span class="ex">${h.excerpt}</span></li>`;
+  }).join('');
+  return `<div><h4><span class="tag" style="background:${color}"></span>${esc(f.title)}: ${esc(r.c.message)}</h4>` +
+    `<p class="stats">${stats}${r.found > SHOWN ? `; top ${SHOWN} shown` : ''}</p>` +
+    (r.found ? `<ol>${items}</ol>` : `<p class="empty">No documents match all terms of “${esc(r.query)}”.</p>`) + `</div>`;
+}
+
+async function drawResults() {
   const c = byId.get(sel)!, f = forkById.get(c.fork)!;
-  const qs = f.queries;
-  query = Math.min(query, Math.max(0, qs.length - 1));
-  $('#queries').innerHTML = qs.map((q, i) => `<button class="chip${i === query ? ' on' : ''}" data-q="${i}">${q}</button>`).join('');
-  const q = qs[query];
-  const typed = (document.querySelector('#q') as HTMLInputElement).value.trim();
-  const A = typed && f.corpus ? search(f, typed) : c.results?.[q];
+  const input = document.querySelector('#q') as HTMLInputElement;
+  const text = input.value.trim();
+  $('#queries').innerHTML = f.queries.map((q) => `<button type="button" class="chip${q === text ? ' on' : ''}" data-q="${esc(q)}">${esc(q)}</button>`).join('');
   const other = cmp ? byId.get(cmp)! : null;
-  const sameCorpus = other && forkById.get(other.fork)!.corpus === f.corpus;
-  const B = sameCorpus ? other!.results?.[q] : undefined;
-  if (!A) { $('#results').innerHTML = `<p class="empty">This commit has no corpus, so there is nothing to search yet. Select a commit of a corpus fork.</p>`; return; }
-  const col = (c1: Commit, ids: string[], other: string[] | undefined, color: string) =>
-    `<div><h4><span class="tag" style="background:${color}"></span>${forkById.get(c1.fork)!.title}: ${c1.message}</h4><ol>` +
-    ids.map((id, i) => {
-      const d = docs[id];
-      const j = other ? other.indexOf(id) : -1;
-      const mv = !other ? '' : j < 0 ? `<span class="mv new">new</span>` : j > i ? `<span class="mv up">↑ ${j - i}</span>` : j < i ? `<span class="mv down">↓ ${i - j}</span>` : '';
-      return `<li><span class="rk">#${i + 1}</span><div><a href="${d.url}" target="_blank" rel="noopener"><b>${d.title}</b></a>${mv}</div></li>`;
-    }).join('') + `</ol></div>`;
-  let html = col(c, A, B, 'var(--sel)');
-  if (other) html += B ? col(other, B, A, 'var(--cmp)') : `<p class="empty">The pinned commit belongs to another corpus, so it cannot answer this query. Pin a commit of the same corpus to compare rankings.</p>`;
-  $('#results').innerHTML = html;
-  $('#queries').style.display = typed ? 'none' : '';
+  const comparable = other && other.index && forkById.get(other.fork)!.corpus === f.corpus;
+  const out = $('#results');
+  if (!c.index) { out.innerHTML = `<p class="empty">This commit has no corpus, so there is nothing to search yet. Select a commit of a corpus fork.</p>`; return; }
+  if (!text) { out.innerHTML = `<p class="empty">Type a query or pick an example. Every commit searches its own complete index, built from the corpus by the GitHub action.</p>`; return; }
+  const mine = ++version;
+  out.innerHTML = `<p class="stats">Searching…</p>`;
+  try {
+    const [a, b] = await Promise.all([searchCommit(c, text), comparable ? searchCommit(other!, text) : Promise.resolve(null)]);
+    if (mine !== version) return;
+    let html = drawColumn(a, b?.hits.map((h: any) => h.id), 'var(--sel)');
+    if (b) html += drawColumn(b, a.hits.map((h: any) => h.id), 'var(--cmp)');
+    else if (other) html += `<p class="empty">The pinned commit belongs to another corpus, so it cannot answer this query. Pin a commit of the same corpus to compare rankings.</p>`;
+    out.innerHTML = html;
+  } catch (err) {
+    if (mine === version) out.innerHTML = `<p class="empty">The index could not be loaded (${esc(String(err))}). It is built by the deploy workflow or by <code>website/scripts/build-indexes.py</code>.</p>`;
+  }
 }
 
 function update() {
@@ -382,9 +428,15 @@ document.addEventListener('click', (e) => {
   const dot = t.closest('[data-id]') as HTMLElement | null;
   if (dot) return choose(dot.dataset.id!);
   const chip = t.closest('[data-q]') as HTMLElement | null;
-  if (chip) { query = +chip.dataset.q!; drawResults(); }
+  if (chip) { (document.querySelector('#q') as HTMLInputElement).value = chip.dataset.q!; drawResults(); }
 });
-document.addEventListener('input', (e) => { if ((e.target as HTMLElement).id === 'q') drawResults(); });
+let debounce: number | undefined;
+document.addEventListener('input', (e) => {
+  if ((e.target as HTMLElement).id !== 'q') return;
+  clearTimeout(debounce);
+  debounce = window.setTimeout(drawResults, 250);
+});
+document.querySelector('#sform')!.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(debounce); drawResults(); });
 document.addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).tagName === 'INPUT' || !(document.querySelector('#onb') as HTMLElement).hidden) return;
   const c = byId.get(sel)!;

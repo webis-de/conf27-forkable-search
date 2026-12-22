@@ -16,4 +16,5 @@ For GitHub Pages, build with `SITE_BASE=/<repo>/`. The demo corpus is in `src/da
 `src/pages/index.astro` renders the fork graph (bottom-up, details on the left) from `src/data/forks.json`.
 The metrics and example rankings are real (`experiments/data`, gammaweb02, 96-run grid per corpus); only the fork structure, owners and dates are illustrative. Regenerate it from the repo root with
 `docker run --rm --user $(id -u):$(id -g) -v "$PWD:/work" -w /work --entrypoint python3 forkbench website/scripts/build-forks.py`.
+Every commit points to the Pagefind index of its document representation, so the search box always searches the complete corpus. `scripts/build-indexes.py` builds these indexes with forkbench (the deploy workflow runs it; `./start.sh` runs it when `public/indexes` is missing, which is git-ignored). The result line ("Retrieved X of Y documents in Z seconds (U KB transferred)") is measured in the browser. `npm test` runs the unit tests of `src/lib/search.js`.
 Run the site with `./start.sh`. The tutorial overlay opens on the first visit and via "Run the tutorial".
